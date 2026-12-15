@@ -406,10 +406,10 @@
     }
 
     .q-emoji {
-      font-size: 58px;
+      font-size: 80px;
       line-height: 1.08;
-      margin: 2px 0;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+      margin: 4px 0;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.12));
     }
 
     .q-prompt {
@@ -421,10 +421,10 @@
     }
 
     .q-visual {
-      font-size: 24px;
+      font-size: 28px;
       line-height: 1.45;
       color: var(--text-muted);
-      min-height: 24px;
+      min-height: 28px;
     }
 
     .speak-btn {
@@ -1015,15 +1015,24 @@
       const isAdd = Math.random() < 0.62;
       let ans, prompt, visual, speak;
       if (isAdd) {
-        const roll = Math.random();
-        const termCount = roll < 0.2 ? 2 : (roll < 0.65 ? 3 : 4);
-        const maxPerTerm = termCount === 4 ? 6 : (termCount === 3 ? 8 : 9);
-        const nums = Array.from({ length: termCount }, () => Math.floor(Math.random() * maxPerTerm) + 1);
-        ans = nums.reduce((acc, n) => acc + n, 0);
-        prompt = `${nums.join(' + ')} = ?`;
-        const dots = ['🔵', '🟡', '🟢', '🟣'];
-        visual = nums.map((n, i) => dots[i].repeat(n)).join(' + ');
-        speak = `${nums.join(' 더하기 ')}은 얼마일까요?`;
+        if (Math.random() < 0.42) {
+          const a = 10 + Math.floor(Math.random() * 10);
+          const b = Math.floor(Math.random() * 9) + 1;
+          ans = a + b;
+          prompt = `${a} + ${b} = ?`;
+          visual = `🔟${'🔵'.repeat(a - 10)} + ${'🟡'.repeat(b)}`;
+          speak = `${a} 더하기 ${b}은 얼마일까요?`;
+        } else {
+          const roll = Math.random();
+          const termCount = roll < 0.2 ? 2 : (roll < 0.65 ? 3 : 4);
+          const maxPerTerm = termCount === 4 ? 6 : (termCount === 3 ? 8 : 9);
+          const nums = Array.from({ length: termCount }, () => Math.floor(Math.random() * maxPerTerm) + 1);
+          ans = nums.reduce((acc, n) => acc + n, 0);
+          prompt = `${nums.join(' + ')} = ?`;
+          const dots = ['🔵', '🟡', '🟢', '🟣'];
+          visual = nums.map((n, i) => dots[i].repeat(n)).join(' + ');
+          speak = `${nums.join(' 더하기 ')}은 얼마일까요?`;
+        }
       } else {
         const a = Math.floor(Math.random() * 8) + 2;
         const b = Math.floor(Math.random() * (a - 1)) + 1;
