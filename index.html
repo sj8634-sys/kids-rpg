@@ -965,6 +965,34 @@
     }
 
     function makeHangulQuestion(lv) {
+      if (activeSlot === 1) {
+        if (Math.random() < 0.35) {
+          const item = JAMO_ITEMS[Math.floor(Math.random() * JAMO_ITEMS.length)];
+          return {
+            pill: '🔤 한글 자음 모험',
+            prompt: item.prompt,
+            visual: '알맞은 글자를 골라 보세요!',
+            speak: item.speak,
+            answer: item.answer,
+            choices: shuffle([item.answer, ...item.distractors])
+          };
+        }
+        const w = HANGUL_WORDS[Math.floor(Math.random() * HANGUL_WORDS.length)];
+        const askFirst = Math.random() < 0.65 || w.word.length < 2;
+        const ans = askFirst ? w.first : w.second;
+        const masked = askFirst ? `[ ? ] ${w.word.slice(1)}` : `${w.word[0]} [ ? ] ${w.word.slice(2)}`;
+        const pool = shuffle(ALL_SYLLABLES.filter(s => s !== ans)).slice(0, 3);
+        return {
+          pill: '🔤 한글 단어 모험',
+          emoji: w.emoji,
+          prompt: masked,
+          visual: `빈칸에 들어갈 글자는? (${w.word})`,
+          speak: `${w.word}. 빈칸에 들어갈 글자는 무엇일까요?`,
+          answer: ans,
+          choices: shuffle([ans, ...pool])
+        };
+      }
+
       const r = Math.random();
       if (r < 0.25) {
         const item = JAMO_ITEMS[Math.floor(Math.random() * JAMO_ITEMS.length)];
@@ -1012,10 +1040,43 @@
     }
 
     function makeMathQuestion(lv) {
-      const isAdd = Math.random() < 0.62;
+      if (activeSlot === 1) {
+        const isAdd = Math.random() < 0.55;
+        let a, b, ans, prompt, visual, speak;
+        if (isAdd) {
+          a = Math.floor(Math.random() * 8) + 1;
+          b = Math.floor(Math.random() * (9 - a)) + 1;
+          ans = a + b;
+          prompt = `${a} + ${b} = ?`;
+          visual = `${'🔵'.repeat(a)}  +  ${'🟡'.repeat(b)}`;
+          speak = `${a} 더하기 ${b}은 얼마일까요?`;
+        } else {
+          a = Math.floor(Math.random() * 8) + 2;
+          b = Math.floor(Math.random() * (a - 1)) + 1;
+          ans = a - b;
+          prompt = `${a} - ${b} = ?`;
+          visual = `${'🔵'.repeat(a)} 에서 ${b}개 빼면?`;
+          speak = `${a} 빼기 ${b}은 얼마일까요?`;
+        }
+        const distractors = new Set();
+        while (distractors.size < 3) {
+          const cand = Math.max(0, ans + (Math.floor(Math.random() * 7) - 3));
+          if (cand !== ans) distractors.add(cand);
+        }
+        return {
+          pill: isAdd ? '➕ 더하기 모험' : '➖ 빼기 모험',
+          prompt: prompt,
+          visual: visual,
+          speak: speak,
+          answer: String(ans),
+          choices: shuffle([String(ans), ...Array.from(distractors).map(String)])
+        };
+      }
+
+      const isAdd = Math.random() < 0.68;
       let ans, prompt, visual, speak;
       if (isAdd) {
-        if (Math.random() < 0.42) {
+        if (Math.random() < 0.72) {
           const a = 10 + Math.floor(Math.random() * 10);
           const b = Math.floor(Math.random() * 9) + 1;
           ans = a + b;
@@ -1024,8 +1085,8 @@
           speak = `${a} 더하기 ${b}은 얼마일까요?`;
         } else {
           const roll = Math.random();
-          const termCount = roll < 0.2 ? 2 : (roll < 0.65 ? 3 : 4);
-          const maxPerTerm = termCount === 4 ? 6 : (termCount === 3 ? 8 : 9);
+          const termCount = roll < 0.55 ? 3 : 4;
+          const maxPerTerm = termCount === 4 ? 6 : 8;
           const nums = Array.from({ length: termCount }, () => Math.floor(Math.random() * maxPerTerm) + 1);
           ans = nums.reduce((acc, n) => acc + n, 0);
           prompt = `${nums.join(' + ')} = ?`;
