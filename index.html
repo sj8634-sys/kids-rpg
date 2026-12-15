@@ -405,6 +405,13 @@
       border-radius: 999px;
     }
 
+    .q-emoji {
+      font-size: 58px;
+      line-height: 1.08;
+      margin: 2px 0;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    }
+
     .q-prompt {
       font-family: 'Jua', sans-serif;
       font-size: 28px;
@@ -414,8 +421,8 @@
     }
 
     .q-visual {
-      font-size: 20px;
-      line-height: 1.4;
+      font-size: 24px;
+      line-height: 1.45;
       color: var(--text-muted);
       min-height: 24px;
     }
@@ -709,7 +716,8 @@
 
       <div class="question-box">
         <span class="q-type-pill" id="qTypePill">한글 문제</span>
-        <div class="q-prompt" id="qPrompt">🍎 사과</div>
+        <div class="q-emoji" id="qEmoji" style="display:none;"></div>
+        <div class="q-prompt" id="qPrompt">사과</div>
         <div class="q-visual" id="qVisual">첫 글자는 무엇일까요?</div>
         <button class="speak-btn" id="speakBtn" type="button">🔈 문제 읽어주기</button>
       </div>
@@ -868,6 +876,7 @@
       monsterHpText: document.getElementById('monsterHpText'),
       dmgFloat: document.getElementById('dmgFloat'),
       qTypePill: document.getElementById('qTypePill'),
+      qEmoji: document.getElementById('qEmoji'),
       qPrompt: document.getElementById('qPrompt'),
       qVisual: document.getElementById('qVisual'),
       speakBtn: document.getElementById('speakBtn'),
@@ -922,6 +931,18 @@
       setTimeout(() => playTone(784, 0.14, 'triangle'), 160);
     }
 
+    function playCorrectSound() {
+      playTone(523, 0.08, 'triangle');
+      setTimeout(() => playTone(659, 0.08, 'triangle'), 70);
+      setTimeout(() => playTone(784, 0.08, 'triangle'), 140);
+      setTimeout(() => playTone(1046, 0.18, 'triangle'), 210);
+    }
+
+    function playWrongSound() {
+      playTone(311, 0.14, 'sine');
+      setTimeout(() => playTone(220, 0.22, 'sine'), 130);
+    }
+
     function speakText(text) {
       if (!soundOn || !('speechSynthesis' in window)) return;
       try {
@@ -961,7 +982,8 @@
         const others = shuffle(HANGUL_WORDS.filter(x => x.word !== w.word)).slice(0, 3).map(x => x.word);
         return {
           pill: '🔤 그림 단어 모험',
-          prompt: `${w.emoji} 무엇일까요?`,
+          emoji: w.emoji,
+          prompt: '무엇일까요?',
           visual: '그림에 맞는 낱말을 골라 보세요!',
           speak: '그림에 맞는 낱말은 무엇일까요?',
           answer: w.word,
@@ -980,7 +1002,8 @@
       const pool = shuffle(ALL_SYLLABLES.filter(s => s !== ans)).slice(0, 3);
       return {
         pill: '🔤 빈칸 글자 모험',
-        prompt: `${w.emoji} ${masked}`,
+        emoji: w.emoji,
+        prompt: masked,
         visual: '그림을 보고 빈칸에 들어갈 글자를 골라요!',
         speak: `${w.word}. 빈칸에 들어갈 글자는 무엇일까요?`,
         answer: ans,
@@ -1074,6 +1097,12 @@
 
       if (currentQuestion) {
         el.qTypePill.textContent = currentQuestion.pill;
+        if (currentQuestion.emoji) {
+          el.qEmoji.textContent = currentQuestion.emoji;
+          el.qEmoji.style.display = 'block';
+        } else {
+          el.qEmoji.style.display = 'none';
+        }
         el.qPrompt.textContent = currentQuestion.prompt;
         el.qVisual.textContent = currentQuestion.visual;
         el.choicesGrid.innerHTML = currentQuestion.choices
@@ -1157,7 +1186,7 @@
         monsterHp -= atk;
         p.streak += 1;
 
-        playWinSound();
+        playCorrectSound();
         el.heroSprite.classList.add('attack');
         el.monsterSprite.classList.add('hit');
         el.dmgFloat.textContent = `-${atk}!`;
@@ -1204,7 +1233,7 @@
       } else {
         btn.classList.add('wrong');
         p.streak = 0;
-        playTone(220, 0.14, 'sawtooth');
+        playWrongSound();
         el.feedbackMsg.textContent = '아쉬워요! 천천히 다시 골라볼까요? 💪';
         saveProfile(activeSlot, p);
         setTimeout(() => btn.classList.remove('wrong'), 400);
