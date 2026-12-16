@@ -486,7 +486,8 @@
       .abtn .badge { font-size: 13px; }
       .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .pz-stage { flex-direction: row; align-items: flex-start; gap: 14px; }
-      .pz-boardwrap { width: min(44vw, 44dvh); max-width: none; margin: 0; flex: 0 0 auto; }
+      .veilPuzzle .sheet { max-width: 840px; }
+      .pz-boardwrap { width: min(42vw, 42dvh); max-width: none; margin: 0; flex: 0 0 auto; }
       .pz-tray { flex: 1 1 auto; }
       .veil { align-items: center; padding: 16px; }
       .sheet {
@@ -7935,7 +7936,7 @@
       return;
     }
     const n = list.length;
-    let perRow = n <= 2 ? n : (n <= 4 ? 2 : (n <= 6 ? 3 : (n <= 12 ? 4 : 5)));
+    let perRow = Math.max(2, Math.min(5, Math.round(n / 2.5)));
     const maxSlot = trayW / perRow;
     const visual = Math.max(30, Math.min(maxSlot * 0.82, PZ.boardW * 0.34, 96));
     const t = visual / Math.max(PZ.cw, PZ.ch);
