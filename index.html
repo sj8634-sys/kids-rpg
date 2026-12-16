@@ -1680,6 +1680,13 @@
       g.beginPath(); g.ellipse(56, 246, 20, 9, 0, 0, Math.PI * 2); g.fill();
       g.strokeStyle = '#6bbfdf'; g.lineWidth = 2;
       g.beginPath(); g.ellipse(60, 250, 30, 16, 0, 0, Math.PI * 2); g.stroke();
+      // 좌우 가장자리 나무·덤불
+      bgTree(g, 10, 300);
+      bgTree(g, 350, 340);
+      bgBush(g, 332, 236);
+      bgBush(g, 40, 396);
+      bgFlower(g, 20, 220, '#f472b6');
+      bgRock(g, 336, 390);
     } else if (z.art === 'forest') {
       for (let i = 0; i < 22; i++) bgFlower(g, 10 + Math.floor(rand() * (WORLD.w - 20)), 186 + Math.floor(rand() * 220), ['#ffffff', '#c4b5fd', '#fcd34d'][Math.floor(rand() * 3)]);
       bgBigShroom(g, 50, 162);
@@ -1693,6 +1700,10 @@
       bgBush(g, 290, 168);
       bgBush(g, 36, 422);
       bgBush(g, 324, 420);
+      bgTree(g, 8, 380);
+      bgTree(g, 352, 300);
+      bgBigShroom(g, 22, 250);
+      bgBigShroom(g, 340, 386);
       // 반딧불
       for (let i = 0; i < 14; i++) {
         const x = 20 + Math.floor(rand() * (WORLD.w - 40));
@@ -1713,6 +1724,10 @@
       bgStalagmite(g, 330, 172);
       bgCrystal(g, 26, 300, '#7dd3fc');
       bgCrystal(g, 336, 250, '#c4b5fd');
+      bgCrystal(g, 14, 380, '#f9a8d4');
+      bgCrystal(g, 346, 340, '#7dd3fc');
+      bgStalagmite(g, 22, 250);
+      bgStalagmite(g, 344, 420);
       bgRock(g, 40, 440);
       bgRock(g, 300, 442);
       // 용암 웅덩이
@@ -1877,7 +1892,7 @@
     for (let i = field.monsters.length - 1; i >= 0; i--) {
       const m = field.monsters[i];
       if (m.dead) continue;
-      const r = m.isBoss ? 46 : 34;
+      const r = m.isBoss ? 60 : 46;
       if (Math.hypot(wx - m.x, wy - (m.y - (m.isBoss ? 26 : 20))) < r) {
         const side = field.hero.x < m.x ? -1 : 1;
         field.pending = { type: 'monster', ref: m };
@@ -1926,14 +1941,14 @@
       m.phase += dt * 2.6;
       m.wanderT -= dt;
       if (m.wanderT <= 0) {
-        m.wanderT = 2.2 + Math.random() * 2.6;
+        m.wanderT = 3.2 + Math.random() * 3.4;
         const pos = clampBounds(rnd(BOUNDS.x0 + 20, BOUNDS.x1 - 20), rnd(BOUNDS.y0 + 18, BOUNDS.y1 - 6));
         m.tx = pos.x; m.ty = pos.y;
       }
       const dx = m.tx - m.x, dy = m.ty - m.y;
       const d = Math.hypot(dx, dy);
       if (d > 1) {
-        const sp = (m.isBoss ? 16 : 26);
+        const sp = (m.isBoss ? 9 : 15);
         m.x += dx / d * Math.min(d, sp * dt);
         m.y += dy / d * Math.min(d, sp * dt);
         m.face = dx > 0 ? 1 : -1;
@@ -2005,6 +2020,16 @@
     }
     g.drawImage(spr, m.x - dw / 2, m.y - dh + 4 + bob, dw, dh);
     g.restore();
+    // 반짝 — 톡 누르면 전투!
+    const tw = 0.5 + 0.5 * Math.sin(m.phase * 1.7);
+    const sy = m.y - dh + 6 + Math.sin(m.phase * 1.3) * 2;
+    g.globalAlpha = 0.35 + tw * 0.6;
+    g.fillStyle = '#fff9c4';
+    g.fillRect(m.x - 1, sy - 4, 2, 9);
+    g.fillRect(m.x - 4, sy - 1, 9, 2);
+    g.fillStyle = '#fde047';
+    g.fillRect(m.x - 1, sy - 1, 2, 2);
+    g.globalAlpha = 1;
     if (m.isBoss) {
       g.font = "11px 'Jua', sans-serif";
       g.textAlign = 'center';
