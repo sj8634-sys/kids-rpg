@@ -16,12 +16,13 @@
 </head>
 <body>
 <div class="row">
-  <div><div class="cap">390 x 844 (phone)</div><iframe id="app" src="index.html?phone=1"></iframe></div>
+  <div><div class="cap">390 x 844 (phone)</div><iframe id="app"></iframe></div>
 </div>
 <div id="gallery"></div>
 <script>
   (function () {
     var frame = document.getElementById('app');
+    frame.src = 'index.html?t=' + Date.now();
     function build() {
       var dbg = null;
       try { dbg = frame.contentWindow.__kidsRpgDebug; } catch (e) { dbg = null; }
