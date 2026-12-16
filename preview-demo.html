@@ -355,7 +355,7 @@
     .scard.eq { border-color: var(--good); background: var(--good-soft); }
     .scard .semoji { font-size: 26px; line-height: 1.1; }
     .scard .spre { width: 48px; height: 48px; image-rendering: pixelated; }
-    .scard .spre.w { width: 46px; height: 66px; image-rendering: auto; }
+    .scard .spre.w { width: 38px; height: 72px; image-rendering: auto; }
     .scard canvas { width: 62px; height: 76px; image-rendering: auto; }
     .scard .sname { font-family: 'Jua', sans-serif; font-size: 13px; }
     .scard .sstat { font-size: 11px; font-weight: 700; color: var(--muted); }
@@ -6025,6 +6025,7 @@
     else if (wid === 'w31' || wid === 'w16' || wid === 'w9') vwGlow(g, 45.2, 22, 12, 'rgba(125,211,252,ALPHA)', 0.24);
   }
 
+  window.__vhDebug = { drawWeaponVector: drawWeaponVector, getSpr: getSpr, paintAvatar: paintAvatar, drawHeroVector: drawHeroVector, COSTUME_BY_ID: COSTUME_BY_ID, ALL_COSTUMES: ALL_COSTUMES, COSTUMES: COSTUMES };
   /* ---------- sprite builder ---------- */
   const sprCache = new Map();
   function eqKey(p) {
@@ -12769,12 +12770,13 @@
   function makeShopPreview(item, isWeapon) {
     if (isWeapon) {
       const cv = document.createElement('canvas');
-      const sc = 7;
-      cv.width = 56 * sc; cv.height = 80 * sc;
+      const sc = 8;
+      cv.width = 42 * sc; cv.height = 80 * sc;
       const g = cv.getContext('2d');
       g.imageSmoothingEnabled = true;
       if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
       g.scale(sc, sc);
+      g.translate(-13.5, 0);
       drawWeaponVector(g, item.id);
       cv.className = 'spre w';
       return cv;
