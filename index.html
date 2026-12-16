@@ -5999,17 +5999,17 @@
     if (cl) vhClothesDraw(g, cl.id);
     // 9) gloves
     if (gv) vhGlovesDraw(g, gv.id);
-    // 10) necklace
-    if (nk) vhNecklacesDraw(g, nk.id);
-    // 11) head: face, features, then front hair
+    // 10) head: face, features, then front hair
     vhFace(g, who);
     vhHairFront(g, who);
-    // 12) glasses
+    // 11) glasses
     if (gls) vhGlassesDraw(g, gls.id);
-    // 13) hat
+    // 12) hat
     if (hat) vhHatsDraw(g, hat.id);
-    // 14) front accessory (scarf)
+    // 13) front accessory (scarf)
     if (acc && acc.drawFront) vhFrontAcc(g, acc.id);
+    // 14) necklace (worn over scarf/collar so the pendant always shows)
+    if (nk) vhNecklacesDraw(g, nk.id);
     // 15) ring
     if (rg) vhRingsDraw(g, rg.id);
     // 16) weapon — in the right hand, drawn in front
