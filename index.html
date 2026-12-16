@@ -4121,9 +4121,9 @@
     wing_angel: function (g, t) {
       carFlap(g, 100, 140, t, 0.05, function () {
         g.save(); g.translate(-8, 9); g.globalAlpha = 0.9;
-        carFeatherWing(g, 100, 140, '#dbeafe', '#93c5fd', false);
+        carFeatherWing(g, 100, 140, '#dbeafe', '#60a5fa', false);
         g.restore();
-        carFeatherWing(g, 100, 140, '#ffffff', '#60a5fa', true);
+        carFeatherWing(g, 100, 140, '#ffffff', '#3b82f6', true);
         g.save(); g.globalAlpha = 0.5;
         for (let i = 0; i < 3; i++) carSpark(g, 22 + i * 20, 26 + i * 16, 4.5, '#bfdbfe', 0.5 + 0.5 * Math.sin(t * 5 + i));
         g.restore();
@@ -4762,12 +4762,20 @@
     const W = cv.width, H = cv.height;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, W, H);
-    const s = Math.min(W / CAR_W, H / CAR_H);
-    const ox = (W - CAR_W * s) / 2, oy = (H - CAR_H * s) / 2;
-    g.save();
-    g.translate(ox, oy);
-    g.scale(s, s);
     const part = CAR_PART_BY_ID[partId];
+    // 파츠가 실제로 달리는 부위를 가운데로 당겨 보여 준다
+    const view = {
+      roof: { z: 1.12, cx: 150, cy: 100 },
+      wing: { z: 1.06, cx: 104, cy: 92 },
+      booster: { z: 1.55, cx: 88, cy: 152 },
+      wheel: { z: 1.28, cx: 148, cy: 182 },
+      front: { z: 1.28, cx: 206, cy: 142 }
+    }[part ? part.slot : 'roof'] || { z: 1, cx: 150, cy: 120 };
+    const k = (H / CAR_H) * view.z;
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.scale(k, k);
+    g.translate(-view.cx, -view.cy);
     const isBack = part && (part.slot === 'wing' || part.slot === 'booster' || CAR_BACK_LAYER_PARTS[partId]);
     if (isBack) drawCarPartArt(g, partId, 1.1, {});
     g.imageSmoothingEnabled = true;
