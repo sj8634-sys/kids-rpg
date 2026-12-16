@@ -327,7 +327,7 @@
     .scard.eq { border-color: var(--good); background: var(--good-soft); }
     .scard .semoji { font-size: 26px; line-height: 1.1; }
     .scard .spre { width: 48px; height: 48px; image-rendering: pixelated; }
-    .scard .spre.w { width: 44px; height: 63px; }
+    .scard .spre.w { width: 40px; height: 65px; }
     .scard canvas { width: 56px; height: 70px; image-rendering: pixelated; }
     .scard .sname { font-family: 'Jua', sans-serif; font-size: 13px; }
     .scard .sstat { font-size: 11px; font-weight: 700; color: var(--muted); }
@@ -5484,11 +5484,14 @@
 
   function makeShopPreview(item, isWeapon) {
     if (isWeapon) {
-      const cv = document.createElement('canvas');
-      cv.width = 56; cv.height = 80;
-      const g = cv.getContext('2d');
+      const full = document.createElement('canvas');
+      full.width = 56; full.height = 80;
+      const g = full.getContext('2d');
       const R = (u, v, w, h, c) => { g.fillStyle = c; g.fillRect(u | 0, v | 0, w | 0, h | 0); };
       drawWeapon(R, item.id);
+      const cv = document.createElement('canvas');
+      cv.width = 38; cv.height = 62;
+      cv.getContext('2d').drawImage(full, 18, 2, 38, 62, 0, 0, 38, 62);
       cv.className = 'spre w';
       return cv;
     }
