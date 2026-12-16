@@ -354,6 +354,53 @@
       pointer-events: none; transition: all .25s ease; z-index: 90; max-width: 90vw; text-align: center;
     }
     .banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ---------- tablet & wide screen ---------- */
+    @media (min-width: 640px) {
+      .app {
+        max-width: min(94vw, 880px);
+        min-height: 100dvh;
+        padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+        gap: 10px;
+        justify-content: center;
+      }
+      .ppill { padding: 10px 12px; font-size: 16px; border-radius: 15px; }
+      .ibtn { width: 42px; height: 42px; font-size: 18px; border-radius: 13px; }
+      .statbar { padding: 9px 12px 10px; gap: 7px; border-radius: 16px; }
+      .chip { font-size: 14.5px; padding: 4px 11px; }
+      .exptrack { height: 11px; }
+      .exptext { font-size: 12px; }
+      .hplabel { font-size: 14px; }
+      .top-hptrack { height: 12px; }
+      .top-hptext { font-size: 12.5px; min-width: 54px; }
+      .zbtn { padding: 8px 10px; font-size: 13.5px; border-radius: 14px; }
+      .zbtn b { font-size: 18px; }
+      .field-shell {
+        width: min(100%, calc((100dvh - 250px) * 0.8));
+        margin: 0 auto;
+        border-radius: 22px;
+        border-width: 4px;
+      }
+      .field-toast { font-size: 15px; padding: 8px 16px; }
+      .actions { gap: 10px; }
+      .abtn { padding: 12px 8px; font-size: 16px; border-radius: 15px; }
+      .abtn .badge { font-size: 13px; }
+      .veil { align-items: center; padding: 16px; }
+      .sheet {
+        max-width: 720px;
+        border-radius: 24px;
+        padding: 18px 20px;
+        max-height: 90dvh;
+        gap: 12px;
+      }
+      .sheet-title { font-size: 21px; }
+      .cgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .sgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .qchoices { gap: 10px; }
+      .copt { font-size: 20px; padding: 14px 10px; }
+      .qemoji { font-size: 64px; }
+      .qword { font-size: 28px; }
+    }
   </style>
 </head>
 <body>
