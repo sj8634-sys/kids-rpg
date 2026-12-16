@@ -141,7 +141,8 @@
     .field-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* ---------- action buttons ---------- */
-    .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .abtn .badge { font-family: 'Jua', sans-serif; }
     .abtn {
       background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 13px;
       padding: 9px 4px; font-family: 'Jua', sans-serif; font-size: 13.5px; color: var(--text); cursor: pointer;
@@ -373,6 +374,86 @@
     }
     .banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* ---------- jigsaw puzzle ---------- */
+    .pz-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pz-chip {
+      font-family: 'Jua', sans-serif; font-size: 12px; padding: 3px 9px; border-radius: 999px;
+      background: var(--card2); border: 1.5px solid var(--line); color: var(--muted);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .pz-chip.lv { color: var(--accent-d); background: var(--accent-soft); border-color: transparent; }
+    .pz-chip.bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+    .pz-hintbtn {
+      margin-left: auto; font-family: 'Jua', sans-serif; font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+      border: 2px solid #fcd34d; background: #fffbeb; color: #b45309; cursor: pointer; white-space: nowrap;
+    }
+    @media (prefers-color-scheme: dark) {
+      .pz-hintbtn { background: rgba(251,191,36,.16); border-color: rgba(251,191,36,.45); color: #fcd34d; }
+    }
+    .pz-stage { display: flex; flex-direction: column; gap: 9px; align-items: stretch; }
+    .pz-boardwrap {
+      position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 1 / 1;
+      width: min(100%, 40dvh);
+      border-radius: 16px; background: var(--card2); overflow: hidden; touch-action: none;
+      box-shadow: inset 0 0 0 2px var(--line), 0 4px 14px rgba(20,30,50,.10);
+      transition: box-shadow .15s ease;
+    }
+    .pz-boardwrap.hot { box-shadow: inset 0 0 0 2px var(--line), 0 0 0 4px rgba(250,204,21,.85); }
+    .pz-boardwrap.shake { animation: pzShake .36s ease; }
+    @keyframes pzShake {
+      0%, 100% { transform: none; }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-3px); }
+    }
+    #pzBoard { display: block; width: 100%; height: 100%; }
+    .pz-boardlayer { position: absolute; inset: 0; }
+    .pz-hint { position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease; pointer-events: none; z-index: 4; }
+    .pz-hint canvas { display: block; width: 100%; height: 100%; }
+    .pz-piece {
+      position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform;
+      transition: transform .24s cubic-bezier(.3,1.4,.5,1), width .2s ease, height .2s ease;
+      filter: drop-shadow(0 3px 3px rgba(40,30,10,.3));
+    }
+    .pz-piece.dragging { z-index: 80; transition: none; filter: drop-shadow(0 12px 14px rgba(20,20,40,.45)); }
+    .pz-piece.sel { filter: drop-shadow(0 0 7px rgba(250,204,21,1)) drop-shadow(0 4px 5px rgba(20,20,40,.4)); }
+    .pz-piece.placed { filter: none; }
+    .pz-piece.snap { animation: pzSnap .42s ease; }
+    @keyframes pzSnap {
+      0% { filter: brightness(2) drop-shadow(0 0 10px rgba(255,255,255,.95)); }
+      100% { filter: none; }
+    }
+    .pz-tray {
+      position: relative; width: 100%; min-width: 0; min-height: 44px; border-radius: 14px; touch-action: none;
+      background: linear-gradient(180deg, var(--card2) 0%, rgba(0,0,0,0) 100%);
+      border: 2px dashed var(--line); transition: height .2s ease;
+    }
+    .pz-ripple { position: absolute; border-radius: 14px; opacity: .6; pointer-events: none; animation: pzRipple .55s ease-out forwards; }
+    @keyframes pzRipple {
+      0% { transform: scale(.55); opacity: .65; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    .pz-msg { font-family: 'Jua', sans-serif; font-size: 12.5px; color: var(--muted); text-align: center; min-height: 17px; line-height: 1.35; }
+    .pz-done { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(15,23,42,.5); z-index: 70; padding: 18px; }
+    .pz-done.show { display: flex; }
+    .pz-done-card {
+      width: 100%; max-width: 330px; background: var(--card); border-radius: 20px; padding: 16px; text-align: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,.35); animation: pzPop .28s ease;
+    }
+    @keyframes pzPop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .pz-done-emoji { font-size: 42px; line-height: 1; }
+    .pz-done-title { font-family: 'Jua', sans-serif; font-size: 21px; margin-top: 4px; }
+    .pz-done-sub { font-size: 12.5px; color: var(--muted); margin: 7px 0 11px; line-height: 1.45; }
+    .pz-done-rows { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 13px; }
+    .pz-done-rows span {
+      font-family: 'Jua', sans-serif; font-size: 12.5px; padding: 4px 10px; border-radius: 999px;
+      background: var(--card2); border: 1.5px solid var(--line);
+    }
+    .pz-done-rows span.gold { background: rgba(251,191,36,.18); border-color: transparent; color: var(--gold); }
+    .pz-done-rows span.hl { background: var(--good-soft); border-color: transparent; color: var(--good); }
+    .pz-done-btns { display: flex; gap: 8px; }
+    .pz-done-btns > * { flex: 1; }
+
     /* ---------- tablet & wide screen ---------- */
     @media (min-width: 640px) {
       .app {
@@ -403,6 +484,10 @@
       .actions { gap: 10px; }
       .abtn { padding: 12px 8px; font-size: 16px; border-radius: 15px; }
       .abtn .badge { font-size: 13px; }
+      .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .pz-stage { flex-direction: row; align-items: flex-start; gap: 14px; }
+      .pz-boardwrap { width: min(44vw, 44dvh); max-width: none; margin: 0; flex: 0 0 auto; }
+      .pz-tray { flex: 1 1 auto; }
       .veil { align-items: center; padding: 16px; }
       .sheet {
         max-width: 720px;
@@ -469,6 +554,7 @@
       <button class="abtn" id="openDress" type="button">👗 꾸미기</button>
       <button class="abtn" id="openShop" type="button">🛍️ 상점</button>
       <button class="abtn" id="openQuest" type="button">📜 퀘스트 <span class="badge" id="questBadge"></span></button>
+      <button class="abtn" id="openPuzzle" type="button">🧩 퍼즐 <span class="badge" id="puzzleBadge">Lv.2</span></button>
     </div>
   </div>
 
@@ -572,6 +658,43 @@
         <button class="xbtn" id="questClose" type="button">✕</button>
       </div>
       <div id="questBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ JIGSAW PUZZLE ============ -->
+  <div class="veil" id="veilPuzzle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title" id="pzTitle">🦕 공룡 숲 퍼즐</div>
+        <button class="xbtn" id="pzClose" type="button">✕</button>
+      </div>
+      <div class="pz-meta">
+        <span class="pz-chip lv" id="pzLvChip">🧩 Lv.1 · 4조각</span>
+        <span class="pz-chip" id="pzProgChip">0 / 4</span>
+        <span class="pz-chip" id="pzMissChip">실수 0</span>
+        <button class="pz-hintbtn" id="pzHintBtn" type="button">💡 힌트</button>
+      </div>
+      <div class="pz-stage">
+        <div class="pz-boardwrap" id="pzBoardWrap">
+          <canvas id="pzBoard"></canvas>
+          <div class="pz-boardlayer" id="pzBoardLayer"></div>
+          <div class="pz-hint" id="pzHint"><canvas id="pzHintCv"></canvas></div>
+        </div>
+        <div class="pz-tray" id="pzTray"></div>
+      </div>
+      <div class="pz-msg" id="pzMsg">조각을 톡 골라서 제자리에 놓아 보세요!</div>
+    </div>
+    <div class="pz-done" id="pzDone">
+      <div class="pz-done-card">
+        <div class="pz-done-emoji" id="pzDoneEmoji">🎉</div>
+        <div class="pz-done-title" id="pzDoneTitle">퍼즐 완성!</div>
+        <div class="pz-done-sub" id="pzDoneSub"></div>
+        <div class="pz-done-rows" id="pzDoneRows"></div>
+        <div class="pz-done-btns">
+          <button class="ghostbtn" id="pzDoneClose" type="button">닫기</button>
+          <button class="bigbtn" id="pzNext" type="button">🧩 다음 퍼즐</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3354,6 +3477,7 @@
   function defaultProfile(idx) {
     const PARENT_NAMES = ['7살 누나', '6살 동생', '부모'];
     const PARENT_AVATARS = ['🧝‍♀️', '🧝‍♂️', '🧑‍🏫'];
+    const PZ_SEED = [2, 1, 3];   // 퍼즐 시작 난이도
     const slotIdx = (idx === 1 || idx === 2) ? idx : 0;
     return {
       name: PARENT_NAMES[slotIdx],
@@ -3384,7 +3508,11 @@
       recentQids: [],
       diffLevel: 1,
       diffWindow: [],
-      questionMasteredOrder: []
+      questionMasteredOrder: [],
+      // v7: 직소 퍼즐 진행도 (누나 Lv.2, 동생 Lv.1, 부모 Lv.3에서 시작)
+      puzzleLevel: (PZ_SEED[slotIdx] || 1),
+      puzzleClears: 0,
+      puzzleLastTheme: ''
     };
   }
 
@@ -3451,6 +3579,10 @@
     Object.keys(p.questionCorrectCounts).forEach(function (id) {
       if (p.questionCorrectCounts[id] >= 2 && p.questionMasteredOrder.indexOf(id) < 0) p.questionMasteredOrder.push(id);
     });
+    // v7: 퍼즐 진행도 — 기존 저장값은 그대로 두고 새 필드만 안전하게 보완한다.
+    p.puzzleLevel = Math.max(1, Math.min(7, parseInt(raw && raw.puzzleLevel, 10) || d.puzzleLevel || 1));
+    p.puzzleClears = Math.max(0, parseInt(raw && raw.puzzleClears, 10) || 0);
+    p.puzzleLastTheme = (raw && typeof raw.puzzleLastTheme === 'string') ? raw.puzzleLastTheme : '';
     return p;
   }
 
@@ -3590,6 +3722,11 @@
   }
   function sfxFaint() {
     [392, 330, 262, 196, 131].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.07), i * 130));
+  }
+  function sfxSnap() {
+    playTone(784, 0.05, 'square', 0.05);
+    setTimeout(() => playTone(1175, 0.08, 'triangle', 0.06), 40);
+    setTimeout(() => playTone(1568, 0.09, 'sine', 0.04), 90);
   }
 
   function speakText(text) {
@@ -6069,6 +6206,14 @@
     diffChip: $('diffChip'), diffFill: $('diffFill'), diffText: $('diffText'), battleDiffChip: $('battleDiffChip'),
     zoneRow: $('zoneRow'), fieldToast: $('fieldToast'), banner: $('banner'),
     openDress: $('openDress'), openShop: $('openShop'), openQuest: $('openQuest'), questBadge: $('questBadge'),
+    openPuzzle: $('openPuzzle'), puzzleBadge: $('puzzleBadge'),
+
+    veilPuzzle: $('veilPuzzle'), pzClose: $('pzClose'), pzTitle: $('pzTitle'),
+    pzLvChip: $('pzLvChip'), pzProgChip: $('pzProgChip'), pzMissChip: $('pzMissChip'), pzHintBtn: $('pzHintBtn'),
+    pzBoardWrap: $('pzBoardWrap'), pzBoard: $('pzBoard'), pzBoardLayer: $('pzBoardLayer'),
+    pzHint: $('pzHint'), pzHintCv: $('pzHintCv'), pzTray: $('pzTray'), pzMsg: $('pzMsg'),
+    pzDone: $('pzDone'), pzDoneEmoji: $('pzDoneEmoji'), pzDoneTitle: $('pzDoneTitle'),
+    pzDoneSub: $('pzDoneSub'), pzDoneRows: $('pzDoneRows'), pzNext: $('pzNext'), pzDoneClose: $('pzDoneClose'),
 
     veilBattle: $('veilBattle'), battleTitle: $('battleTitle'), battleFlee: $('battleFlee'),
     battleMonName: $('battleMonName'), battleHpFill: $('battleHpFill'), battleHpText: $('battleHpText'),
@@ -6146,6 +6291,7 @@
       el.openQuest.classList.remove('done');
     }
     el.shopGold.textContent = '🪙 ' + p.gold;
+    if (el.puzzleBadge) el.puzzleBadge.textContent = 'Lv.' + Math.max(1, Math.min(7, parseInt(p.puzzleLevel, 10) || 1));
   }
 
   function renderModeRow() {
@@ -6920,6 +7066,1288 @@
   }
 
   /* =========================================================
+     12B. JIGSAW PUZZLE  (직소 퍼즐 · 잘할수록 난이도 자동 상승)
+        - 캔버스로 직접 그린 테마 그림을 실제 직소 모양 조각으로 잘라
+          드래그 & 톡톡(tap) 두 가지 방법으로 맞춘다.
+        - 정확도가 좋으면 프로필별 퍼즐 난이도(puzzleLevel)가 한 단계 오른다.
+     ========================================================= */
+
+  const PZ_GRID = [
+    { rows: 2, cols: 2 }, { rows: 2, cols: 3 }, { rows: 3, cols: 3 }, { rows: 3, cols: 4 },
+    { rows: 4, cols: 4 }, { rows: 4, cols: 5 }, { rows: 5, cols: 5 }
+  ];
+  const PZ_MAX_LV = PZ_GRID.length;
+  const PZ_START_LV = [2, 1, 3];   // 7살 누나 · 6살 동생 · 부모
+  const PZ_BASE = 900;             // 원본 그림 해상도
+
+  function pzClampLv(v) {
+    v = parseInt(v, 10);
+    if (!isFinite(v) || v < 1) v = 1;
+    return Math.min(PZ_MAX_LV, v);
+  }
+  function pzGridFor(lv) { return PZ_GRID[pzClampLv(lv) - 1]; }
+  function pzPiecesFor(lv) { const g2 = pzGridFor(lv); return g2.rows * g2.cols; }
+  function pzGoldFor(lv) { return 20 + pzClampLv(lv) * 10; }
+  function pzExpFor(lv) { return 10 + pzClampLv(lv) * 5; }
+
+  function pzCssVar(name, fb) {
+    try {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name);
+      return (v && v.trim()) || fb;
+    } catch (e) { return fb; }
+  }
+
+  /* ---------- 그림 도우미 (모든 그림은 100 x 100 좌표로 그린다) ---------- */
+  function pzLin(g, x1, y1, x2, y2, stops) {
+    const gr = g.createLinearGradient(x1, y1, x2, y2);
+    for (let i = 0; i < stops.length; i++) gr.addColorStop(stops[i][0], stops[i][1]);
+    return gr;
+  }
+  function pzRad(g, x, y, r0, r1, stops) {
+    const gr = g.createRadialGradient(x, y, r0, x, y, r1);
+    for (let i = 0; i < stops.length; i++) gr.addColorStop(stops[i][0], stops[i][1]);
+    return gr;
+  }
+  function pzRR(g, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+  function pzBox(g, x, y, w, h, r, fill) { pzRR(g, x, y, w, h, r); g.fillStyle = fill; g.fill(); }
+  function pzCirc(g, cx, cy, r, fill) {
+    g.beginPath(); g.arc(cx, cy, Math.max(0.01, r), 0, Math.PI * 2);
+    g.fillStyle = fill; g.fill();
+  }
+  function pzEll(g, cx, cy, rx, ry, rot, fill) {
+    g.beginPath(); g.ellipse(cx, cy, Math.max(0.01, rx), Math.max(0.01, ry), rot || 0, 0, Math.PI * 2);
+    g.fillStyle = fill; g.fill();
+  }
+  function pzPoly(g, pts, fill) {
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.closePath(); g.fillStyle = fill; g.fill();
+  }
+  function pzLine(g, x1, y1, x2, y2, color, lw) {
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2);
+    g.strokeStyle = color; g.lineWidth = lw || 1; g.lineCap = 'round'; g.stroke();
+  }
+  function pzCurve(g, pts, color, lw) {
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i + 1 < pts.length; i += 2) g.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+    g.strokeStyle = color; g.lineWidth = lw || 1; g.lineCap = 'round'; g.stroke();
+  }
+  function pzGlow(g, cx, cy, r, color) {
+    g.fillStyle = pzRad(g, cx, cy, 0, r, [[0, color], [1, 'rgba(255,255,255,0)']]);
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+  }
+  function pzStar(g, cx, cy, ro, ri, n, fill, rot) {
+    g.beginPath();
+    const a0 = (rot || 0) - Math.PI / 2;
+    for (let i = 0; i < n * 2; i++) {
+      const rr = (i % 2) ? ri : ro;
+      const a = a0 + (i * Math.PI) / n;
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath(); g.fillStyle = fill; g.fill();
+  }
+  function pzCloud(g, cx, cy, s, fill) {
+    g.fillStyle = fill;
+    g.beginPath();
+    g.arc(cx - 8 * s, cy + 1.6 * s, 4.4 * s, 0, Math.PI * 2);
+    g.arc(cx - 1.4 * s, cy - 2.2 * s, 5.8 * s, 0, Math.PI * 2);
+    g.arc(cx + 6.2 * s, cy + 0.8 * s, 4.6 * s, 0, Math.PI * 2);
+    g.arc(cx + 1.2 * s, cy + 2.8 * s, 4.2 * s, 0, Math.PI * 2);
+    g.fill();
+  }
+  function pzHill(g, baseY, amp, waves, phase, fill) {
+    g.beginPath();
+    g.moveTo(0, 102);
+    g.lineTo(0, baseY);
+    for (let x = 0; x <= 100; x += 2) {
+      g.lineTo(x, baseY + Math.sin((x / 100) * Math.PI * 2 * waves + (phase || 0)) * amp);
+    }
+    g.lineTo(100, 102);
+    g.closePath();
+    g.fillStyle = fill; g.fill();
+  }
+  function pzPine(g, x, baseY, h, col, trunk) {
+    pzBox(g, x - h * 0.05, baseY - h * 0.2, h * 0.1, h * 0.22, h * 0.02, trunk || '#8a5a36');
+    for (let i = 0; i < 3; i++) {
+      const yb = baseY - h * (0.14 + i * 0.23);
+      const yt = yb - h * 0.44;
+      const w = h * (0.44 - i * 0.1);
+      pzPoly(g, [[x, yt], [x + w, yb], [x - w, yb]], col);
+    }
+  }
+  function pzBub(g, x, y, r, a) {
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(255,255,255,' + (a || 0.16) + ')'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = Math.max(0.4, r * 0.2); g.stroke();
+  }
+  function pzGear(g, cx, cy, r, teeth, fill, hole) {
+    g.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i * Math.PI) / teeth;
+      const rr = (i % 2) ? r : r * 0.76;
+      const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath(); g.fillStyle = fill; g.fill();
+    pzCirc(g, cx, cy, r * 0.34, hole);
+  }
+  function pzFlower(g, x, y, s, petal, heart) {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      pzEll(g, x + Math.cos(a) * s * 0.62, y + Math.sin(a) * s * 0.62, s * 0.46, s * 0.34, a, petal);
+    }
+    pzCirc(g, x, y, s * 0.34, heart || '#fbbf24');
+  }
+  function pzSparkles(g, list, s) {
+    for (let i = 0; i < list.length; i++) {
+      pzStar(g, list[i][0], list[i][1], (list[i][2] || 1) * (s || 2.4), (list[i][2] || 1) * (s || 2.4) * 0.34, 4, 'rgba(255,255,255,0.92)');
+    }
+  }
+
+  /* ---------- 테마 그림 12종 ---------- */
+  function pzArtDino(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#9fdcff'], [0.5, '#d9f4ff'], [1, '#f2ffe0']]);
+    g.fillRect(0, 0, 100, 100);
+    pzGlow(g, 86, 11, 22, 'rgba(255,252,200,0.95)');
+    pzCirc(g, 86, 11, 7.6, '#ffe873');
+    pzCloud(g, 20, 15, 1.0, 'rgba(255,255,255,0.95)');
+    pzCloud(g, 57, 7, 0.78, 'rgba(255,255,255,0.85)');
+    pzPoly(g, [[-2, 68], [14, 44], [28, 64], [46, 38], [64, 64], [82, 46], [102, 66], [102, 104], [-2, 104]], '#9adcb4');
+    pzPoly(g, [[-2, 68], [14, 44], [23, 54], [11, 68]], 'rgba(255,255,255,0.34)');
+    pzHill(g, 71, 2.2, 1.5, 0.4, '#79d095');
+    pzHill(g, 81, 2.0, 2.2, 2.0, '#57b878');
+    pzHill(g, 93, 1.4, 3.0, 1.0, '#439c62');
+    pzPine(g, 7, 82, 24, '#2f8f57');
+    pzPine(g, 94, 80, 20, '#2f8f57');
+    const B = '#5cc75f', D = '#3da348', L = '#dcf8bc';
+    g.beginPath(); g.moveTo(39, 68); g.quadraticCurveTo(16, 60, 6, 73); g.quadraticCurveTo(19, 75, 41, 80); g.closePath(); g.fillStyle = B; g.fill();
+    pzBox(g, 36, 76, 9, 12, 3.5, D); pzBox(g, 51, 77, 9, 11, 3.5, D);
+    pzEll(g, 40.5, 89.4, 6.6, 2.6, 0, D); pzEll(g, 55.5, 89.4, 6.6, 2.6, 0, D);
+    pzEll(g, 47, 70, 17, 11.5, -0.06, B);
+    pzEll(g, 47, 73.4, 12, 6.4, 0, L);
+    g.beginPath(); g.moveTo(57, 67); g.quadraticCurveTo(68, 58, 67, 44); g.quadraticCurveTo(74, 38, 78, 44); g.quadraticCurveTo(78, 57, 66, 71); g.closePath(); g.fillStyle = B; g.fill();
+    pzPoly(g, [[39, 61.5], [44, 54.5], [47.5, 61.5]], '#f0da72');
+    pzPoly(g, [[47, 60.5], [51.5, 53.5], [54.5, 60.5]], '#f0da72');
+    pzEll(g, 74, 41, 10.5, 9, 0, B);
+    pzEll(g, 79, 44.5, 6, 4.6, 0, L);
+    pzCirc(g, 76, 37, 2.7, '#ffffff'); pzCirc(g, 76.9, 37.4, 1.5, '#22503a');
+    pzCirc(g, 69.5, 44, 1.9, 'rgba(255,150,170,0.55)');
+    pzLine(g, 74, 48, 81.5, 47.4, '#2b7a3d', 0.9);
+    pzCurve(g, [[12, 90], [9, 82], [14, 78]], '#2f8f57', 1.1);
+    pzCurve(g, [[12, 90], [16, 83], [20, 82]], '#2f8f57', 1.1);
+    pzCurve(g, [[88, 92], [86, 85], [91, 81]], '#2f8f57', 1.1);
+  }
+  function pzArtSpace(g) {
+    g.fillStyle = pzRad(g, 50, 40, 4, 80, [[0, '#3b2a72'], [0.55, '#1b1c4c'], [1, '#0a0c24']]);
+    g.fillRect(0, 0, 100, 100);
+    pzGlow(g, 16, 80, 30, 'rgba(120,90,255,0.32)');
+    pzGlow(g, 80, 18, 34, 'rgba(0,220,255,0.20)');
+    for (let i = 0; i < 52; i++) {
+      const x = (i * 37.7 + 5) % 100, y = (i * 53.3 + 11) % 100;
+      pzCirc(g, x, y, (i % 6 === 0) ? 1.05 : 0.52, 'rgba(255,255,255,' + (0.4 + (i % 4) * 0.14) + ')');
+    }
+    pzStar(g, 13, 22, 3.4, 1.1, 4, 'rgba(255,255,255,0.95)');
+    pzStar(g, 90, 68, 2.8, 0.9, 4, 'rgba(255,255,255,0.85)');
+    pzStar(g, 31, 8, 2.2, 0.7, 4, 'rgba(255,255,255,0.8)');
+    pzCirc(g, 77, 23, 15, pzRad(g, 71, 17, 1, 22, [[0, '#ffe0b5'], [0.6, '#f5a623'], [1, '#c9762a']]));
+    pzEll(g, 72, 18, 5, 2.6, -0.4, 'rgba(255,255,255,0.25)');
+    g.save(); g.translate(77, 23); g.rotate(-0.34);
+    g.beginPath(); g.ellipse(0, 0, 22.5, 6.2, 0, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(255,236,190,0.95)'; g.lineWidth = 2.6; g.stroke();
+    g.beginPath(); g.ellipse(0, 0, 26, 8.2, 0, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(255,236,190,0.45)'; g.lineWidth = 1.1; g.stroke();
+    g.restore();
+    pzCirc(g, 15, 73, 9, pzRad(g, 12, 70, 1, 13, [[0, '#c9f6ff'], [1, '#2f9fd4']]));
+    pzCirc(g, 12.5, 70.5, 2.1, 'rgba(255,255,255,0.45)');
+    pzCirc(g, 18, 76, 1.4, 'rgba(255,255,255,0.3)');
+    g.save(); g.translate(45, 54); g.rotate(-0.2);
+    g.beginPath();
+    g.moveTo(0, -21);
+    g.quadraticCurveTo(7.8, -8, 7.2, 11);
+    g.lineTo(-7.2, 11);
+    g.quadraticCurveTo(-7.8, -8, 0, -21);
+    g.closePath();
+    g.fillStyle = pzLin(g, -8, -21, 8, 11, [[0, '#ffffff'], [1, '#c3cfe0']]); g.fill();
+    g.beginPath(); g.moveTo(0, -21); g.quadraticCurveTo(5.2, -13, 4.7, -8); g.lineTo(-4.7, -8); g.quadraticCurveTo(-5.2, -13, 0, -21); g.closePath();
+    g.fillStyle = '#ef4444'; g.fill();
+    pzPoly(g, [[-7.2, 0], [-15, 11], [-7.2, 10]], '#e11d48');
+    pzPoly(g, [[7.2, 0], [15, 11], [7.2, 10]], '#e11d48');
+    pzPoly(g, [[-4.6, 11], [0, 26], [4.6, 11]], '#fbbf24');
+    pzPoly(g, [[-2.5, 11], [0, 19], [2.5, 11]], '#f97316');
+    pzCirc(g, 0, 0, 4.4, '#bae6fd');
+    g.beginPath(); g.arc(0, 0, 4.4, 0, Math.PI * 2); g.strokeStyle = '#475569'; g.lineWidth = 1.6; g.stroke();
+    pzCirc(g, -1.4, -1.5, 1.3, 'rgba(255,255,255,0.9)');
+    pzLine(g, -5.5, 5, 5.5, 5, '#94a3b8', 0.8);
+    g.restore();
+  }
+  function pzArtCastle(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#ffe3f3'], [0.5, '#e8f1ff'], [1, '#d9ffe8']]);
+    g.fillRect(0, 0, 100, 100);
+    const cols = ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#b197fc'];
+    for (let i = 0; i < cols.length; i++) {
+      g.beginPath();
+      g.arc(50, 96, 62 - i * 5.4, Math.PI, Math.PI * 2);
+      g.strokeStyle = cols[i]; g.lineWidth = 5.6; g.stroke();
+    }
+    pzCloud(g, 13, 92, 1.15, 'rgba(255,255,255,0.96)');
+    pzCloud(g, 87, 92, 1.15, 'rgba(255,255,255,0.96)');
+    pzHill(g, 92, 1.0, 2.2, 0.6, '#a7e8b8');
+    const wall = '#efe6ff', wallD = '#d6c8ff', roof = '#a855f7', roof2 = '#c084fc';
+    pzBox(g, 31, 54, 38, 38, 2, wall);
+    pzBox(g, 24, 46, 14, 46, 2, wallD);
+    pzBox(g, 62, 46, 14, 46, 2, wallD);
+    pzPoly(g, [[22, 47], [31, 31], [40, 47]], roof2);
+    pzPoly(g, [[60, 47], [69, 31], [78, 47]], roof2);
+    pzBox(g, 43, 38, 14, 54, 2, wall);
+    pzPoly(g, [[41, 39], [50, 22], [59, 39]], roof);
+    pzLine(g, 50, 22, 50, 14, '#6b7280', 0.9);
+    pzPoly(g, [[50, 14], [59, 16.6], [50, 19.2]], '#f472b6');
+    pzLine(g, 31, 31, 31, 23, '#6b7280', 0.8);
+    pzPoly(g, [[31, 23], [38, 25], [31, 27]], '#f9a8d4');
+    pzLine(g, 69, 31, 69, 23, '#6b7280', 0.8);
+    pzPoly(g, [[69, 23], [76, 25], [69, 27]], '#f9a8d4');
+    const win = function (x, y, w, h) {
+      g.beginPath();
+      g.moveTo(x, y + h); g.lineTo(x, y + h * 0.45);
+      g.quadraticCurveTo(x + w / 2, y - h * 0.2, x + w, y + h * 0.45);
+      g.lineTo(x + w, y + h); g.closePath();
+      g.fillStyle = '#fde047'; g.fill();
+      g.strokeStyle = '#b45309'; g.lineWidth = 0.7; g.stroke();
+    };
+    win(46.5, 46, 7, 9);
+    win(27.5, 54, 6, 8);
+    win(66, 54, 6, 8);
+    win(27.5, 68, 6, 8);
+    win(66, 68, 6, 8);
+    g.beginPath();
+    g.moveTo(45, 92); g.lineTo(45, 79);
+    g.quadraticCurveTo(50, 72, 55, 79); g.lineTo(55, 92); g.closePath();
+    g.fillStyle = '#7c3aed'; g.fill();
+    pzCirc(g, 52.6, 84.5, 1.1, '#fbbf24');
+    pzLine(g, 34, 58, 66, 58, 'rgba(124,58,237,0.28)', 1);
+    pzSparkles(g, [[18, 34, 1.2], [84, 40, 0.9], [50, 12, 0.8], [10, 56, 0.7], [92, 60, 0.7]], 2.6);
+  }
+  function pzArtWhale(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#8ee8ff'], [0.45, '#3ba9d8'], [1, '#0e4f7a']]);
+    g.fillRect(0, 0, 100, 100);
+    g.save(); g.globalAlpha = 0.18;
+    for (let i = 0; i < 4; i++) {
+      pzPoly(g, [[4 + i * 26, -2], [19 + i * 26, -2], [9 + i * 26, 66], [-6 + i * 26, 66]], '#ffffff');
+    }
+    g.restore();
+    pzHill(g, 89, 1.8, 2.0, 1.0, '#ffe8b0');
+    pzHill(g, 95, 1.0, 3.0, 2.2, '#f5d68e');
+    for (let i = 0; i < 5; i++) {
+      const x = 8 + i * 21, h = 8 + (i % 3) * 3;
+      pzCurve(g, [[x, 90], [x - 3, 90 - h * 0.6], [x + 1, 90 - h]], '#2f9e6a', 1.6);
+      pzCurve(g, [[x + 2, 90], [x + 5, 88 - h * 0.6], [x + 3, 90 - h * 0.9]], '#3fb87a', 1.3);
+    }
+    pzStar(g, 16, 93, 3.2, 1.3, 5, '#ff9f43');
+    pzStar(g, 84, 94, 2.6, 1.0, 5, '#ffb3c1');
+    pzPoly(g, [[27, 47], [7, 32], [12, 48], [27, 52]], '#3f93c9');
+    pzPoly(g, [[27, 47], [9, 63], [13, 49], [27, 52]], '#4fa3d8');
+    pzEll(g, 51, 46, 27, 17, -0.04, pzLin(g, 26, 30, 78, 64, [[0, '#6fc0ea'], [1, '#3c86bb']]));
+    pzEll(g, 51, 52, 21, 9.5, 0, '#dff4ff');
+    for (let i = 0; i < 4; i++) pzCurve(g, [[36, 55 + i * 2], [48, 57 + i * 2], [62, 55 + i * 2]], 'rgba(120,180,215,0.45)', 0.8);
+    pzEll(g, 47, 58, 8, 3.6, 0.55, '#33759f');
+    pzCirc(g, 70, 42, 2.9, '#ffffff');
+    pzCirc(g, 70.8, 42.4, 1.6, '#123a52');
+    pzCurve(g, [[66, 49], [71, 52], [76, 48]], '#2c6b90', 1.0);
+    pzBub(g, 74, 30, 1.9, 0.2); pzBub(g, 78, 24, 1.3, 0.2); pzBub(g, 72, 22, 1.0, 0.2);
+    pzEll(g, 88, 62, 4.6, 2.4, -0.35, '#ff8fab');
+    pzPoly(g, [[92.5, 62], [96.5, 58.5], [96.5, 65.5]], '#ff8fab');
+    pzCirc(g, 86.6, 61.4, 0.7, '#7f1d3a');
+    pzEll(g, 12, 74, 4.0, 2.1, 0.3, '#ffd166');
+    pzPoly(g, [[8.4, 74], [4.6, 71], [4.6, 77]], '#ffd166');
+  }
+  function pzArtButterfly(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#cdefff'], [0.55, '#eefcff'], [1, '#fff8d6']]);
+    g.fillRect(0, 0, 100, 100);
+    pzGlow(g, 82, 14, 20, 'rgba(255,250,190,0.9)');
+    pzCirc(g, 82, 14, 6.6, '#ffe873');
+    pzCloud(g, 22, 18, 0.95, 'rgba(255,255,255,0.95)');
+    pzCloud(g, 62, 9, 0.7, 'rgba(255,255,255,0.8)');
+    pzHill(g, 74, 2.4, 2, 0.6, '#93e07a');
+    pzHill(g, 86, 1.6, 3, 1.6, '#66c95c');
+    for (let i = 0; i < 5; i++) {
+      const x = 8 + i * 21;
+      const top = 52 + (i % 3) * 6;
+      pzCurve(g, [[x, 92], [x + 3, (92 + top) / 2], [x, top + 6]], '#3f9e4a', 1.3);
+      pzFlower(g, x, top, 6.4, ['#ff8fab', '#ffd166', '#c084fc', '#f472b6', '#fca5a5'][i], '#fff3b0');
+    }
+    pzSparkles(g, [[14, 26, 0.8], [90, 40, 0.7], [30, 40, 0.6]], 2.2);
+    g.save();
+    g.translate(50, 42);
+    for (let s = -1; s <= 1; s += 2) {
+      g.save(); g.scale(s, 1);
+      g.beginPath();
+      g.moveTo(1.5, -3);
+      g.bezierCurveTo(9, -25, 33, -28, 30, -8);
+      g.bezierCurveTo(28.5, 4, 10, 7, 1.5, -1);
+      g.closePath();
+      g.fillStyle = pzLin(g, 0, -26, 28, 4, [[0, '#f0abfc'], [0.6, '#c084fc'], [1, '#818cf8']]); g.fill();
+      g.beginPath();
+      g.moveTo(1.5, 1);
+      g.bezierCurveTo(11, 6, 25, 13, 21, 25);
+      g.bezierCurveTo(17, 34, 4, 21, 1.5, 5);
+      g.closePath();
+      g.fillStyle = pzLin(g, 0, 2, 21, 26, [[0, '#a5b4fc'], [1, '#f0abfc']]); g.fill();
+      pzCirc(g, 18.5, -11, 3.6, 'rgba(255,255,255,0.8)');
+      pzCirc(g, 24, -15, 1.8, 'rgba(255,255,255,0.55)');
+      pzCirc(g, 13, 20, 2.2, 'rgba(255,255,255,0.65)');
+      g.restore();
+    }
+    pzEll(g, 0, 4, 2.7, 12, 0, '#3b2a52');
+    pzCirc(g, 0, -10, 4.2, '#3b2a52');
+    pzCurve(g, [[-1.5, -13], [-6, -20], [-9, -17]], '#3b2a52', 1.0);
+    pzCurve(g, [[1.5, -13], [6, -20], [9, -17]], '#3b2a52', 1.0);
+    pzCirc(g, -8.6, -17.2, 1.2, '#3b2a52');
+    pzCirc(g, 8.6, -17.2, 1.2, '#3b2a52');
+    pzCirc(g, -1.4, -11, 0.9, 'rgba(255,255,255,0.9)');
+    pzCirc(g, 1.4, -11, 0.9, 'rgba(255,255,255,0.9)');
+    g.restore();
+  }
+  function pzArtCandy(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#ffe6f7'], [0.6, '#fff0f6'], [1, '#fff8e0']]);
+    g.fillRect(0, 0, 100, 100);
+    for (let i = 0; i < 30; i++) pzCirc(g, (i * 31 + 7) % 100, (i * 17 + 3) % 94, 1.5, 'rgba(255,255,255,0.6)');
+    pzHill(g, 84, 1.0, 2, 0.4, '#b7f0c2');
+    pzHill(g, 92, 0.8, 3, 1.8, '#8fe0a2');
+    pzBox(g, 29, 54, 42, 32, 3, '#fff2f8');
+    pzPoly(g, [[24, 56], [50, 30], [76, 56]], '#ff9ec7');
+    for (let i = 1; i < 6; i++) {
+      pzLine(g, 24 + i * 4.6, 56, 50 - 26 + i * 4.6, 30, 'rgba(255,255,255,0.55)', 1.4);
+    }
+    pzPoly(g, [[24, 56], [50, 30], [76, 56]], 'rgba(0,0,0,0)');
+    g.beginPath(); g.moveTo(24, 56); g.lineTo(50, 30); g.lineTo(76, 56); g.strokeStyle = '#f472b6'; g.lineWidth = 1.6; g.stroke();
+    g.beginPath();
+    g.moveTo(43, 86); g.lineTo(43, 69);
+    g.quadraticCurveTo(50, 62, 57, 69); g.lineTo(57, 86); g.closePath();
+    g.fillStyle = '#c084fc'; g.fill();
+    pzCirc(g, 54.6, 76.5, 1.2, '#fbbf24');
+    pzBox(g, 32, 62, 9, 9, 2.2, '#ffe066');
+    pzBox(g, 59, 62, 9, 9, 2.2, '#ffe066');
+    pzLine(g, 36.5, 62, 36.5, 71, '#f59e0b', 0.7); pzLine(g, 32, 66.5, 41, 66.5, '#f59e0b', 0.7);
+    pzLine(g, 63.5, 62, 63.5, 71, '#f59e0b', 0.7); pzLine(g, 59, 66.5, 68, 66.5, '#f59e0b', 0.7);
+    pzLine(g, 14, 86, 14, 66, '#ffffff', 2.6);
+    pzCirc(g, 14, 58, 9, '#ff9ec7');
+    g.beginPath();
+    for (let a = 0; a < Math.PI * 5.4; a += 0.12) {
+      const rr = a * 1.5;
+      const x = 14 + Math.cos(a) * rr, y = 58 + Math.sin(a) * rr;
+      if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 1.5; g.stroke();
+    pzLine(g, 88, 86, 88, 70, '#ffffff', 2.4);
+    pzCirc(g, 88, 62, 8, '#7ec8e3');
+    g.beginPath();
+    for (let a = 0; a < Math.PI * 5; a += 0.12) {
+      const rr = a * 1.4;
+      const x = 88 + Math.cos(a) * rr, y = 62 + Math.sin(a) * rr;
+      if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 1.4; g.stroke();
+    pzBox(g, 62, 84, 22, 4, 2, '#ffe0a3');
+    pzBox(g, 17, 84, 12, 3.4, 1.7, '#f9a8d4');
+    pzCirc(g, 30, 88, 3.2, '#a7f3d0'); pzCirc(g, 74, 84, 3.0, '#fca5a5'); pzCirc(g, 82, 88, 2.6, '#fde68a');
+  }
+  function pzArtLion(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#ffd08a'], [0.42, '#ffb26b'], [0.72, '#ffcf8f'], [1, '#ffe9bd']]);
+    g.fillRect(0, 0, 100, 100);
+    pzGlow(g, 66, 50, 34, 'rgba(255,248,190,0.85)');
+    pzCirc(g, 66, 50, 14.5, '#fff3b0');
+    pzHill(g, 70, 1.8, 1.6, 0.8, '#e8b96b');
+    pzHill(g, 82, 1.6, 2.4, 2.2, '#cf9a55');
+    pzHill(g, 94, 1.2, 3.2, 1.2, '#b8813f');
+    pzLine(g, 19, 86, 19, 52, '#6b4a2a', 2.2);
+    pzCurve(g, [[19, 64], [11, 56], [8, 50]], '#6b4a2a', 1.4);
+    pzCurve(g, [[19, 62], [27, 54], [30, 49]], '#6b4a2a', 1.4);
+    pzEll(g, 19, 47, 16, 4.6, 0, '#4b7a3a');
+    pzEll(g, 11, 45.5, 7, 3.2, -0.15, '#5c8f45');
+    pzEll(g, 27, 45.5, 7, 3.2, 0.15, '#5c8f45');
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      pzEll(g, 54 + Math.cos(a) * 13.4, 55 + Math.sin(a) * 13.4, 6.6, 5.2, a, (i % 2) ? '#e08b2c' : '#c9741e');
+    }
+    pzCirc(g, 54, 55, 14, '#e8a13a');
+    pzCirc(g, 54, 55, 10.4, '#ffd88a');
+    pzCirc(g, 44, 44, 3.4, '#e8a13a'); pzCirc(g, 64, 44, 3.4, '#e8a13a');
+    pzCirc(g, 44, 44, 1.8, '#f7c992'); pzCirc(g, 64, 44, 1.8, '#f7c992');
+    pzEll(g, 49, 52, 1.9, 2.4, 0, '#3b2412'); pzEll(g, 59, 52, 1.9, 2.4, 0, '#3b2412');
+    pzCirc(g, 49.6, 51.2, 0.7, '#ffffff'); pzCirc(g, 59.6, 51.2, 0.7, '#ffffff');
+    pzPoly(g, [[51.5, 58], [56.5, 58], [54, 61]], '#8b5a2b');
+    pzCurve(g, [[54, 61], [54, 63.6], [50.6, 63.2]], '#8b5a2b', 0.8);
+    pzCurve(g, [[54, 61], [54, 63.6], [57.4, 63.2]], '#8b5a2b', 0.8);
+    pzCirc(g, 45, 58, 1.6, 'rgba(255,140,120,0.45)'); pzCirc(g, 63, 58, 1.6, 'rgba(255,140,120,0.45)');
+    pzCurve(g, [[36, 92], [33, 86], [38, 84]], '#a8792f', 1.0);
+    pzCurve(g, [[70, 94], [73, 88], [68, 86]], '#a8792f', 1.0);
+    pzCurve(g, [[84, 90], [86, 84], [82, 82]], '#a8792f', 1.0);
+    pzBub(g, 88, 16, 2.2, 0.1);
+  }
+  function pzArtDragon(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#cfeeff'], [0.5, '#eaf8ff'], [1, '#fff6dc']]);
+    g.fillRect(0, 0, 100, 100);
+    pzGlow(g, 18, 14, 18, 'rgba(255,250,190,0.85)');
+    pzCirc(g, 18, 14, 6, '#ffe873');
+    pzCloud(g, 62, 12, 0.95, 'rgba(255,255,255,0.95)');
+    pzCloud(g, 88, 24, 0.7, 'rgba(255,255,255,0.85)');
+    pzPoly(g, [[-2, 62], [16, 46], [34, 62], [34, 104], [-2, 104]], '#b6dfc0');
+    pzBox(g, 18, 40, 11, 22, 1, '#e2d7ff');
+    pzPoly(g, [[17, 41], [23.5, 30], [30, 41]], '#a855f7');
+    pzPoly(g, [[19.5, 39], [23.5, 33], [27.5, 39]], '#8b5cf6');
+    pzHill(g, 70, 2.2, 1.4, 0.4, '#8ed9a0');
+    pzHill(g, 82, 1.8, 2.2, 2.4, '#6ec489');
+    g.beginPath();
+    g.moveTo(66, 96); g.quadraticCurveTo(50, 78, 30, 86);
+    g.strokeStyle = '#f3e3b8'; g.lineWidth = 5; g.lineCap = 'round'; g.stroke();
+    const P = '#8b5cf6', PD = '#7c3aed', PL = '#ddd6fe';
+    g.beginPath();
+    g.moveTo(74, 66);
+    g.bezierCurveTo(96, 62, 98, 84, 86, 88);
+    g.bezierCurveTo(94, 78, 86, 72, 76, 74);
+    g.closePath(); g.fillStyle = PD; g.fill();
+    pzPoly(g, [[84, 86], [92, 94], [78, 92]], PD);
+    pzEll(g, 60, 66, 20, 13, -0.12, P);
+    pzEll(g, 58, 70, 14, 7.5, -0.1, PL);
+    pzBox(g, 52, 74, 9, 12, 3, PD); pzBox(g, 66, 73, 9, 12, 3, PD);
+    pzEll(g, 56, 87, 6.5, 2.6, 0, PD); pzEll(g, 70, 86, 6.5, 2.6, 0, PD);
+    pzPoly(g, [[77, 56], [91, 42], [88, 60], [80, 62]], '#a78bfa');
+    pzPoly(g, [[79, 57], [88, 46], [86, 58]], '#c4b5fd');
+    pzPoly(g, [[46, 52], [50, 43], [54, 52]], '#facc15');
+    pzPoly(g, [[53, 50], [57, 41], [61, 50]], '#facc15');
+    g.beginPath(); g.moveTo(64, 58); g.quadraticCurveTo(74, 50, 76, 40); g.quadraticCurveTo(84, 34, 86, 41); g.quadraticCurveTo(86, 54, 72, 64); g.closePath();
+    g.fillStyle = P; g.fill();
+    pzEll(g, 81, 40, 10, 9, -0.1, P);
+    pzEll(g, 85, 43, 5.6, 4.4, 0, PL);
+    pzPoly(g, [[76, 32], [79, 24], [82, 33]], '#facc15');
+    pzCirc(g, 83.5, 36.5, 2.6, '#ffffff'); pzCirc(g, 84.3, 36.9, 1.4, '#2b1a52');
+    pzCirc(g, 76, 44, 1.8, 'rgba(255,150,190,0.5)');
+    pzLine(g, 81, 47, 87, 46.4, '#5b21b6', 0.9);
+    pzCirc(g, 78.6, 29.2, 1.4, '#fbbf24'); pzCirc(g, 84.4, 30, 1.4, '#fbbf24');
+    pzSparkles(g, [[30, 22, 0.7], [44, 16, 0.6], [10, 40, 0.6]], 2.2);
+  }
+  function pzArtSnowman(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#bfe3ff'], [0.55, '#e6f6ff'], [1, '#ffffff']]);
+    g.fillRect(0, 0, 100, 100);
+    g.save(); g.globalAlpha = 0.4;
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.moveTo(0, 10 + i * 9);
+      for (let x = 0; x <= 100; x += 5) g.lineTo(x, 10 + i * 9 + Math.sin(x / 12 + i) * 4);
+      g.strokeStyle = ['#7cf0c8', '#a78bfa', '#67e8f9'][i]; g.lineWidth = 3.4; g.stroke();
+    }
+    g.restore();
+    pzCirc(g, 80, 16, 6.4, '#fffbe6');
+    pzGlow(g, 80, 16, 16, 'rgba(255,250,220,0.7)');
+    pzHill(g, 66, 3.0, 1.2, 0.6, '#f4fbff');
+    pzHill(g, 78, 2.2, 2.0, 2.0, '#ffffff');
+    pzPine(g, 12, 78, 30, '#2f7d63', '#7a5230');
+    pzPine(g, 88, 82, 24, '#2f7d63', '#7a5230');
+    pzEll(g, 12, 78, 14, 3, 0, 'rgba(255,255,255,0.85)');
+    pzCirc(g, 50, 76, 17, pzRad(g, 44, 70, 2, 22, [[0, '#ffffff'], [1, '#dbeafe']]));
+    pzCirc(g, 50, 55, 12.5, pzRad(g, 45, 50, 2, 17, [[0, '#ffffff'], [1, '#dbeafe']]));
+    pzCirc(g, 50, 40, 9, pzRad(g, 46, 36, 1, 12, [[0, '#ffffff'], [1, '#dbeafe']]));
+    for (let i = 0; i < 3; i++) pzCirc(g, 50, 70 + i * 5.6, 1.3, '#334155');
+    pzCirc(g, 46.6, 38.4, 1.3, '#1f2937'); pzCirc(g, 53.4, 38.4, 1.3, '#1f2937');
+    pzPoly(g, [[50, 41], [58, 43.4], [50, 45.6]], '#f97316');
+    for (let i = 0; i < 3; i++) pzCirc(g, 45 + i * 2.6, 47.6, 0.6, '#475569');
+    pzCurve(g, [[44, 47.6], [50, 51], [56, 47.6]], '#475569', 0.7);
+    pzBox(g, 41, 45.4, 18, 3.2, 1.6, '#ef4444');
+    pzPoly(g, [[54, 45.4], [58, 50], [54, 53]], '#dc2626');
+    pzBox(g, 42, 43.4, 16, 2.4, 1.2, '#f87171');
+    pzBox(g, 43, 28.6, 14, 3, 0.6, '#1f2937');
+    pzBox(g, 46.5, 20.4, 7, 8.6, 1.6, '#1f2937');
+    pzLine(g, 35, 52, 24, 45, '#8b5e3c', 1.4);
+    pzLine(g, 65, 52, 76, 45, '#8b5e3c', 1.4);
+    pzLine(g, 24, 45, 20, 39, '#8b5e3c', 1.0);
+    pzLine(g, 76, 45, 80, 39, '#8b5e3c', 1.0);
+    for (let i = 0; i < 14; i++) {
+      pzCirc(g, (i * 29 + 9) % 100, (i * 41 + 5) % 88, 0.9, 'rgba(255,255,255,0.95)');
+    }
+    pzStar(g, 22, 22, 2.2, 0.7, 4, 'rgba(255,255,255,0.95)');
+    pzStar(g, 62, 14, 1.8, 0.6, 4, 'rgba(255,255,255,0.9)');
+  }
+  function pzArtPuppy(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#bfe9ff'], [0.55, '#e8fbff'], [1, '#efffdc']]);
+    g.fillRect(0, 0, 100, 100);
+    pzGlow(g, 14, 12, 18, 'rgba(255,250,200,0.9)');
+    pzCirc(g, 14, 12, 6.2, '#ffe873');
+    pzCloud(g, 58, 14, 0.95, 'rgba(255,255,255,0.95)');
+    pzCloud(g, 84, 8, 0.7, 'rgba(255,255,255,0.8)');
+    pzHill(g, 68, 2.4, 1.6, 0.5, '#9ee07c');
+    pzHill(g, 82, 2.0, 2.4, 2.2, '#77cf62');
+    g.beginPath();
+    g.moveTo(20, 102); g.quadraticCurveTo(46, 86, 56, 74);
+    g.strokeStyle = '#f3e5c0'; g.lineWidth = 9; g.lineCap = 'round'; g.stroke();
+    pzPine(g, 90, 76, 26, '#3f9e57', '#8a5a36');
+    pzFlower(g, 14, 84, 5.4, '#f472b6', '#fde68a');
+    pzFlower(g, 26, 90, 4.6, '#c084fc', '#fde68a');
+    pzFlower(g, 74, 94, 4.8, '#fca5a5', '#fde68a');
+    const F = '#f3c285', F2 = '#d99b57';
+    pzEll(g, 52, 74, 17, 12, 0, F);
+    pzCirc(g, 48, 50, 15.5, F);
+    pzEll(g, 36, 50, 5.6, 12, 0.12, F2);
+    pzEll(g, 60, 50, 5.6, 12, -0.12, F2);
+    pzEll(g, 48, 58, 9.2, 6.6, 0, '#fff6e5');
+    pzCirc(g, 48, 54.6, 2.6, '#3f2a1a');
+    pzCirc(g, 43.6, 47.6, 2.2, '#3f2a1a'); pzCirc(g, 52.4, 47.6, 2.2, '#3f2a1a');
+    pzCirc(g, 44.2, 47, 0.8, '#ffffff'); pzCirc(g, 53, 47, 0.8, '#ffffff');
+    pzCurve(g, [[48, 57], [48, 60], [45, 60.4]], '#3f2a1a', 0.8);
+    pzCurve(g, [[48, 57], [48, 60], [51, 60.4]], '#3f2a1a', 0.8);
+    pzEll(g, 48, 62.6, 2.4, 3.2, 0, '#f87171');
+    pzBox(g, 40, 66, 17, 3.6, 1.8, '#ef4444');
+    pzCirc(g, 48, 71.4, 2.0, '#fbbf24');
+    pzEll(g, 36, 78, 4.6, 2.4, 0.2, F2); pzEll(g, 60, 78, 4.6, 2.4, -0.2, F2);
+    pzCirc(g, 20, 76, 6.4, '#ffffff');
+    pzPoly(g, [[16, 72], [21, 76], [15, 80]], '#ef4444');
+    pzPoly(g, [[24, 72], [19, 76], [25, 80]], '#ef4444');
+    pzCirc(g, 20, 78, 1.4, 'rgba(0,0,0,0.08)');
+  }
+  function pzArtPenguin(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#a9dcff'], [0.5, '#dcf2ff'], [1, '#ffffff']]);
+    g.fillRect(0, 0, 100, 100);
+    g.save(); g.globalAlpha = 0.45;
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.moveTo(0, 8 + i * 10);
+      for (let x = 0; x <= 100; x += 5) g.lineTo(x, 8 + i * 10 + Math.cos(x / 14 + i) * 4.5);
+      g.strokeStyle = ['#6ee7b7', '#a78bfa', '#67e8f9'][i]; g.lineWidth = 3.6; g.stroke();
+    }
+    g.restore();
+    pzCirc(g, 16, 22, 4.4, '#fffbe6');
+    pzPoly(g, [[-2, 74], [16, 56], [34, 74]], '#f8fdff');
+    pzPoly(g, [[9, 74], [30, 50], [52, 74]], '#ffffff');
+    pzPoly(g, [[52, 74], [72, 52], [94, 74]], '#f2fbff');
+    pzPoly(g, [[62, 74], [80, 58], [100, 74]], '#ffffff');
+    pzLine(g, 30, 62, 40, 70, 'rgba(147,197,253,0.8)', 1.0);
+    pzLine(g, 72, 62, 84, 70, 'rgba(147,197,253,0.8)', 1.0);
+    g.fillStyle = pzLin(g, 0, 72, 0, 100, [[0, '#4fb3dd'], [1, '#1e6f9e']]);
+    g.fillRect(0, 74, 100, 26);
+    pzHill(g, 74, 0.8, 2.4, 0.4, '#6fc3e8');
+    pzLine(g, 8, 86, 28, 86, 'rgba(255,255,255,0.5)', 1.2);
+    pzLine(g, 68, 92, 92, 92, 'rgba(255,255,255,0.45)', 1.2);
+    pzPoly(g, [[6, 78], [16, 70], [26, 78]], '#bfe9ff');
+    pzPoly(g, [[74, 78], [86, 68], [98, 78]], '#a9dcff');
+    const K = '#26313f', W = '#ffffff', O = '#f59e0b';
+    pzEll(g, 50, 62, 17, 20, 0, K);
+    pzEll(g, 50, 64, 12.5, 16, 0, W);
+    pzEll(g, 34, 58, 4.2, 9, 0.25, K);
+    pzEll(g, 66, 58, 4.2, 9, -0.25, K);
+    pzCirc(g, 50, 36, 11, K);
+    pzEll(g, 46.6, 37.5, 3.4, 4.2, 0, W);
+    pzEll(g, 53.4, 37.5, 3.4, 4.2, 0, W);
+    pzCirc(g, 47.2, 38, 1.7, '#111827'); pzCirc(g, 52.8, 38, 1.7, '#111827');
+    pzPoly(g, [[50, 41], [47, 45.6], [53, 45.6]], O);
+    pzEll(g, 44, 88, 6.4, 2.6, 0, O); pzEll(g, 56, 88, 6.4, 2.6, 0, O);
+    pzCurve(g, [[40, 78], [50, 84], [60, 78]], '#ef4444', 2.0);
+    pzPoly(g, [[43, 80], [46, 84], [40, 84]], '#ef4444');
+    pzCirc(g, 50, 34, 5.4, '#fbbf24');
+    pzCirc(g, 50, 34, 3.0, '#fde68a');
+    pzStar(g, 22, 40, 2.0, 0.7, 4, 'rgba(255,255,255,0.9)');
+    pzStar(g, 80, 34, 2.2, 0.8, 4, 'rgba(255,255,255,0.9)');
+  }
+  function pzArtRobot(g) {
+    g.fillStyle = pzLin(g, 0, 0, 0, 100, [[0, '#e8f0ff'], [0.55, '#d5e3ff'], [1, '#c3d4f5']]);
+    g.fillRect(0, 0, 100, 100);
+    g.save(); g.strokeStyle = 'rgba(120,150,200,0.22)'; g.lineWidth = 0.7;
+    for (let i = 0; i <= 10; i++) {
+      g.beginPath(); g.moveTo(i * 10, 0); g.lineTo(i * 10, 74); g.stroke();
+      g.beginPath(); g.moveTo(0, i * 10); g.lineTo(100, i * 10); g.stroke();
+    }
+    g.restore();
+    pzGear(g, 14, 18, 11, 9, 'rgba(148,163,184,0.55)', 'rgba(232,240,255,0.9)');
+    pzGear(g, 88, 30, 8, 8, 'rgba(148,163,184,0.45)', 'rgba(232,240,255,0.9)');
+    pzGear(g, 76, 8, 5.4, 7, 'rgba(148,163,184,0.4)', 'rgba(232,240,255,0.9)');
+    g.fillStyle = pzLin(g, 0, 72, 0, 100, [[0, '#a9bcd8'], [1, '#8fa4c4']]);
+    g.fillRect(0, 74, 100, 26);
+    pzLine(g, 0, 74, 100, 74, '#7d92b3', 1.4);
+    const S = '#cbd5e1', SD = '#94a3b8', SD2 = '#64748b';
+    pzBox(g, 37, 66, 11, 9, 2.4, SD);
+    pzBox(g, 52, 66, 11, 9, 2.4, SD);
+    pzBox(g, 33, 74, 17, 6, 2.6, SD2);
+    pzBox(g, 50, 74, 17, 6, 2.6, SD2);
+    pzBox(g, 32, 38, 36, 30, 5, S);
+    pzBox(g, 36, 42, 28, 12, 3, '#e2e8f0');
+    pzCirc(g, 42, 48, 2.0, '#22d3ee'); pzCirc(g, 50, 48, 2.0, '#22d3ee'); pzCirc(g, 58, 48, 2.0, '#22d3ee');
+    pzCirc(g, 38, 60, 1.8, '#ef4444'); pzCirc(g, 44, 60, 1.8, '#fbbf24'); pzCirc(g, 50, 60, 1.8, '#22c55e');
+    pzBox(g, 56, 58, 8, 5, 1.6, '#64748b');
+    pzBox(g, 26, 40, 6, 22, 3, SD);
+    pzBox(g, 68, 40, 6, 22, 3, SD);
+    pzBox(g, 24, 60, 9, 4, 2, SD2);
+    pzBox(g, 67, 60, 9, 4, 2, SD2);
+    pzBox(g, 38, 16, 24, 20, 4, S);
+    pzBox(g, 41, 20, 18, 11, 2.6, '#0f172a');
+    pzCirc(g, 46, 25.5, 2.6, '#22d3ee'); pzCirc(g, 54, 25.5, 2.6, '#22d3ee');
+    pzCirc(g, 46, 25.5, 1.2, '#e0fbff'); pzCirc(g, 54, 25.5, 1.2, '#e0fbff');
+    pzLine(g, 50, 16, 50, 11, SD2, 1.4);
+    pzCirc(g, 50, 9.4, 2.2, '#ef4444');
+    pzGlow(g, 50, 9.4, 6, 'rgba(239,68,68,0.5)');
+    pzBox(g, 33, 35, 34, 3, 1.2, SD2);
+    pzStar(g, 22, 32, 2.0, 0.7, 4, 'rgba(255,255,255,0.9)');
+    pzStar(g, 80, 50, 1.8, 0.6, 4, 'rgba(255,255,255,0.8)');
+  }
+
+  const PZ_THEMES = [
+    { id: 'dino', name: '공룡 숲', emoji: '🦕', draw: pzArtDino },
+    { id: 'space', name: '우주 로켓', emoji: '🚀', draw: pzArtSpace },
+    { id: 'castle', name: '무지개 성', emoji: '🏰', draw: pzArtCastle },
+    { id: 'whale', name: '바닷속 고래', emoji: '🐳', draw: pzArtWhale },
+    { id: 'butterfly', name: '꽃밭 나비', emoji: '🦋', draw: pzArtButterfly },
+    { id: 'candy', name: '과자 집', emoji: '🍭', draw: pzArtCandy },
+    { id: 'lion', name: '사자 초원', emoji: '🦁', draw: pzArtLion },
+    { id: 'dragon', name: '용사의 모험', emoji: '🐉', draw: pzArtDragon },
+    { id: 'snowman', name: '눈사람 마을', emoji: '⛄', draw: pzArtSnowman },
+    { id: 'puppy', name: '강아지 공원', emoji: '🐶', draw: pzArtPuppy },
+    { id: 'penguin', name: '펭귄 빙하', emoji: '🐧', draw: pzArtPenguin },
+    { id: 'robot', name: '로봇 공장', emoji: '🤖', draw: pzArtRobot }
+  ];
+
+  /* ---------- 그림 캔버스 / 조각 자르기 ---------- */
+  function pzMakePicture(theme, size) {
+    const cv = document.createElement('canvas');
+    cv.width = size; cv.height = size;
+    const g = cv.getContext('2d');
+    g.save();
+    g.scale(size / 100, size / 100);
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    try { theme.draw(g); } catch (e) {}
+    g.restore();
+    return cv;
+  }
+
+  function pzBuildEdges(rows, cols) {
+    const v = [], h = [];
+    for (let r = 0; r < rows; r++) {
+      v[r] = [];
+      for (let c = 0; c < cols - 1; c++) v[r][c] = Math.random() < 0.5 ? 1 : -1;
+    }
+    for (let r = 0; r < rows - 1; r++) {
+      h[r] = [];
+      for (let c = 0; c < cols; c++) h[r][c] = Math.random() < 0.5 ? 1 : -1;
+    }
+    return { v: v, h: h };
+  }
+
+  // 한 변을 따라 요철(탭)을 그린다. type: 1 = 튀어나옴, -1 = 들어감, 0 = 곧은 선
+  function pzEdge(g, x1, y1, x2, y2, type) {
+    if (!type) { g.lineTo(x2, y2); return; }
+    const dx = x2 - x1, dy = y2 - y1;
+    const L = Math.sqrt(dx * dx + dy * dy) || 1;
+    const ux = dx / L, uy = dy / L;
+    const nx = -uy, ny = ux;
+    const depth = 0.152 * L * type;
+    const rr = 0.178 * L;
+    const hh = Math.sqrt(Math.max(rr * rr - depth * depth, 0.0001));
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const cx = mx + nx * depth, cy = my + ny * depth;
+    g.lineTo(mx - ux * hh, my - uy * hh);
+    const a1 = Math.atan2(my - uy * hh - cy, mx - ux * hh - cx);
+    const a2 = Math.atan2(my + uy * hh - cy, mx + ux * hh - cx);
+    let d = a2 - a1;
+    if (d > 0) d -= Math.PI * 2; else d += Math.PI * 2;
+    g.arc(cx, cy, rr, a1, a1 + d, d < 0);
+    g.lineTo(x2, y2);
+  }
+
+  function pzPiecePath(g, ox, oy, cw, ch, e) {
+    g.beginPath();
+    g.moveTo(ox, oy);
+    pzEdge(g, ox, oy, ox + cw, oy, e.top);
+    pzEdge(g, ox + cw, oy, ox + cw, oy + ch, e.right);
+    pzEdge(g, ox + cw, oy + ch, ox, oy + ch, e.bottom);
+    pzEdge(g, ox, oy + ch, ox, oy, e.left);
+    g.closePath();
+  }
+
+  /* ---------- 퍼즐 상태 ---------- */
+  let PZ = null;
+
+  function pzPickTheme(p) {
+    const last = p && p.puzzleLastTheme;
+    const pool = PZ_THEMES.filter(function (t) { return t.id !== last; });
+    const t = (pool.length ? pool : PZ_THEMES)[Math.floor(Math.random() * (pool.length || PZ_THEMES.length))];
+    if (p) { p.puzzleLastTheme = t.id; save(); }
+    return t;
+  }
+
+  function pzMsg(text) {
+    if (!el.pzMsg) return;
+    el.pzMsg.textContent = text;
+  }
+
+  function pzUpdateMeta() {
+    if (!PZ || !el.pzLvChip) return;
+    el.pzLvChip.textContent = '🧩 Lv.' + PZ.level + ' · ' + PZ.total + '조각';
+    el.pzProgChip.textContent = PZ.placed + ' / ' + PZ.total;
+    el.pzMissChip.textContent = '실수 ' + PZ.mistakes;
+    el.pzMissChip.classList.toggle('bad', PZ.mistakes > 0);
+  }
+
+  function pzShuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = list[i]; list[i] = list[j]; list[j] = t;
+    }
+    return list;
+  }
+
+  function pzBuildRound() {
+    const grid = pzGridFor(PZ.level);
+    PZ.rows = grid.rows; PZ.cols = grid.cols;
+    PZ.total = PZ.rows * PZ.cols;
+    PZ.cw = PZ_BASE / PZ.cols;
+    PZ.ch = PZ_BASE / PZ.rows;
+    PZ.padV = Math.ceil(PZ.ch * 0.36) + 2;
+    PZ.padH = Math.ceil(PZ.cw * 0.36) + 2;
+    PZ.pic = pzMakePicture(PZ.theme, PZ_BASE);
+    const edges = pzBuildEdges(PZ.rows, PZ.cols);
+    el.pzBoardLayer.innerHTML = '';
+    el.pzTray.innerHTML = '';
+    PZ.pieces = [];
+    PZ.tray = [];
+    PZ.placed = 0; PZ.mistakes = 0; PZ.sel = null; PZ.done = false;
+    for (let r = 0; r < PZ.rows; r++) {
+      for (let c = 0; c < PZ.cols; c++) {
+        const e = {
+          top: (r === 0) ? 0 : -edges.h[r - 1][c],
+          right: (c === PZ.cols - 1) ? 0 : edges.v[r][c],
+          bottom: (r === PZ.rows - 1) ? 0 : edges.h[r][c],
+          left: (c === 0) ? 0 : -edges.v[r][c - 1]
+        };
+        const pc = pzMakePiece(r, c, e);
+        PZ.pieces.push(pc);
+        PZ.tray.push(pc);
+      }
+    }
+    pzShuffle(PZ.tray);
+    PZ.tray.forEach(function (pc) { el.pzTray.appendChild(pc.node); });
+  }
+
+  function pzMakePiece(r, c, e) {
+    const ox = e.left ? PZ.padV : 3;
+    const oy = e.top ? PZ.padH : 3;
+    const px = e.right ? PZ.padV : 3;
+    const py = e.bottom ? PZ.padH : 3;
+    const w = Math.ceil(PZ.cw + ox + px);
+    const h = Math.ceil(PZ.ch + oy + py);
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    cv.className = 'pz-piece';
+    const g = cv.getContext('2d');
+    g.save();
+    pzPiecePath(g, ox, oy, PZ.cw, PZ.ch, e);
+    g.clip();
+    g.drawImage(PZ.pic, c * PZ.cw, r * PZ.ch, PZ.cw, PZ.ch, ox, oy, PZ.cw, PZ.ch);
+    g.restore();
+    g.save();
+    pzPiecePath(g, ox, oy, PZ.cw, PZ.ch, e);
+    g.lineWidth = Math.max(2.4, PZ.cw * 0.016);
+    g.strokeStyle = 'rgba(255,255,255,0.9)';
+    g.stroke();
+    g.lineWidth = Math.max(1.2, PZ.cw * 0.007);
+    g.strokeStyle = 'rgba(35,45,65,0.30)';
+    g.stroke();
+    g.restore();
+    return {
+      id: r + '-' + c, r: r, c: c, e: e, node: cv,
+      ox: ox, oy: oy, pw: w, ph: h, placed: false,
+      rot: Math.random() * 8 - 4, vis: null
+    };
+  }
+
+  function pzApplySize() {
+    if (!PZ) return;
+    const wrap = el.pzBoardWrap;
+    const w = Math.round(wrap.clientWidth);
+    if (w < 80) {
+      PZ.sizeRetry = (PZ.sizeRetry || 0) + 1;
+      if (PZ.sizeRetry < 40) requestAnimationFrame(pzApplySize);
+      return;
+    }
+    PZ.sizeRetry = 0;
+    PZ.boardW = w;
+    PZ.s = w / PZ_BASE;
+    wrap.style.height = w + 'px';   /* aspect-ratio 미지원 브라우저 대비 */
+    const dpr = getDPR();
+    const cv = el.pzBoard;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(w * dpr);
+    cv.style.width = w + 'px';
+    cv.style.height = w + 'px';
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, w);
+    g.fillStyle = pzCssVar('--card2', '#f8f3e6');
+    g.fillRect(0, 0, w, w);
+    g.globalAlpha = 0.26;
+    g.drawImage(PZ.pic, 0, 0, w, w);
+    g.globalAlpha = 1;
+    const cellW = w / PZ.cols, cellH = w / PZ.rows;
+    g.strokeStyle = 'rgba(120,140,170,0.32)';
+    g.lineWidth = 1;
+    for (let r = 0; r < PZ.rows; r++) {
+      for (let c = 0; c < PZ.cols; c++) {
+        g.strokeRect(Math.round(c * cellW) + 0.5, Math.round(r * cellH) + 0.5, Math.round(cellW) - 1, Math.round(cellH) - 1);
+      }
+    }
+    const hc = el.pzHintCv;
+    hc.width = Math.round(w * dpr);
+    hc.height = Math.round(w * dpr);
+    hc.style.width = w + 'px';
+    hc.style.height = w + 'px';
+    const hg = hc.getContext('2d');
+    hg.clearRect(0, 0, hc.width, hc.height);
+    hg.drawImage(PZ.pic, 0, 0, hc.width, hc.height);
+    PZ.pieces.forEach(function (pc) { if (pc.placed) pzSetBoardPos(pc); });
+    pzLayoutTray();
+  }
+
+  function pzSetBoardPos(pc) {
+    const s = PZ.s;
+    const cellW = PZ.boardW / PZ.cols;
+    const cellH = PZ.boardW / PZ.rows;
+    pc.node.style.width = Math.round(pc.pw * s) + 'px';
+    pc.node.style.height = Math.round(pc.ph * s) + 'px';
+    pc.node.style.transform = 'translate(' + (pc.c * cellW - pc.ox * s) + 'px,' + (pc.r * cellH - pc.oy * s) + 'px)';
+  }
+
+  function pzLayoutTray() {
+    if (!PZ) return;
+    const list = PZ.tray;
+    const trayW = el.pzTray.clientWidth || 300;
+    if (!list.length) {
+      el.pzTray.style.height = '34px';
+      return;
+    }
+    const n = list.length;
+    let perRow = n <= 2 ? n : (n <= 4 ? 2 : (n <= 6 ? 3 : (n <= 12 ? 4 : 5)));
+    const maxSlot = trayW / perRow;
+    const visual = Math.max(30, Math.min(maxSlot * 0.82, PZ.boardW * 0.34, 96));
+    const t = visual / Math.max(PZ.cw, PZ.ch);
+    const cellW = PZ.cw * t, cellH = PZ.ch * t;
+    const slotW = trayW / perRow;
+    const rows = Math.ceil(n / perRow);
+    const rowH = cellH + 12;
+    const top = 10;
+    el.pzTray.style.height = Math.round(rows * rowH + top + 6) + 'px';
+    PZ.trayT = t;
+    for (let i = 0; i < n; i++) {
+      const pc = list[i];
+      const r = Math.floor(i / perRow), c = i % perRow;
+      const vx = slotW * (c + 0.5) - cellW / 2;
+      const vy = top + r * rowH + (rowH - 12 - cellH) / 2 + 2;
+      pc.vis = { x: vx, y: vy, w: cellW, h: cellH };
+      const node = pc.node;
+      node.style.width = Math.round(pc.pw * t) + 'px';
+      node.style.height = Math.round(pc.ph * t) + 'px';
+      if (node.classList.contains('dragging')) continue;
+      node.style.transform = 'translate(' + (vx - pc.ox * t) + 'px,' + (vy - pc.oy * t) + 'px) rotate(' + pc.rot + 'deg)';
+    }
+  }
+
+  /* ---------- 조작: 드래그 & 톡톡(tap) ---------- */
+  function pzClearSel() {
+    if (PZ && PZ.sel) {
+      PZ.sel.node.classList.remove('sel');
+      PZ.sel = null;
+    }
+  }
+
+  function pzSelect(pc) {
+    if (!PZ) return;
+    if (PZ.sel === pc) { pzClearSel(); pzMsg('조각을 톡 골라서 제자리에 놓아 보세요!'); return; }
+    pzClearSel();
+    PZ.sel = pc;
+    pc.node.classList.add('sel');
+    pzMsg('이 조각은 어디에 들어갈까요? 보드의 자리를 톡 눌러 보세요!');
+    playTone(660, 0.06, 'triangle', 0.05);
+  }
+
+  function pzHitCell(x, y, tol) {
+    if (!PZ) return null;
+    const rect = el.pzBoard.getBoundingClientRect();
+    if (!rect.width) return null;
+    const t = tol || 0;
+    const gx = (x - rect.left) / rect.width;
+    const gy = (y - rect.top) / rect.height;
+    if (gx < -t || gx > 1 + t || gy < -t || gy > 1 + t) return null;
+    const c = Math.max(0, Math.min(PZ.cols - 1, Math.floor(gx * PZ.cols)));
+    const r = Math.max(0, Math.min(PZ.rows - 1, Math.floor(gy * PZ.rows)));
+    return { r: r, c: c };
+  }
+
+  function pzPieceAt(r, c) {
+    for (let i = 0; i < PZ.pieces.length; i++) {
+      const pc = PZ.pieces[i];
+      if (pc.placed && pc.r === r && pc.c === c) return pc;
+    }
+    return null;
+  }
+
+  function pzRipple(r, c, color) {
+    if (!PZ) return;
+    const d = document.createElement('div');
+    d.className = 'pz-ripple';
+    d.style.background = color;
+    d.style.left = (c * 100 / PZ.cols) + '%';
+    d.style.top = (r * 100 / PZ.rows) + '%';
+    d.style.width = (100 / PZ.cols) + '%';
+    d.style.height = (100 / PZ.rows) + '%';
+    el.pzBoardLayer.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 560);
+  }
+
+  function pzShakeBoard() {
+    el.pzBoardWrap.classList.remove('shake');
+    void el.pzBoardWrap.offsetWidth;
+    el.pzBoardWrap.classList.add('shake');
+    clearTimeout(PZ.shakeT);
+    PZ.shakeT = setTimeout(function () { el.pzBoardWrap.classList.remove('shake'); }, 380);
+  }
+
+  function pzPlace(pc) {
+    if (!PZ || pc.placed) return;
+    pzClearSel();
+    pc.placed = true;
+    pc.node.classList.remove('sel', 'dragging');
+    pc.node.classList.add('placed');
+    el.pzBoardLayer.appendChild(pc.node);
+    pc.node.style.position = 'absolute';
+    pzSetBoardPos(pc);
+    pc.node.classList.add('snap');
+    setTimeout(function () { pc.node.classList.remove('snap'); }, 420);
+    PZ.tray = PZ.tray.filter(function (x) { return x !== pc; });
+    PZ.placed += 1;
+    pzRipple(pc.r, pc.c, 'rgba(74,222,128,0.75)');
+    sfxSnap();
+    pzLayoutTray();
+    pzUpdateMeta();
+    if (PZ.placed >= PZ.total) {
+      pzMsg('🎉 다 맞췄어요!');
+      setTimeout(pzComplete, 420);
+    } else {
+      pzMsg('딱 맞았어요! 👏');
+    }
+  }
+
+  function pzMistake(pc, cell, fromDrag) {
+    if (!PZ) return;
+    PZ.mistakes += 1;
+    sfxWrong();
+    pzClearSel();
+    pzRipple(cell.r, cell.c, 'rgba(248,113,113,0.7)');
+    pzShakeBoard();
+    pzMsg('앗, 여기가 아니에요! 다른 자리를 찾아볼까요? 😊');
+    pzUpdateMeta();
+    if (fromDrag) pzReturn(pc, true);
+  }
+
+  function pzReturn(pc, animate) {
+    if (!PZ) return;
+    const node = pc.node;
+    let fromX = 0, fromY = 0, hasFrom = false;
+    if (animate) {
+      const cur = node.getBoundingClientRect();
+      const trayRect = el.pzTray.getBoundingClientRect();
+      fromX = cur.left - trayRect.left;
+      fromY = cur.top - trayRect.top;
+      hasFrom = true;
+    }
+    node.classList.remove('dragging');
+    if (node.parentNode !== el.pzTray) {
+      el.pzTray.appendChild(node);
+      if (PZ.tray.indexOf(pc) < 0) PZ.tray.unshift(pc);
+    }
+    node.style.position = 'absolute';
+    const t = PZ.trayT || 0.3;
+    node.style.transition = 'none';
+    node.style.width = Math.round(pc.pw * t) + 'px';
+    node.style.height = Math.round(pc.ph * t) + 'px';
+    if (hasFrom) {
+      node.style.transform = 'translate(' + fromX + 'px,' + fromY + 'px) rotate(0deg)';
+      void node.offsetWidth;
+      node.style.transition = '';
+      pzLayoutTray();
+    } else {
+      pzLayoutTray();
+      void node.offsetWidth;
+      node.style.transition = '';
+    }
+  }
+
+  function pzStartDrag(pc, ev) {
+    if (!PZ || PZ.done || pc.placed) return;
+    const node = pc.node;
+    const rect = node.getBoundingClientRect();
+    PZ.drag = {
+      pc: pc, id: ev.pointerId, moved: false,
+      sx: ev.clientX, sy: ev.clientY,
+      offX: ev.clientX - rect.left, offY: ev.clientY - rect.top,
+      w: rect.width, h: rect.height,
+      lastX: ev.clientX, lastY: ev.clientY
+    };
+    node.classList.add('dragging');
+    if (node.parentNode !== el.veilPuzzle) el.veilPuzzle.appendChild(node);
+    node.style.position = 'fixed';
+    node.style.left = '0px';
+    node.style.top = '0px';
+    node.style.width = rect.width + 'px';
+    node.style.height = rect.height + 'px';
+    node.style.transform = 'translate(' + (ev.clientX - PZ.drag.offX) + 'px,' + (ev.clientY - PZ.drag.offY) + 'px) rotate(0deg)';
+    playTone(520, 0.05, 'triangle', 0.04);
+  }
+
+  function pzDocMove(ev) {
+    if (!PZ || !PZ.drag) return;
+    const d = PZ.drag;
+    d.lastX = ev.clientX; d.lastY = ev.clientY;
+    if (!d.moved) {
+      if (Math.abs(ev.clientX - d.sx) + Math.abs(ev.clientY - d.sy) < 8) return;
+      d.moved = true;
+      pzClearSel();
+    }
+    if (ev.cancelable) ev.preventDefault();
+    d.pc.node.style.transform = 'translate(' + (ev.clientX - d.offX) + 'px,' + (ev.clientY - d.offY) + 'px) rotate(0deg)';
+    const over = pzHitCell(ev.clientX, ev.clientY, 0.04);
+    el.pzBoardWrap.classList.toggle('hot', !!over);
+  }
+
+  function pzDocUp(ev) {
+    if (!PZ || !PZ.drag) return;
+    const d = PZ.drag;
+    PZ.drag = null;
+    el.pzBoardWrap.classList.remove('hot');
+    const pc = d.pc;
+    if (!d.moved) { pzReturn(pc, false); pzSelect(pc); return; }
+    let cell = pzHitCell(d.lastX, d.lastY, 0);
+    let overBoard = !!cell;
+    if (!cell) {
+      const cx = d.lastX - d.offX + d.w / 2;
+      const cy = d.lastY - d.offY + d.h / 2;
+      cell = pzHitCell(cx, cy, 0);
+      overBoard = !!cell;
+    }
+    if (!overBoard) { pzReturn(pc, true); return; }
+    if (cell.r === pc.r && cell.c === pc.c) {
+      pzPlace(pc);
+    } else {
+      if (pzPieceAt(cell.r, cell.c)) { pzReturn(pc, true); return; }
+      pzMistake(pc, cell, true);
+    }
+  }
+
+  function pzTrayDown(ev) {
+    if (!PZ || PZ.done) return;
+    const trayRect = el.pzTray.getBoundingClientRect();
+    const x = ev.clientX - trayRect.left, y = ev.clientY - trayRect.top;
+    let found = null;
+    for (let i = 0; i < PZ.tray.length; i++) {
+      const pc = PZ.tray[i];
+      if (!pc.vis) continue;
+      const v = pc.vis;
+      const pad = 3;
+      if (x >= v.x - pad && x <= v.x + v.w + pad && y >= v.y - pad && y <= v.y + v.h + pad) found = pc;
+    }
+    if (!found) return;
+    ev.preventDefault();
+    pzStartDrag(found, ev);
+  }
+
+  function pzBoardDown(ev) {
+    if (!PZ || PZ.done || PZ.drag) return;
+    const cell = pzHitCell(ev.clientX, ev.clientY, 0);
+    if (!cell) return;
+    if (pzPieceAt(cell.r, cell.c)) return;
+    if (!PZ.sel) {
+      pzMsg('먼저 아래 조각을 톡 골라 보세요!');
+      return;
+    }
+    const pc = PZ.sel;
+    if (cell.r === pc.r && cell.c === pc.c) pzPlace(pc);
+    else pzMistake(pc, cell, false);
+  }
+
+  /* ---------- 완성 & 난이도 ---------- */
+  function pzComplete() {
+    if (!PZ || PZ.done) return;
+    PZ.done = true;
+    pzClearSel();
+    const p = getProfile();
+    const n = PZ.total;
+    const m = PZ.mistakes;
+    const acc = Math.round((n / (n + m)) * 100);
+    const good = (m <= Math.floor(n * 0.3)) && (n / (n + m) >= 0.75);
+    const lv = PZ.level;
+    const gold = pzGoldFor(lv);
+    const exp = pzExpFor(lv);
+    p.gold = (parseInt(p.gold, 10) || 0) + gold;
+    p.exp = (parseInt(p.exp, 10) || 0) + exp;
+    p.puzzleClears = (parseInt(p.puzzleClears, 10) || 0) + 1;
+    const leveled = good && lv < PZ_MAX_LV;
+    if (leveled) p.puzzleLevel = lv + 1;
+    else p.puzzleLevel = Math.max(pzClampLv(p.puzzleLevel), lv);
+    const ups = levelUp(p);
+    save();
+    renderStatus();
+
+    el.pzDoneEmoji.textContent = leveled ? '🎉' : (good ? '🏆' : '👏');
+    el.pzDoneTitle.textContent = '퍼즐 완성!';
+    let sub;
+    if (leveled) sub = '🎉 완주! 실력이 좋아서 다음엔 더 어려운 퍼즐로 올라가요!';
+    else if (good) sub = '🏆 최고 난이도까지 완주했어요! 정말 대단해요!';
+    else sub = '완성했어요! 이번엔 조금 헷갈렸지만 다음엔 더 잘할 수 있어요.';
+    el.pzDoneSub.textContent = sub;
+
+    el.pzDoneRows.innerHTML = '';
+    const add = function (text, cls) {
+      const s = document.createElement('span');
+      s.textContent = text;
+      if (cls) s.className = cls;
+      el.pzDoneRows.appendChild(s);
+    };
+    add('🪙 +' + gold + ' 골드', 'gold');
+    add('⭐ +' + exp + ' 경험치');
+    add('🎯 정확도 ' + acc + '%');
+    add('🙈 실수 ' + m + '번');
+    if (leveled) {
+      const nx = pzGridFor(lv + 1);
+      add('⬆️ 퍼즐 Lv.' + (lv + 1) + ' · ' + (nx.rows * nx.cols) + '조각', 'hl');
+    }
+    if (ups > 0) add('🎊 용사 Lv.' + p.lv + ' 달성!', 'hl');
+    if (PZ.theme) add(PZ.theme.emoji + ' ' + PZ.theme.name + ' 완성');
+
+    sfxWin();
+    if (leveled || ups > 0) setTimeout(sfxLevel, 260);
+    banner('🧩 퍼즐 완성! 🪙 +' + gold + '  ⭐ +' + exp);
+    el.pzDone.classList.add('show');
+  }
+
+  function pzStartRound(level) {
+    if (!el.veilPuzzle) return;
+    const p = getProfile();
+    const lv = pzClampLv(level);
+    const theme = pzPickTheme(p);
+    PZ = {
+      level: lv, theme: theme, rows: 0, cols: 0, total: 0, placed: 0, mistakes: 0,
+      pieces: [], tray: [], sel: null, drag: null, done: false, sizeRetry: 0,
+      boardW: 0, s: 1, cw: 0, ch: 0, padV: 0, padH: 0, trayT: 0.3, hintT: 0
+    };
+    el.pzDone.classList.remove('show');
+    el.pzHint.style.opacity = '0';
+    el.pzTitle.textContent = theme.emoji + ' ' + theme.name + ' 퍼즐';
+    el.pzBoardWrap.classList.remove('hot', 'shake');
+    pzBuildRound();
+    pzUpdateMeta();
+    pzMsg('아래 조각을 톡 골라 보드의 자리를 톡! 끌어다 놓아도 돼요.');
+    requestAnimationFrame(function () { pzApplySize(); });
+  }
+
+  function pzOpen() {
+    if (!el.veilPuzzle) return;
+    field.frozen = true;
+    el.veilPuzzle.classList.add('open');
+    pzStartRound(pzClampLv(getProfile().puzzleLevel));
+  }
+
+  function pzAbort() {
+    if (PZ) {
+      clearTimeout(PZ.hintT);
+      clearTimeout(PZ.shakeT);
+      if (PZ.drag && PZ.drag.pc && PZ.drag.pc.node && PZ.drag.pc.node.parentNode === el.veilPuzzle) {
+        el.veilPuzzle.removeChild(PZ.drag.pc.node);
+      }
+    }
+    PZ = null;
+    if (!el.veilPuzzle) return;
+    el.veilPuzzle.classList.remove('open');
+    if (el.pzTray) el.pzTray.innerHTML = '';
+    if (el.pzBoardLayer) el.pzBoardLayer.innerHTML = '';
+    if (el.pzDone) el.pzDone.classList.remove('show');
+    if (el.pzBoardWrap) el.pzBoardWrap.classList.remove('hot', 'shake');
+  }
+
+  function pzClose() {
+    pzAbort();
+    field.frozen = false;
+  }
+
+  function pzShowHint() {
+    if (!PZ) return;
+    const hint = el.pzHint;
+    hint.style.opacity = '1';
+    clearTimeout(PZ.hintT);
+    PZ.hintT = setTimeout(function () { if (hint) hint.style.opacity = '0'; }, 2600);
+    playTone(880, 0.08, 'triangle', 0.05);
+  }
+
+  function pzNextRound() {
+    el.pzDone.classList.remove('show');
+    pzStartRound(pzClampLv(getProfile().puzzleLevel));
+  }
+
+  function pzDebug() {
+    return {
+      state: function () {
+        if (!PZ) return null;
+        return {
+          level: PZ.level, rows: PZ.rows, cols: PZ.cols, total: PZ.total,
+          placed: PZ.placed, mistakes: PZ.mistakes, done: !!PZ.done,
+          theme: PZ.theme ? PZ.theme.id : null, tray: PZ.tray.length,
+          sel: PZ.sel ? PZ.sel.id : null, boardW: PZ.boardW
+        };
+      },
+      open: function (lv) {
+        closeAllSheets();
+        field.frozen = true;
+        el.veilPuzzle.classList.add('open');
+        pzStartRound(lv == null ? pzClampLv(getProfile().puzzleLevel) : lv);
+        return this.state();
+      },
+      close: function () { pzClose(); },
+      next: function () { pzNextRound(); },
+      hint: function () { pzShowHint(); },
+      cells: function () {
+        if (!PZ) return [];
+        const r = el.pzBoard.getBoundingClientRect();
+        const out = [];
+        for (let i = 0; i < PZ.rows; i++) {
+          for (let j = 0; j < PZ.cols; j++) {
+            out.push({ r: i, c: j, x: r.left + (j + 0.5) * r.width / PZ.cols, y: r.top + (i + 0.5) * r.height / PZ.rows });
+          }
+        }
+        return out;
+      },
+      pieces: function () {
+        if (!PZ) return [];
+        const tr = el.pzTray.getBoundingClientRect();
+        return PZ.tray.map(function (pc) {
+          return { id: pc.id, r: pc.r, c: pc.c, x: tr.left + pc.vis.x + pc.vis.w / 2, y: tr.top + pc.vis.y + pc.vis.h / 2, w: pc.vis.w, h: pc.vis.h };
+        });
+      },
+      solved: function () {
+        if (!PZ) return null;
+        const s = this.state();
+        return s.placed >= s.total;
+      }
+    };
+  }
+
+  /* =========================================================
      13. PROFILE / NAME
      ========================================================= */
 
@@ -6941,6 +8369,7 @@
     el.veilShop.classList.remove('open');
     el.veilQuest.classList.remove('open');
     el.veilName.classList.remove('open');
+    pzAbort();
     el.faintBox.classList.add('hidden');
     el.battleHeroCv.classList.remove('lunge', 'hurt');
     battle = null;
@@ -6988,6 +8417,17 @@
     el.openDress.addEventListener('click', openDress);
     el.openShop.addEventListener('click', openShop);
     el.openQuest.addEventListener('click', openQuest);
+    if (el.openPuzzle) el.openPuzzle.addEventListener('click', pzOpen);
+    if (el.pzClose) el.pzClose.addEventListener('click', pzClose);
+    if (el.pzDoneClose) el.pzDoneClose.addEventListener('click', pzClose);
+    if (el.pzNext) el.pzNext.addEventListener('click', pzNextRound);
+    if (el.pzHintBtn) el.pzHintBtn.addEventListener('click', pzShowHint);
+    if (el.pzTray) el.pzTray.addEventListener('pointerdown', pzTrayDown);
+    if (el.pzBoardWrap) el.pzBoardWrap.addEventListener('pointerdown', pzBoardDown);
+    if (el.veilPuzzle) el.veilPuzzle.addEventListener('click', (e) => { if (e.target === el.veilPuzzle) pzClose(); });
+    document.addEventListener('pointermove', pzDocMove, { passive: false });
+    document.addEventListener('pointerup', pzDocUp);
+    document.addEventListener('pointercancel', pzDocUp);
 
     el.dressClose.addEventListener('click', closeDress);
     el.shopClose.addEventListener('click', closeShop);
@@ -7040,6 +8480,7 @@
     }, delay);
     window.addEventListener('resize', () => onViewportChange(60));
     window.addEventListener('orientationchange', () => onViewportChange(200));
+    window.addEventListener('resize', () => { if (PZ) setTimeout(pzApplySize, 90); });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) { lastFrame = performance.now(); }
     });
@@ -7268,6 +8709,7 @@
   function boot() {
     bindEvents();
     renderModeRow();
+    if (window.__kidsRpgDebug) window.__kidsRpgDebug.puzzle = pzDebug();
     resizeField();
     renderStatus();
     renderZoneRow();
