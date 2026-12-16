@@ -160,7 +160,7 @@
       position: relative; display: flex; align-items: flex-end; justify-content: space-between;
       padding: 6px 4px 2px; border-radius: 16px;
       background: linear-gradient(180deg, #cdeeff 0%, #e8f7dc 60%, #fdf3d3 100%);
-      overflow: hidden; min-height: 152px;
+      overflow: hidden; min-height: 134px;
     }
     .battle-stage::after {
       content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
@@ -168,8 +168,8 @@
       pointer-events: none;
     }
     .bxx { position: relative; }
-    #battleHeroCv { width: 108px; height: 144px; image-rendering: pixelated; transition: transform .12s ease; }
-    #battleMonCv { width: 122px; height: 144px; image-rendering: pixelated; transition: transform .12s ease; }
+    #battleHeroCv { width: 96px; height: 128px; image-rendering: pixelated; transition: transform .12s ease; }
+    #battleMonCv { width: 106px; height: 128px; image-rendering: pixelated; transition: transform .12s ease; }
     #battleHeroCv.lunge { transform: translateX(20px) rotate(-4deg); }
     #battleMonCv.hit { animation: monHit .34s ease; }
     @keyframes monHit {
@@ -199,17 +199,17 @@
     }
     .mchip.on { background: var(--accent); border-color: var(--accent-d); color: #fff; }
 
-    .qbox { background: var(--card2); border: 2px solid var(--line); border-radius: 16px; padding: 10px; text-align: center; position: relative; }
+    .qbox { background: var(--card2); border: 2px solid var(--line); border-radius: 16px; padding: 8px; text-align: center; position: relative; }
     .qpill { display: inline-block; font-size: 11px; font-weight: 800; color: var(--accent-d); background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; }
-    .qemoji { font-size: 62px; line-height: 1.05; margin: 2px 0; }
-    .qprompt { font-family: 'Jua', sans-serif; font-size: 26px; line-height: 1.28; word-break: keep-all; }
+    .qemoji { font-size: 50px; line-height: 1.05; margin: 2px 0; }
+    .qprompt { font-family: 'Jua', sans-serif; font-size: 24px; line-height: 1.26; word-break: keep-all; }
     .qvisual { font-size: 20px; line-height: 1.4; color: var(--muted); min-height: 22px; word-break: break-all; }
     .speak { margin-top: 5px; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
 
     .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .choice {
       background: var(--card); border: 2.5px solid var(--line); border-bottom-width: 5px; border-radius: 15px;
-      min-height: 58px; padding: 8px 6px; font-family: 'Jua', sans-serif; font-size: 25px; color: var(--text);
+      min-height: 52px; padding: 7px 6px; font-family: 'Jua', sans-serif; font-size: 23px; color: var(--text);
       cursor: pointer; transition: transform .08s ease;
     }
     .choice:active { transform: translateY(2px); border-bottom-width: 2px; }
@@ -466,6 +466,9 @@
   <script>
 (function () {
   'use strict';
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push(String((e && e.message) || 'error') + ' @' + ((e && e.filename) || '') + ':' + ((e && e.lineno) || 0)); });
+  window.addEventListener('unhandledrejection', function () { window.__errs.push('unhandledrejection'); });
 
   /* =========================================================
      1. DATA
@@ -588,17 +591,18 @@
 
   const SKIN = '#ffd9b5';
   const SKIN_D = '#f0b98d';
-  const HAIR_G = '#7a4a2b';
+  const HAIR_G = '#6b3f22';
   const HAIR_B = '#3b2a1a';
   const HAIR_TIE = '#f472b6';
 
   function hat0(R) { // 기본 모험가 모자
-    R(6, 8, 16, 2, '#8b5a2b');
-    R(9, 4, 11, 4, '#a1662f');
-    R(9, 6, 11, 1, '#7a4a20');
-    R(10, 4, 9, 1, '#b87a3a');
-    R(20, 3, 1, 4, '#e11d48');
-    R(21, 2, 2, 2, '#e11d48');
+    R(6, 7, 16, 2, '#c98a4b');
+    R(9, 3, 11, 4, '#b5732f');
+    R(9, 5, 11, 1, '#7a4a20');
+    R(10, 3, 9, 1, '#dfa96d');
+    R(6, 7, 16, 1, '#dfa96d');
+    R(20, 2, 1, 4, '#e11d48');
+    R(21, 1, 2, 2, '#e11d48');
   }
   function hat1(R) { // 핑크 리본
     R(12, 7, 4, 3, '#db2777');
@@ -772,11 +776,11 @@
     R(19, 30, 4, 1, '#38bdf8');
   });
 
-  const sh0 = (R) => { R(10, 33, 4, 3, '#7c4a1e'); R(14, 33, 4, 3, '#7c4a1e'); R(10, 35, 4, 1, '#4a2c12'); R(14, 35, 4, 1, '#4a2c12'); };
-  const sh1 = (R) => { R(10, 33, 4, 3, '#bae6fd'); R(14, 33, 4, 3, '#bae6fd'); R(11, 33, 1, 1, '#ffffff'); R(15, 33, 1, 1, '#ffffff'); R(10, 35, 4, 1, '#7dd3fc'); R(14, 35, 4, 1, '#7dd3fc'); };
-  const sh2 = (R) => { R(9, 33, 5, 3, '#f8fafc'); R(14, 33, 5, 3, '#f8fafc'); R(9, 35, 5, 1, '#cbd5e1'); R(14, 35, 5, 1, '#cbd5e1'); R(7, 31, 2, 2, '#e2e8f0'); R(19, 31, 2, 2, '#e2e8f0'); };
-  const sh3 = (R) => { R(9, 33, 5, 3, '#4ade80'); R(14, 33, 5, 3, '#4ade80'); R(9, 33, 2, 1, '#ffffff'); R(18, 33, 2, 1, '#ffffff'); };
-  const sh4 = (R) => { R(10, 33, 4, 2, '#f472b6'); R(14, 33, 4, 2, '#f472b6'); R(10, 35, 4, 1, '#fde047'); R(14, 35, 4, 1, '#fde047'); R(11, 36, 2, 1, '#38bdf8'); R(15, 36, 2, 1, '#38bdf8'); };
+  const sh0 = (R) => { R(9, 33, 4, 3, '#7c4a1e'); R(15, 33, 4, 3, '#7c4a1e'); R(9, 35, 4, 1, '#4a2c12'); R(15, 35, 4, 1, '#4a2c12'); };
+  const sh1 = (R) => { R(9, 33, 4, 3, '#bae6fd'); R(15, 33, 4, 3, '#bae6fd'); R(10, 33, 1, 1, '#ffffff'); R(16, 33, 1, 1, '#ffffff'); R(9, 35, 4, 1, '#7dd3fc'); R(15, 35, 4, 1, '#7dd3fc'); };
+  const sh2 = (R) => { R(9, 33, 4, 3, '#f8fafc'); R(15, 33, 4, 3, '#f8fafc'); R(9, 35, 4, 1, '#cbd5e1'); R(15, 35, 4, 1, '#cbd5e1'); R(6, 31, 2, 2, '#e2e8f0'); R(20, 31, 2, 2, '#e2e8f0'); };
+  const sh3 = (R) => { R(8, 33, 5, 3, '#4ade80'); R(15, 33, 5, 3, '#4ade80'); R(8, 33, 2, 1, '#ffffff'); R(19, 33, 2, 1, '#ffffff'); };
+  const sh4 = (R) => { R(9, 33, 4, 2, '#f472b6'); R(15, 33, 4, 2, '#f472b6'); R(9, 35, 4, 1, '#fde047'); R(15, 35, 4, 1, '#fde047'); R(10, 36, 2, 1, '#38bdf8'); R(16, 36, 2, 1, '#38bdf8'); };
 
   function ac0(R) { // 빨간 스카프 (front)
     R(10, 21, 8, 2, '#ef4444');
@@ -859,7 +863,9 @@
 
   const ALL_COSTUMES = [];
   SLOTS.forEach(s => COSTUMES[s.key].forEach(it => {
-    ALL_COSTUMES.push(Object.assign({}, it, { slot: s.key, slotLabel: s.label }));
+    it.slot = s.key;
+    it.slotLabel = s.label;
+    ALL_COSTUMES.push(it);
   }));
   const COSTUME_BY_ID = {};
   ALL_COSTUMES.forEach(it => { COSTUME_BY_ID[it.id] = it; });
@@ -984,11 +990,11 @@
     // ---- legs / feet ----
     const liftL = legFrame === 1 ? 1 : 0;
     const liftR = legFrame === 2 ? 1 : 0;
-    R(11, 29, 3, 4 - liftL, SKIN_D);
-    R(14, 29, 3, 4 - liftR, SKIN_D);
+    R(10, 29, 3, 4 - liftL, SKIN_D);
+    R(15, 29, 3, 4 - liftR, SKIN_D);
     if (!sh) {
-      R(10, 33 - liftL, 4, 3, SKIN);
-      R(14, 33 - liftR, 4, 3, SKIN);
+      R(9, 33 - liftL, 4, 3, SKIN);
+      R(15, 33 - liftR, 4, 3, SKIN);
     }
 
     // ---- torso under-layer ----
@@ -1021,10 +1027,10 @@
     if (idx === 0) {
       R(3, 14, 4, 10, hair);
       R(21, 14, 4, 10, hair);
-      R(3, 13, 4, 2, HAIR_TIE);
-      R(21, 13, 4, 2, HAIR_TIE);
-      R(4, 15, 2, 6, hairHi);
-      R(22, 15, 2, 6, hairHi);
+      R(4, 13, 2, 2, HAIR_TIE);
+      R(22, 13, 2, 2, HAIR_TIE);
+      R(4, 16, 2, 6, hairHi);
+      R(22, 16, 2, 6, hairHi);
     } else {
       R(4, 12, 3, 5, hair);
       R(21, 12, 3, 5, hair);
@@ -1270,6 +1276,9 @@
     if (!p.quest.id) p.quest = makeQuest();
     if (p.quest.day !== todayKey()) p.quest = makeQuest();
     d.ownedCostumes.forEach(id => { if (p.ownedCostumes.indexOf(id) < 0) p.ownedCostumes.push(id); });
+    p.ownedCostumes = p.ownedCostumes.filter((id, i) => COSTUME_BY_ID[id] && p.ownedCostumes.indexOf(id) === i);
+    delete p.equippedCostumes[undefined];
+    delete p.equippedCostumes['undefined'];
     // 장착된 아이템이 없어졌으면 정리
     SLOTS.forEach(s => {
       const id = p.equippedCostumes[s.key];
@@ -2280,6 +2289,7 @@
     el.battleTitle.textContent = (mon.isBoss ? '👑 보스 전투' : '⚔️ 퀴즈 전투');
     el.victoryBox.classList.add('hidden');
     el.questionArea.classList.remove('hidden');
+    el.modeRow.classList.remove('hidden');
     el.battleFb.textContent = '정답을 눌러 몬스터를 물리치자!';
     el.battleDmg.classList.remove('show');
     updateBattleHp();
@@ -2436,6 +2446,7 @@
 
     // 승리 화면
     el.questionArea.classList.add('hidden');
+    el.modeRow.classList.add('hidden');
     el.victoryBox.classList.remove('hidden');
     el.vTitle.textContent = mon.isBoss ? '👑 보스를 물리쳤어요!' : '🏆 ' + mon.name + ' 물리쳤어요!';
     el.vRewards.innerHTML = '';
@@ -2517,7 +2528,7 @@
       equippedCostumes: Object.assign({}, p.equippedCostumes, { [item.slot]: item.id })
     });
     paintAvatar(cv, tmp, activeSlot, {});
-    if (!owned) cv.style.filter = 'grayscale(1) brightness(0.8)';
+    if (!owned) cv.style.opacity = '0.92';
     card.appendChild(cv);
 
     const rar = document.createElement('span');
