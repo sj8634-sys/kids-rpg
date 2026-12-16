@@ -7731,7 +7731,7 @@
       const bob = st.moving ? Math.abs(Math.sin((st.anim || 0) * 1.5)) * 2.5 : Math.sin(t * 2.4) * 1.5;
       g.imageSmoothingEnabled = true;
       if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
-      g.drawImage(spr, 150 - 40, 180 - 112 + bob, 80, 112);
+      g.drawImage(spr, 150 - 46, 176 - 128 + bob, 92, 128);
       g.imageSmoothingEnabled = true;
     }
     drawCarEquippedLayer(g, eq, 'front', t, st);
@@ -9128,10 +9128,10 @@
       const idx = st.idx == null ? activeSlot : st.idx;
       const spr = getSpr(p, idx, 0);
       const bob = st.moving ? Math.abs(Math.sin((st.anim || 0) * 1.5)) * 2.2 : Math.sin(t * 2.4) * 1.2;
-      const hw = 66, hh = 92;
+      const hw = 84, hh = 115;
       g.imageSmoothingEnabled = true;
       if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
-      g.drawImage(spr, 134 - hw / 2, 112 - hh + bob, hw, hh);
+      g.drawImage(spr, 134 - hw / 2, 115 - hh + bob, hw, hh);
       g.imageSmoothingEnabled = true;
     }
     drawDinoEquippedLayer(g, eq, 'front', t, st);
