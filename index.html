@@ -917,6 +917,41 @@
     R(22, 28, 2, 3, '#6b4423');
   }
 
+  /* ---------- pixel outline ---------- */
+  function addOutline(src, rgb, alpha) {
+    const w = src.width, h = src.height;
+    const sg = src.getContext('2d');
+    const d = sg.getImageData(0, 0, w, h).data;
+    const oc = document.createElement('canvas');
+    oc.width = w; oc.height = h;
+    const og = oc.getContext('2d');
+    const img = og.createImageData(w, h);
+    const A = (i) => d[i * 4 + 3] > 16;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (A(i)) continue;
+        let near = false;
+        if (x > 0 && A(i - 1)) near = true;
+        if (x < w - 1 && A(i + 1)) near = true;
+        if (y > 0 && A(i - w)) near = true;
+        if (y < h - 1 && A(i + w)) near = true;
+        if (!near) continue;
+        img.data[i * 4] = rgb[0];
+        img.data[i * 4 + 1] = rgb[1];
+        img.data[i * 4 + 2] = rgb[2];
+        img.data[i * 4 + 3] = alpha;
+      }
+    }
+    og.putImageData(img, 0, 0);
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const og2 = out.getContext('2d');
+    og2.drawImage(oc, 0, 0);
+    og2.drawImage(src, 0, 0);
+    return out;
+  }
+
   /* ---------- sprite builder ---------- */
   const sprCache = new Map();
   function eqKey(p) {
@@ -1033,8 +1068,9 @@
     // ---- weapon ----
     drawWeapon(R, p.equippedWeapon || 'w0');
 
-    sprCache.set(key, cv);
-    return cv;
+    const outlined = addOutline(cv, [40, 30, 24], 235);
+    sprCache.set(key, outlined);
+    return outlined;
   }
 
   function paintAvatar(cv, p, idx, opts) {
@@ -1070,8 +1106,9 @@
     else if (id === 'p4') { R(2, 4, 6, 5, '#94a3b8'); R(3, 5, 4, 2, '#cbd5e1'); R(4, 2, 1, 2, '#64748b'); R(2, 6, 1, 1, '#38bdf8'); R(7, 6, 1, 1, '#38bdf8'); R(3, 7, 1, 1, '#64748b'); R(6, 7, 1, 1, '#64748b'); }
     else if (id === 'p5') { R(1, 4, 8, 5, '#f59e0b'); R(3, 5, 4, 3, '#fde047'); R(3, 5, 1, 1, '#1f2937'); R(6, 5, 1, 1, '#1f2937'); R(2, 2, 1, 2, '#d97706'); R(4, 2, 1, 2, '#d97706'); R(6, 2, 1, 2, '#d97706'); }
     else { R(3, 4, 4, 4, '#cbd5e1'); }
-    petCache[id] = cv;
-    return cv;
+    const outlined = addOutline(cv, [40, 30, 24], 220);
+    petCache[id] = outlined;
+    return outlined;
   }
 
   /* ---------- monster sprites ---------- */
@@ -1163,8 +1200,9 @@
         R(3, 6, 2, 2, d);
       }
     }
-    monCache[id] = cv;
-    return cv;
+    const outlined = addOutline(cv, [26, 20, 32], 225);
+    monCache[id] = outlined;
+    return outlined;
   }
   /* =========================================================
      3. PROFILES & STORAGE  (기존 저장 키와 호환)
@@ -1917,7 +1955,7 @@
   function drawHeroOnField(g) {
     const p = getProfile();
     const h = field.hero;
-    const u = 2.0;
+    const u = 2.2;
     const legFrame = h.moving ? (Math.floor(h.anim) % 2 === 0 ? 1 : 2) : 0;
     const spr = getSpr(p, activeSlot, legFrame);
     const dw = 28 * u, dh = 40 * u;
@@ -2046,11 +2084,11 @@
       g.font = "13px 'Jua', sans-serif";
       const w = g.measureText(txt).width + 22;
       g.beginPath();
-      if (g.roundRect) { g.roundRect(180 - w / 2, 196, w, 26, 13); g.fill(); }
-      else g.fillRect(180 - w / 2, 196, w, 26);
+      if (g.roundRect) { g.roundRect(180 - w / 2, 182, w, 26, 13); g.fill(); }
+      else g.fillRect(180 - w / 2, 182, w, 26);
       g.fillStyle = '#fff';
       g.textAlign = 'center';
-      g.fillText(txt, 180, 214);
+      g.fillText(txt, 180, 200);
       g.globalAlpha = 1;
     }
 
