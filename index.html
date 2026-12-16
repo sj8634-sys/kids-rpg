@@ -3753,6 +3753,22 @@
     const eligible = unique.filter(function (c) { return cnt(c) < 2; });
     let pick = null;
 
+    function recycleMastered(candidates) {
+      let best = null, bestOrder = Infinity;
+      candidates.forEach(function (c) {
+        let oi = p.questionMasteredOrder.indexOf(c.qid);
+        if (oi < 0) oi = 1e6;
+        if (oi < bestOrder) { best = c; bestOrder = oi; }
+      });
+      if (best) {
+        // 가장 오래된 마스터 기록을 순환 출제하며 다시 1회 정답 상태로 연다.
+        counts[best.qid] = Math.min(counts[best.qid] || 0, 1);
+        const oi = p.questionMasteredOrder.indexOf(best.qid);
+        if (oi >= 0) p.questionMasteredOrder.splice(oi, 1);
+      }
+      return best;
+    }
+
     if (eligible.length) {
       const notRecent = eligible.filter(function (c) { return recent.indexOf(c.qid) < 0; });
       if (notRecent.length) {
@@ -3760,34 +3776,28 @@
         const list = fresh.length ? fresh : notRecent;
         pick = list[Math.floor(Math.random() * list.length)];
       } else {
-        // 후보 전부가 최근 목록에 있을 때는 가장 오래전에 출제된 것을 고른다.
-        let bestIdx = Infinity;
-        let bestCount = Infinity;
-        eligible.forEach(function (c) {
-          const ix = recent.indexOf(c.qid);
-          const n = cnt(c);
-          if (ix < bestIdx || (ix === bestIdx && n < bestCount)) {
-            pick = c; bestIdx = ix; bestCount = n;
-          }
-        });
+        // 풀 대부분이 마스터되어 최근에 연 문제만 남았으면, 최근에 안 쓴 마스터 문제를
+        // 가장 오래된 순서로 하나 더 열어 연속 중복을 피한다.
+        const masteredNotRecent = unique.filter(function (c) { return cnt(c) >= 2 && recent.indexOf(c.qid) < 0; });
+        if (masteredNotRecent.length) {
+          pick = recycleMastered(masteredNotRecent);
+        } else {
+          // 후보 전부가 최근 목록에 있을 때는 가장 오래전에 출제된 것을 고른다.
+          let bestIdx = Infinity;
+          let bestCount = Infinity;
+          eligible.forEach(function (c) {
+            const ix = recent.indexOf(c.qid);
+            const n = cnt(c);
+            if (ix < bestIdx || (ix === bestIdx && n < bestCount)) {
+              pick = c; bestIdx = ix; bestCount = n;
+            }
+          });
+        }
       }
     } else {
-      let bestCount = Infinity;
-      let bestOrder = Infinity;
-      unique.forEach(function (c) {
-        const n = cnt(c);
-        let oi = p.questionMasteredOrder.indexOf(c.qid);
-        if (oi < 0) oi = 1e6;
-        if (n < bestCount || (n === bestCount && oi < bestOrder)) {
-          pick = c; bestCount = n; bestOrder = oi;
-        }
-      });
-      if (pick) {
-        // 가장 오래된 마스터 기록을 순환 출제하며 다시 1회 정답 상태로 연다.
-        counts[pick.qid] = Math.min(counts[pick.qid] || 0, 1);
-        const oi = p.questionMasteredOrder.indexOf(pick.qid);
-        if (oi >= 0) p.questionMasteredOrder.splice(oi, 1);
-      }
+      // 전부 마스터된 풀: 최근에 안 쓴 문제 중 가장 오래된 기록을 먼저 순환한다.
+      const masteredNotRecent = unique.filter(function (c) { return recent.indexOf(c.qid) < 0; });
+      pick = recycleMastered(masteredNotRecent.length ? masteredNotRecent : unique);
     }
 
     if (remember && pick) {
