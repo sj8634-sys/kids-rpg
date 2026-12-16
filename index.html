@@ -492,6 +492,23 @@
     { id: 'p5', name: '황금 사자', emoji: '🦁', bonus: 50, price: 400 }
   ];
 
+  const DINO_PETS = [
+    { id: 'd0', name: '아기 티라노', emoji: '🦖', bonus: 4, price: 25 },
+    { id: 'd1', name: '트리케라톱스', emoji: '🦏', bonus: 9, price: 60 },
+    { id: 'd2', name: '스테고사우루스', emoji: '🦕', bonus: 16, price: 110 },
+    { id: 'd3', name: '익룡 프테라', emoji: '🦅', bonus: 25, price: 180 },
+    { id: 'd4', name: '안킬로사우루스', emoji: '🐢', bonus: 36, price: 260 },
+    { id: 'd5', name: '황금 브라키오', emoji: '🐉', bonus: 50, price: 400 }
+  ];
+
+  function getPetsForSlot(slot) {
+    return slot === 1 ? DINO_PETS : PETS;
+  }
+
+  function findPetById(id) {
+    return PETS.find(x => x.id === id) || DINO_PETS.find(x => x.id === id);
+  }
+
   const HANGUL_WORDS = [
     { emoji: '🍎', word: '사과' }, { emoji: '🍌', word: '바나나' }, { emoji: '🐶', word: '강아지' },
     { emoji: '🐱', word: '고양이' }, { emoji: '🐰', word: '토끼' }, { emoji: '🐻', word: '곰돌이' },
@@ -1122,6 +1139,12 @@
     else if (id === 'p3') { R(2, 5, 6, 4, '#f8fafc'); R(4, 2, 2, 3, '#fde047'); R(2, 4, 2, 2, '#f9a8d4'); R(6, 4, 2, 2, '#f9a8d4'); R(3, 6, 1, 1, '#1f2937'); R(6, 6, 1, 1, '#1f2937'); R(3, 9, 1, 1, '#cbd5e1'); R(6, 9, 1, 1, '#cbd5e1'); }
     else if (id === 'p4') { R(2, 4, 6, 5, '#94a3b8'); R(3, 5, 4, 2, '#cbd5e1'); R(4, 2, 1, 2, '#64748b'); R(2, 6, 1, 1, '#38bdf8'); R(7, 6, 1, 1, '#38bdf8'); R(3, 7, 1, 1, '#64748b'); R(6, 7, 1, 1, '#64748b'); }
     else if (id === 'p5') { R(1, 4, 8, 5, '#f59e0b'); R(3, 5, 4, 3, '#fde047'); R(3, 5, 1, 1, '#1f2937'); R(6, 5, 1, 1, '#1f2937'); R(2, 2, 1, 2, '#d97706'); R(4, 2, 1, 2, '#d97706'); R(6, 2, 1, 2, '#d97706'); }
+    else if (id === 'd0') { R(2, 3, 5, 5, '#22c55e'); R(5, 2, 4, 3, '#4ade80'); R(7, 3, 1, 1, '#1f2937'); R(8, 4, 1, 1, '#ffffff'); R(1, 6, 2, 2, '#16a34a'); R(3, 8, 1, 2, '#15803d'); R(5, 8, 1, 2, '#15803d'); }
+    else if (id === 'd1') { R(2, 4, 6, 4, '#38bdf8'); R(1, 2, 2, 4, '#0284c7'); R(7, 3, 2, 2, '#e0f2fe'); R(7, 5, 2, 2, '#0ea5e9'); R(6, 4, 1, 1, '#1f2937'); R(3, 8, 1, 2, '#0369a1'); R(6, 8, 1, 2, '#0369a1'); }
+    else if (id === 'd2') { R(2, 4, 6, 4, '#fb923c'); R(2, 2, 1, 2, '#ea580c'); R(4, 1, 1, 3, '#f97316'); R(6, 2, 1, 2, '#ea580c'); R(7, 5, 2, 2, '#fdba74'); R(6, 5, 1, 1, '#1f2937'); R(3, 8, 1, 2, '#c2410c'); R(6, 8, 1, 2, '#c2410c'); }
+    else if (id === 'd3') { R(3, 4, 4, 3, '#a855f7'); R(0, 2, 3, 3, '#c084fc'); R(7, 2, 3, 3, '#c084fc'); R(4, 2, 2, 2, '#d8b4fe'); R(5, 5, 3, 1, '#fbbf24'); R(4, 3, 1, 1, '#1f2937'); }
+    else if (id === 'd4') { R(2, 4, 6, 4, '#a16207'); R(3, 3, 4, 2, '#ca8a04'); R(1, 6, 2, 2, '#78350f'); R(8, 5, 2, 2, '#fbbf24'); R(6, 5, 1, 1, '#1f2937'); R(3, 8, 1, 2, '#713f12'); R(6, 8, 1, 2, '#713f12'); }
+    else if (id === 'd5') { R(2, 5, 5, 3, '#eab308'); R(6, 1, 2, 5, '#facc15'); R(7, 1, 2, 2, '#fef08a'); R(8, 2, 1, 1, '#1f2937'); R(1, 7, 2, 1, '#ca8a04'); R(3, 8, 1, 2, '#a16207'); R(5, 8, 1, 2, '#a16207'); }
     else { R(3, 4, 4, 4, '#cbd5e1'); }
     const outlined = addOutline(cv, [40, 30, 24], 220);
     petCache[id] = outlined;
@@ -1329,7 +1352,7 @@
 
   function getAtk(p) {
     const w = WEAPONS.find(x => x.id === p.equippedWeapon);
-    const pet = PETS.find(x => x.id === p.equippedPet);
+    const pet = findPetById(p.equippedPet);
     return 8 + (p.lv - 1) * 4 + (w ? w.bonus : 0) + (pet ? pet.bonus : 0);
   }
 
@@ -2680,7 +2703,7 @@
       return;
     }
 
-    const list = shopTab === 'weapons' ? WEAPONS : PETS;
+    const list = shopTab === 'weapons' ? WEAPONS : getPetsForSlot(activeSlot);
     const owned = shopTab === 'weapons' ? p.ownedWeapons : p.ownedPets;
     const eqId = shopTab === 'weapons' ? p.equippedWeapon : p.equippedPet;
 
