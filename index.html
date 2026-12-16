@@ -5107,14 +5107,14 @@
     const t = performance.now() / 1000;
     const hasPet = !!p.equippedPet;
     const groundY = H * 0.95;
-    const carW = W * (hasPet ? 0.70 : 0.94);
-    const cx = hasPet ? W * 0.36 : W * 0.5;
+    const carW = W * (hasPet ? 0.66 : 0.94);
+    const cx = hasPet ? W * 0.33 : W * 0.5;
     g.fillStyle = 'rgba(0,0,0,0.14)';
     g.beginPath(); g.ellipse(cx, groundY - H * 0.008, carW * 0.38, H * 0.022, 0, 0, Math.PI * 2); g.fill();
     drawCarScene(g, p, cx, groundY, carW, t, { hero: true, idx: idx, moving: false, anim: 0 });
     if (hasPet) {
       const ps = getPetSprite(p.equippedPet);
-      const ph = H * 0.27;
+      const ph = H * 0.22;
       const pw = ps.width / ps.height * ph;
       const px = W - pw - W * 0.02;
       const py = groundY - ph;
