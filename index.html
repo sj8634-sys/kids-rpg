@@ -5859,6 +5859,23 @@
       return { pill: battle.q.pill, prompt: battle.q.prompt, answer: battle.q.answer, choices: battle.q.choices, clock: battle.q.clock || null };
     },
     closeTest: function () { closeBattle(false); },
+    previewZone: function (id) {
+      if (!ZONES.some(function (z) { return z.id === id; })) return false;
+      closeAllSheets();
+      field.zone = id;
+      field.monsters = [];
+      field.npcs = [];
+      field.pending = null;
+      if (id !== 'village') {
+        var z = ZONES.find(function (x) { return x.id === id; });
+        z.monsters.forEach(function (def) { field.monsters.push(makeMonster(def, false)); });
+        if (z.boss) field.monsters.push(makeMonster(z.boss, true));
+      }
+      buildZoneBg(id);
+      renderZoneRow();
+      renderField();
+      return { zone: id, monsters: field.monsters.length };
+    },
     snapshot: function () {
       var p = getProfile();
       return {
