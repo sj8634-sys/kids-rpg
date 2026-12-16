@@ -64,14 +64,15 @@
     .topbar { display: flex; align-items: center; gap: 6px; }
     .pills { display: flex; gap: 6px; flex: 1; min-width: 0; }
     .ppill {
-      flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 5px;
+      flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px;
       background: var(--card); border: 2px solid var(--line); border-radius: 13px;
-      padding: 7px 6px; font-family: 'Jua', sans-serif; font-size: 14px; color: var(--muted);
+      padding: 7px 4px; font-family: 'Jua', sans-serif; font-size: 13px; color: var(--muted);
       cursor: pointer; transition: all .12s ease; overflow: hidden;
     }
     .ppill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ppill.active { border-color: var(--hero); background: var(--hero-soft); color: var(--text); box-shadow: 0 3px 9px rgba(236,72,153,.18); }
     .ppill.boy.active { border-color: var(--boy); background: rgba(14,165,233,.14); box-shadow: 0 3px 9px rgba(14,165,233,.18); }
+    .ppill.parent.active { border-color: #7c3aed; background: rgba(124,58,237,.16); box-shadow: 0 3px 9px rgba(124,58,237,.22); }
     .ibtn {
       width: 36px; height: 36px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
       background: var(--card); border: 2px solid var(--line); border-radius: 11px; font-size: 16px; cursor: pointer;
@@ -228,11 +229,12 @@
       35% { opacity: 1; transform: translateY(-14px) scale(1.2); }
       100% { opacity: 0; transform: translateY(-32px) scale(1); }
     }
-    .mode-row { display: flex; gap: 5px; align-items: center; }
+    .mode-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; row-gap: 4px; }
     .mchip {
-      flex: 1; padding: 5px 2px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card2);
-      font-family: 'Jua', sans-serif; font-size: 12px; color: var(--muted); cursor: pointer;
+      flex: 1 1 0; min-width: 0; padding: 5px 2px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card2);
+      font-family: 'Jua', sans-serif; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap;
     }
+    .mode-row.mode-parent .mchip { font-size: 11.5px; padding: 5px 1px; }
     .mchip.on { background: var(--accent); border-color: var(--accent-d); color: #fff; }
     .battle-diff {
       flex: 0 0 auto; font-family: 'Jua', sans-serif; font-size: 11px; line-height: 1.4; white-space: nowrap;
@@ -428,6 +430,7 @@
       <div class="pills">
         <button class="ppill active" id="prof0" type="button"><span>👧</span><span id="pname0">7살 누나</span></button>
         <button class="ppill boy" id="prof1" type="button"><span>👦</span><span id="pname1">6살 동생</span></button>
+        <button class="ppill parent" id="prof2" type="button"><span>🧑‍🏫</span><span id="pname2">부모</span></button>
       </div>
       <button class="ibtn" id="editName" type="button" title="이름 바꾸기">✏️</button>
       <button class="ibtn" id="soundBtn" type="button" title="소리">🔊</button>
@@ -495,12 +498,7 @@
         <div class="dmg hero" id="battleHeroDmg">-12!</div>
       </div>
 
-      <div class="mode-row" id="modeRow">
-        <button class="mchip on" data-mode="mix" type="button">🌟 종합</button>
-        <button class="mchip" data-mode="hangul" type="button">🔤 한글</button>
-        <button class="mchip" data-mode="math" type="button">🔢 숫자</button>
-        <span class="battle-diff" id="battleDiffChip">난이도 Lv.1</span>
-      </div>
+      <div class="mode-row" id="modeRow"></div>
 
       <div id="questionArea">
         <div class="qbox">
@@ -3354,9 +3352,12 @@
   }
 
   function defaultProfile(idx) {
+    const PARENT_NAMES = ['7살 누나', '6살 동생', '부모'];
+    const PARENT_AVATARS = ['🧝‍♀️', '🧝‍♂️', '🧑‍🏫'];
+    const slotIdx = (idx === 1 || idx === 2) ? idx : 0;
     return {
-      name: idx === 0 ? '7살 누나' : '6살 동생',
-      avatar: idx === 0 ? '🧝‍♀️' : '🧝‍♂️',
+      name: PARENT_NAMES[slotIdx],
+      avatar: PARENT_AVATARS[slotIdx],
       lv: 1,
       exp: 0,
       gold: 0,
@@ -3482,9 +3483,27 @@
   }
 
   let activeSlot = parseInt(localStorage.getItem('kids_rpg_active_slot') || '0', 10);
-  if (activeSlot !== 1) activeSlot = 0;
-  let profiles = [loadProfile(0), loadProfile(1)];
+  if (activeSlot !== 1 && activeSlot !== 2) activeSlot = 0;
+  let profiles = [loadProfile(0), loadProfile(1), loadProfile(2)];
   let mode = localStorage.getItem('kids_rpg_mode') || 'mix';
+  let parentMode = localStorage.getItem('kids_rpg_mode_parent') || 'mix';
+  // 슬롯별 문제 과목: 누나·동생은 종합/한글/숫자, 부모 모드는 종합/수학/과학/역사
+  const KID_MODES = [
+    { id: 'mix', label: '🌟 종합' },
+    { id: 'hangul', label: '🔤 한글' },
+    { id: 'math', label: '🔢 숫자' }
+  ];
+  const PARENT_MODES = [
+    { id: 'mix', label: '🌟 종합' },
+    { id: 'math', label: '🧮 수학' },
+    { id: 'science', label: '🔬 과학' },
+    { id: 'history', label: '🏛️ 역사' }
+  ];
+  function isParentSlot() { return activeSlot === 2; }
+  function activeMode() {
+    if (activeSlot === 2) return parentMode || 'mix';
+    return mode || 'mix';
+  }
   let soundOn = localStorage.getItem('kids_rpg_sound') !== 'off';
   let dressSlot = 'hat';
   let shopTab = 'weapons';
@@ -3990,8 +4009,12 @@
     const lv = clampDiff(p.diffLevel);
     const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
     if (slot === 1) {
-      // 6살 동생: Lv.1~2는 단어 힌트가 있는 쉬운 한글, Lv.3+는 힌트를 조금 줄인다.
-      return makeBasicHangulQuestion(lv <= 2, p, remember, 0);
+      // 6살 동생: 단어 힌트가 있는 쉬운 한글 + 첫 글자/이름 맞히기 + 모양 이름 놀이
+      const r = Math.random();
+      if (r < 0.48) return makeBasicHangulQuestion(lv <= 2, p, remember, 0);
+      if (r < 0.78) return makeSixNamingQuestion(p, remember, 'first');
+      if (r < 0.92) return makeSixNamingQuestion(p, remember, 'name');
+      return makeSixShapeQuestion(p, remember, true);
     }
     // 7살 누나: 문맥 추론 + 받침 글자 + 반대말 + 기본 한글
     const r = Math.random();
@@ -4439,7 +4462,12 @@
     const lv = clampDiff(p.diffLevel);
     const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
     if (slot === 1) {
-      // 6살 동생: 난이도와 무관하게 뺄셈 없이 덧셈·숫자 짝 위주
+      // 6살 동생: 뺄셈 없이 놀이형 문제(수 세기·크기 비교·모양·그림 규칙)와 덧셈을 고루 섞는다.
+      const r = Math.random();
+      if (r < 0.28) return makeSixCountQuestion(p, remember);
+      if (r < 0.46) return makeSixCompareQuestion(p, remember);
+      if (r < 0.60) return makeSixShapeQuestion(p, remember, false);
+      if (r < 0.74) return makeSixPatternQuestion(p, remember);
       return makeSixMathQuestion(p, remember);
     }
     // 7살 누나: 수준별 수학 비중
@@ -4467,12 +4495,553 @@
     return makePatternQuestion(p, remember);
   }
 
+  /* =========================================================
+     v6: 부모 모드(초등 수학·과학·역사) + 6살 놀이 문제
+     - 모든 문제는 고유 qid를 가지며, 2회 정답 제외·최근 중복 회피·자동 난이도가 동일하게 적용된다.
+     ========================================================= */
+
+  function pickChoices(ans, wrong) {
+    const a = String(ans);
+    const list = [];
+    (wrong || []).forEach(function (w) {
+      if (w === null || w === undefined) return;
+      const s = String(w);
+      if (s !== a && list.indexOf(s) < 0) list.push(s);
+    });
+    return shuffle([a].concat(shuffle(list).slice(0, 3)));
+  }
+
+  function bankPool(bank, lv) {
+    return bank.filter(function (it) { return (it.minDiff || 1) <= lv; }).map(function (it) {
+      return {
+        qid: it.qid,
+        build: function () {
+          return {
+            qid: it.qid,
+            pill: it.pill,
+            emoji: it.emoji || null,
+            prompt: it.prompt,
+            visual: it.visual || '',
+            speak: it.speak || it.prompt,
+            answer: String(it.ans),
+            choices: pickChoices(it.ans, it.wrong)
+          };
+        }
+      };
+    });
+  }
+
+  /* ---------- 부모 모드: 초등학교 수학 (개념 문항) ---------- */
+  const ELEM_MATH_Q = [
+    // Lv.1 (초등 2~3학년)
+    { qid: 'emath:unit_m_cm', minDiff: 1, pill: '📏 길이 단위', prompt: '1m 20cm = ? cm', visual: '1m는 100cm예요!', speak: '1미터 20센티미터는 몇 센티미터일까요?', ans: '120cm', wrong: ['102cm', '122cm', '220cm'] },
+    { qid: 'emath:unit_hour_min', minDiff: 1, pill: '⏰ 시간 단위', prompt: '1시간 30분 = ? 분', visual: '1시간은 60분이에요!', speak: '한 시간 30분은 몇 분일까요?', ans: '90분', wrong: ['60분', '120분', '130분'] },
+    { qid: 'emath:unit_m', minDiff: 1, pill: '📏 길이 단위', prompt: '3m = ? cm', visual: '1m는 100cm예요!', speak: '3미터는 몇 센티미터일까요?', ans: '300cm', wrong: ['30cm', '3000cm', '130cm'] },
+    { qid: 'emath:unit_min_sec', minDiff: 1, pill: '⏰ 시간 단위', prompt: '1분 = ? 초', visual: '시계의 긴바늘이 한 바퀴 돌면 1분!', speak: '1분은 몇 초일까요?', ans: '60초', wrong: ['30초', '100초', '90초'] },
+    { qid: 'emath:unit_kg_g', minDiff: 1, pill: '⚖️ 무게 단위', prompt: '1kg = ? g', visual: '1kg은 1000g이에요!', speak: '1킬로그램은 몇 그램일까요?', ans: '1000g', wrong: ['100g', '10g', '10000g'] },
+    { qid: 'emath:frac_half', minDiff: 1, pill: '🍰 분수', prompt: '케이크를 똑같이 2조각으로 나눈 것 중 1조각은?', visual: '똑같이 나눈 것 중 하나를 분수로 나타내요!', speak: '케이크를 똑같이 2조각으로 나눈 것 중 1조각을 분수로 나타내면 얼마일까요?', ans: '2분의 1', wrong: ['3분의 1', '4분의 1', '2분의 2'] },
+    { qid: 'emath:frac_quarter', minDiff: 2, pill: '🍰 분수', prompt: '피자를 똑같이 4조각으로 나눈 것 중 1조각은?', visual: '4조각 중 1조각이에요!', speak: '피자를 똑같이 4조각으로 나눈 것 중 1조각은 얼마일까요?', ans: '4분의 1', wrong: ['2분의 1', '3분의 1', '4분의 4'] },
+    // Lv.2 (초등 3~4학년)
+    { qid: 'emath:unit_km_m', minDiff: 2, pill: '📏 길이 단위', prompt: '1km = ? m', visual: '1km는 1000m예요!', speak: '1킬로미터는 몇 미터일까요?', ans: '1000m', wrong: ['100m', '10m', '10000m'] },
+    { qid: 'emath:para_rect', minDiff: 2, pill: '📐 둘레', prompt: '가로 5cm, 세로 3cm인 직사각형의 둘레는?', visual: '(가로 + 세로) × 2 예요!', speak: '가로 5센티미터, 세로 3센티미터인 직사각형의 둘레는 얼마일까요?', ans: '16cm', wrong: ['15cm', '8cm', '30cm'] },
+    { qid: 'emath:para_tri', minDiff: 2, pill: '📐 둘레', prompt: '세 변이 4cm, 5cm, 6cm인 삼각형의 둘레는?', visual: '세 변의 길이를 모두 더해요!', speak: '세 변이 4센티미터, 5센티미터, 6센티미터인 삼각형의 둘레는 얼마일까요?', ans: '15cm', wrong: ['10cm', '14cm', '60cm'] },
+    { qid: 'emath:angle_right', minDiff: 2, pill: '📐 각도', prompt: '직각은 몇 도일까요?', visual: '종이의 모서리처럼 반듯한 각이에요!', speak: '직각은 몇 도일까요?', ans: '90도', wrong: ['45도', '180도', '60도'] },
+    { qid: 'emath:angle_acute', minDiff: 2, pill: '📐 각도', prompt: '예각은 직각보다 큰 각일까요, 작은 각일까요?', visual: '예각은 직각보다 날카로운 각이에요!', speak: '예각은 직각보다 큰 각일까요, 작은 각일까요?', ans: '작은 각', wrong: ['큰 각', '같은 각', '반바퀴'] },
+    { qid: 'emath:angle_obtuse', minDiff: 2, pill: '📐 각도', prompt: '둔각은 직각보다 큰 각일까요, 작은 각일까요?', visual: '둔각은 직각보다 벌어진 각이에요!', speak: '둔각은 직각보다 큰 각일까요, 작은 각일까요?', ans: '큰 각', wrong: ['작은 각', '같은 각', '반바퀴'] },
+    { qid: 'emath:frac_add_same1', minDiff: 2, pill: '🍰 분수 덧셈', prompt: '1/5 + 2/5 = ?', visual: '분모가 같으면 분자끼리 더해요!', speak: '5분의 1 더하기 5분의 2는 얼마일까요?', ans: '3/5', wrong: ['3/10', '2/5', '1/5'] },
+    { qid: 'emath:frac_add_same2', minDiff: 2, pill: '🍰 분수 덧셈', prompt: '3/7 + 2/7 = ?', visual: '분모는 그대로, 분자끼리 더해요!', speak: '7분의 3 더하기 7분의 2는 얼마일까요?', ans: '5/7', wrong: ['5/14', '6/7', '1/7'] },
+    { qid: 'emath:frac_compare', minDiff: 2, pill: '🍰 분수 크기', prompt: '1/3과 1/5 중 더 큰 수는?', visual: '같은 것을 나누는 조각이 적을수록 커요!', speak: '3분의 1과 5분의 1 중 더 큰 수는 무엇일까요?', ans: '1/3', wrong: ['1/5', '2/5', '같아요'] },
+    // Lv.3 (초등 4~5학년)
+    { qid: 'emath:area_tri', minDiff: 3, pill: '📐 넓이', prompt: '밑변 6cm, 높이 4cm인 삼각형의 넓이는?', visual: '(밑변 × 높이) ÷ 2 예요!', speak: '밑변이 6센티미터, 높이가 4센티미터인 삼각형의 넓이는 얼마일까요?', ans: '12cm²', wrong: ['24cm²', '10cm²', '20cm²'] },
+    { qid: 'emath:area_rect', minDiff: 3, pill: '📐 넓이', prompt: '가로 7cm, 세로 4cm인 직사각형의 넓이는?', visual: '가로 × 세로로 넓이를 구해요!', speak: '가로 7센티미터, 세로 4센티미터인 직사각형의 넓이는 얼마일까요?', ans: '28cm²', wrong: ['11cm²', '22cm²', '14cm²'] },
+    { qid: 'emath:divisor12', minDiff: 3, pill: '🔢 약수', prompt: '12의 약수는 모두 몇 개일까요?', visual: '12를 나누어떨어지게 하는 수를 찾아보세요!', speak: '12의 약수는 모두 몇 개일까요?', ans: '6개', wrong: ['4개', '5개', '12개'] },
+    { qid: 'emath:divisor9max', minDiff: 3, pill: '🔢 약수', prompt: '9의 약수 중 가장 큰 수는?', visual: '어떤 수의 약수 중 가장 큰 수는 자기 자신이에요!', speak: '9의 약수 중 가장 큰 수는 무엇일까요?', ans: '9', wrong: ['3', '1', '18'] },
+    { qid: 'emath:multiple3', minDiff: 3, pill: '🔢 배수', prompt: '3의 배수 중 가장 작은 두 자리 수는?', visual: '3, 6, 9, 12 ... 차례대로 세어 보세요!', speak: '3의 배수 중 가장 작은 두 자리 수는 무엇일까요?', ans: '12', wrong: ['3', '9', '15'] },
+    { qid: 'emath:decimal_add1', minDiff: 3, pill: '🔢 소수', prompt: '0.7 + 0.5 = ?', visual: '소수점을 맞추어 더해요!', speak: '0.7 더하기 0.5는 얼마일까요?', ans: '1.2', wrong: ['12', '1.1', '0.12'] },
+    { qid: 'emath:decimal_add2', minDiff: 3, pill: '🔢 소수', prompt: '1.4 + 2.3 = ?', visual: '소수점 아래끼리 더해요!', speak: '1.4 더하기 2.3은 얼마일까요?', ans: '3.7', wrong: ['3.5', '2.7', '37'] },
+    { qid: 'emath:decimal_sub', minDiff: 3, pill: '🔢 소수', prompt: '1.5 - 0.3 = ?', visual: '소수점을 맞추어 빼요!', speak: '1.5 빼기 0.3은 얼마일까요?', ans: '1.2', wrong: ['1.8', '0.12', '12'] },
+    // Lv.4 (초등 5~6학년)
+    { qid: 'emath:mixed_paren1', minDiff: 4, pill: '🧮 혼합 계산', prompt: '(3 + 4) × 5 = ?', visual: '괄호 안을 먼저 계산해요!', speak: '3 더하기 4를 괄호로 묶어 5를 곱하면 얼마일까요?', ans: '35', wrong: ['23', '45', '20'] },
+    { qid: 'emath:mixed_paren2', minDiff: 4, pill: '🧮 혼합 계산', prompt: '2 × (8 - 3) = ?', visual: '괄호 안을 먼저 계산해요!', speak: '8 빼기 3을 괄호로 묶어 2를 곱하면 얼마일까요?', ans: '10', wrong: ['13', '16', '5'] },
+    { qid: 'emath:mixed_paren3', minDiff: 4, pill: '🧮 혼합 계산', prompt: '(12 + 6) ÷ 3 = ?', visual: '괄호 안을 먼저 계산해요!', speak: '12 더하기 6을 괄호로 묶어 3으로 나누면 얼마일까요?', ans: '6', wrong: ['9', '4', '18'] },
+    { qid: 'emath:average3', minDiff: 4, pill: '📊 평균', prompt: '80, 90, 100의 평균은?', visual: '모두 더한 뒤 개수로 나누어요!', speak: '80, 90, 100의 평균은 얼마일까요?', ans: '90', wrong: ['80', '95', '270'] },
+    { qid: 'emath:average4', minDiff: 4, pill: '📊 평균', prompt: '10, 20, 30, 40의 평균은?', visual: '모두 더한 뒤 4로 나누어요!', speak: '10, 20, 30, 40의 평균은 얼마일까요?', ans: '25', wrong: ['20', '30', '100'] },
+    { qid: 'emath:percent50', minDiff: 4, pill: '％ 백분율', prompt: '50%를 분수로 나타내면?', visual: '50%는 100분의 50이에요!', speak: '50퍼센트를 분수로 나타내면 얼마일까요?', ans: '1/2', wrong: ['1/4', '1/5', '2/5'] },
+    { qid: 'emath:percent25', minDiff: 4, pill: '％ 백분율', prompt: '1/4을 백분율로 나타내면?', visual: '전체를 100으로 보았을 때의 크기예요!', speak: '4분의 1을 백분율로 나타내면 몇 퍼센트일까요?', ans: '25%', wrong: ['10%', '50%', '40%'] },
+    { qid: 'emath:ratio_20_5', minDiff: 4, pill: '％ 비율', prompt: '20명 중 5명이 안경을 썼어요. 안경 쓴 사람의 비율은?', visual: '전체에 대한 부분의 비율을 구해요!', speak: '20명 중 5명이 안경을 썼을 때 안경 쓴 사람의 비율은 얼마일까요?', ans: '1/4', wrong: ['1/2', '1/5', '4/5'] },
+    // Lv.5 (초등 6학년)
+    { qid: 'emath:pi_circum', minDiff: 5, pill: '⭕ 원주율', prompt: '지름이 10cm인 원의 둘레는 약 얼마? (원주율 3.14)', visual: '원의 둘레 = 지름 × 원주율', speak: '지름이 10센티미터인 원의 둘레는 약 얼마일까요? 원주율은 3.14예요.', ans: '31.4cm', wrong: ['15.7cm', '62.8cm', '3.14cm'] },
+    { qid: 'emath:volume_cube', minDiff: 5, pill: '📦 부피', prompt: '한 모서리가 3cm인 정육면체의 부피는?', visual: '한 모서리 × 한 모서리 × 한 모서리', speak: '한 모서리가 3센티미터인 정육면체의 부피는 얼마일까요?', ans: '27cm³', wrong: ['9cm³', '18cm³', '12cm³'] },
+    { qid: 'emath:area_m2', minDiff: 5, pill: '📐 넓이', prompt: '1m² = ? cm²', visual: '1m = 100cm, 넓이는 100 × 100!', speak: '1제곱미터는 몇 제곱센티미터일까요?', ans: '10000cm²', wrong: ['100cm²', '1000cm²', '100000cm²'] },
+    { qid: 'emath:percent_of', minDiff: 5, pill: '％ 백분율', prompt: '2000원의 10%는 얼마?', visual: '2000원을 10으로 나누어요!', speak: '2000원의 10퍼센트는 얼마일까요?', ans: '200원', wrong: ['20원', '100원', '1000원'] }
+  ];
+
+  function makeElemMathQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = bankPool(ELEM_MATH_Q, lv);
+    const seen = {};
+    pool.forEach(function (c) { seen[c.qid] = 1; });
+
+    function add(q) {
+      if (!q || !q.qid || seen[q.qid]) return;
+      seen[q.qid] = 1;
+      pool.push({ qid: q.qid, build: function () { return q; } });
+    }
+    function numQ(qid, pill, prompt, visual, speak, ans, spread) {
+      add({
+        qid: qid, pill: pill, prompt: prompt, visual: visual, speak: speak,
+        answer: String(ans),
+        choices: numberChoices(ans, spread || Math.max(3, Math.round(Math.abs(ans) * 0.08)))
+      });
+    }
+
+    for (let i = 0; i < 90; i++) {
+      if (lv <= 1) {
+        const r = Math.random();
+        if (r < 0.34) {
+          const a = rnd(2, 9), b = rnd(2, 9);
+          numQ('emul:mul:' + a + 'x' + b, '✖️ 곱셈', a + ' × ' + b + ' = ?', '같은 수를 여러 번 더한 것과 같아요!', a + ' 곱하기 ' + b + '는 얼마일까요?', a * b);
+        } else if (r < 0.62) {
+          const b = rnd(2, 9), q = rnd(2, 9), a = b * q;
+          numQ('emul:div:' + a + '/' + b, '➗ 나눗셈', a + ' ÷ ' + b + ' = ?', b + '씩 몇 묶음인지 생각해 보세요!', a + ' 나누기 ' + b + '는 얼마일까요?', q);
+        } else if (r < 0.80) {
+          const a = rnd(10, 59), b = rnd(1, 9);
+          numQ('emul:add:' + a + '+' + b, '➕ 덧셈', a + ' + ' + b + ' = ?', '십의 자리와 일의 자리를 나누어 더해 보세요!', a + ' 더하기 ' + b + '는 얼마일까요?', a + b);
+        } else if (r < 0.90) {
+          const cm = rnd(1, 9) * 10;
+          add({
+            qid: 'emul:len:1m' + cm, pill: '📏 길이 단위', prompt: '1m ' + cm + 'cm = ? cm', visual: '1m는 100cm예요!',
+            speak: '1미터 ' + cm + '센티미터는 몇 센티미터일까요?',
+            answer: (100 + cm) + 'cm',
+            choices: pickChoices((100 + cm) + 'cm', [(100 + cm - 10) + 'cm', (100 + cm + 10) + 'cm', cm + 'cm'])
+          });
+        } else {
+          const m = rnd(1, 11) * 5;
+          add({
+            qid: 'emul:time:' + m, pill: '⏰ 시간 단위', prompt: '1시간 ' + m + '분 = ? 분', visual: '1시간은 60분이에요!',
+            speak: '한 시간 ' + m + '분은 몇 분일까요?',
+            answer: (60 + m) + '분',
+            choices: pickChoices((60 + m) + '분', [(60 + m - 10) + '분', (60 + m + 10) + '분', m + '분'])
+          });
+        }
+      } else if (lv === 2) {
+        const r = Math.random();
+        if (r < 0.30) {
+          const a = rnd(11, 49), b = rnd(2, 9);
+          numQ('emul:mul2:' + a + 'x' + b, '✖️ 곱셈', a + ' × ' + b + ' = ?', '십의 자리와 일의 자리를 나누어 곱해 보세요!', a + ' 곱하기 ' + b + '는 얼마일까요?', a * b);
+        } else if (r < 0.52) {
+          const a = rnd(100, 499), b = rnd(100, 399);
+          numQ('emul:add3:' + a + '+' + b, '➕ 세 자리 덧셈', a + ' + ' + b + ' = ?', '자리끼리 맞추어 더해 보세요!', a + ' 더하기 ' + b + '는 얼마일까요?', a + b);
+        } else if (r < 0.74) {
+          const a = rnd(400, 899), b = rnd(100, 399);
+          numQ('emul:sub3:' + a + '-' + b, '➖ 세 자리 뺄셈', a + ' - ' + b + ' = ?', '자리끼리 맞추어 빼 보세요!', a + ' 빼기 ' + b + '는 얼마일까요?', a - b);
+        } else if (r < 0.90) {
+          const d = rnd(4, 9), n1 = rnd(1, d - 2), n2 = rnd(1, d - 1 - n1);
+          add({
+            qid: 'emul:fracadd:' + d + ':' + n1 + ':' + n2, pill: '🍰 분수 덧셈', prompt: n1 + '/' + d + ' + ' + n2 + '/' + d + ' = ?',
+            visual: '분모가 같으면 분자끼리 더해요!', speak: d + '분의 ' + n1 + ' 더하기 ' + d + '분의 ' + n2 + '는 얼마일까요?',
+            answer: (n1 + n2) + '/' + d,
+            choices: pickChoices((n1 + n2) + '/' + d, [(n1 + n2) + '/' + (d + d), (n1 + n2) + '/' + (d - 1), Math.max(1, n1 + n2 - 1) + '/' + d])
+          });
+        } else {
+          const base = rnd(2, 9) * 10, h = rnd(2, 9);
+          numQ('emul:rectarea:' + base + 'x' + h, '📐 넓이', base + 'cm × ' + h + 'cm 직사각형의 넓이는?', '가로 × 세로로 넓이를 구해요!', '가로 ' + base + '센티미터, 세로 ' + h + '센티미터인 직사각형의 넓이는 얼마일까요?', base * h, 6);
+        }
+      } else if (lv === 3) {
+        const r = Math.random();
+        if (r < 0.34) {
+          const a = rnd(11, 29), b = rnd(11, 29);
+          numQ('emul:mul22:' + a + 'x' + b, '✖️ 두 자리 곱셈', a + ' × ' + b + ' = ?', '십의 자리끼리, 일의 자리끼리 나누어 곱해요!', a + ' 곱하기 ' + b + '는 얼마일까요?', a * b);
+        } else if (r < 0.56) {
+          const t1 = rnd(1, 49), t2 = rnd(1, 49), sum = t1 + t2;
+          const ansS = (sum / 10).toFixed(1) + '';
+          add({
+            qid: 'emul:decadd:' + t1 + ':' + t2, pill: '🔢 소수 덧셈', prompt: (t1 / 10).toFixed(1) + ' + ' + (t2 / 10).toFixed(1) + ' = ?',
+            visual: '소수점을 맞추어 더해요!', speak: (t1 / 10).toFixed(1) + ' 더하기 ' + (t2 / 10).toFixed(1) + '는 얼마일까요?',
+            answer: ansS, choices: pickChoices(ansS, [(sum / 10 + 1).toFixed(1), (sum / 10 - 0.1).toFixed(1), String(sum)])
+          });
+        } else if (r < 0.76) {
+          const base = rnd(2, 12), h = rnd(2, 10);
+          numQ('emul:triarea:' + base + 'x' + h, '📐 넓이', '밑변 ' + base + 'cm, 높이 ' + h + 'cm인 삼각형의 넓이는?', '(밑변 × 높이) ÷ 2 예요!', '밑변이 ' + base + '센티미터, 높이가 ' + h + '센티미터인 삼각형의 넓이는 얼마일까요?', (base * h) / 2, 6);
+        } else {
+          const a = rnd(120, 899), b = rnd(100, 499);
+          numQ('emul:sub345:' + a + '-' + b, '➖ 뺄셈', a + ' - ' + b + ' = ?', '받아내림에 주의하며 계산해요!', a + ' 빼기 ' + b + '는 얼마일까요?', a - b);
+        }
+      } else {
+        const r = Math.random();
+        if (r < 0.30) {
+          const a = rnd(5, 30), b = rnd(2, 20), c = rnd(2, 9);
+          numQ('emul:paren1:' + a + '+' + b + 'x' + c, '🧮 혼합 계산', '(' + a + ' + ' + b + ') × ' + c + ' = ?', '괄호 안을 먼저 계산해요!', a + ' 더하기 ' + b + '를 괄호로 묶어 ' + c + '를 곱하면 얼마일까요?', (a + b) * c, 9);
+        } else if (r < 0.54) {
+          const c = rnd(2, 9), b = rnd(3, 20), a = rnd(b + 1, b + 25);
+          numQ('emul:paren2:' + c + 'x' + a + '-' + b, '🧮 혼합 계산', c + ' × (' + a + ' - ' + b + ') = ?', '괄호 안을 먼저 계산해요!', a + ' 빼기 ' + b + '를 괄호로 묶어 ' + c + '를 곱하면 얼마일까요?', c * (a - b), 9);
+        } else if (r < 0.74) {
+          const v = rnd(10, 80), d = rnd(2, 9), d2 = rnd(2, 9);
+          const nums = [v - d, v + d, v - d2, v + d2];
+          numQ('emul:avg4:' + nums.join('_'), '📊 평균', nums.join(', ') + '의 평균은?', '모두 더한 뒤 개수로 나누어요!', nums.join(', ') + '의 평균은 얼마일까요?', v, 6);
+        } else {
+          const v = rnd(2, 20) * 100, pct = [10, 20, 25, 50][rnd(0, 3)];
+          add({
+            qid: 'emul:pct:' + v + ':' + pct, pill: '％ 백분율', prompt: v + '원의 ' + pct + '%는 얼마?', visual: '전체의 ' + pct + '%를 구해요!',
+            speak: v + '원의 ' + pct + '퍼센트는 얼마일까요?',
+            answer: (v * pct / 100) + '원',
+            choices: pickChoices((v * pct / 100) + '원', [(v * pct / 1000) + '원', (v * pct / 100 + 100) + '원', (v / 10) + '원'])
+          });
+        }
+      }
+    }
+    return pickFromPool(pool, p, remember);
+  }
+
+  /* ---------- 부모 모드: 초등학교 과학 ---------- */
+  const SCIENCE_Q = [
+    // Lv.1
+    { qid: 'sci:ice_melt', minDiff: 1, pill: '🧊 상태 변화', emoji: '🧊', prompt: '얼음이 녹으면 무엇이 될까요?', visual: '따뜻해지면 얼음은 어떻게 될까요?', speak: '얼음이 녹으면 무엇이 될까요?', ans: '물', wrong: ['수증기', '돌', '나무'] },
+    { qid: 'sci:boil_steam', minDiff: 1, pill: '🧊 상태 변화', emoji: '☁️', prompt: '물을 오래 끓이면 무엇이 생길까요?', visual: '냄비에서 하얀 김이 올라와요!', speak: '물을 오래 끓이면 무엇이 생길까요?', ans: '수증기', wrong: ['얼음', '눈', '모래'] },
+    { qid: 'sci:freeze', minDiff: 1, pill: '🧊 상태 변화', emoji: '❄️', prompt: '물이 얼면 무엇이 될까요?', visual: '아주 차가워지면 어떻게 될까요?', speak: '물이 얼면 무엇이 될까요?', ans: '얼음', wrong: ['수증기', '김', '눈물'] },
+    { qid: 'sci:magnet_stick', minDiff: 1, pill: '🧲 자석', emoji: '🧲', prompt: '자석에 붙는 것은 무엇일까요?', visual: '자석은 쇠로 된 것을 끌어당겨요!', speak: '자석에 붙는 것은 무엇일까요?', ans: '쇠못', wrong: ['나무젓가락', '종이', '유리컵'] },
+    { qid: 'sci:root_job', minDiff: 1, pill: '🌱 식물', emoji: '🌱', prompt: '식물의 뿌리가 하는 일은?', visual: '땅속에서 물을 빨아들여요!', speak: '식물의 뿌리가 하는 일은 무엇일까요?', ans: '땅에서 물을 빨아들여요', wrong: ['햇빛을 만들어요', '소리를 내요', '바람을 불어요'] },
+    { qid: 'sci:leaf_job', minDiff: 1, pill: '🌱 식물', emoji: '🍃', prompt: '식물의 잎이 하는 일은?', visual: '잎은 햇빛을 받아요!', speak: '식물의 잎이 하는 일은 무엇일까요?', ans: '햇빛을 받아 양분을 만들어요', wrong: ['뿌리를 없애요', '물을 저장만 해요', '꽃을 따요'] },
+    { qid: 'sci:sun', minDiff: 1, pill: '🪐 태양계', emoji: '☀️', prompt: '낮에 하늘에서 빛과 열을 주는 것은?', visual: '아침에 동쪽에서 떠올라요!', speak: '낮에 하늘에서 빛과 열을 주는 것은 무엇일까요?', ans: '태양', wrong: ['달', '별', '구름'] },
+    { qid: 'sci:moon_orbit', minDiff: 1, pill: '🪐 태양계', emoji: '🌙', prompt: '밤하늘에서 지구 둘레를 도는 것은?', visual: '모양이 조금씩 바뀌어 보여요!', speak: '밤하늘에서 지구 둘레를 도는 것은 무엇일까요?', ans: '달', wrong: ['태양', '화산', '바람'] },
+    { qid: 'sci:rainbow', minDiff: 1, pill: '🌈 빛', emoji: '🌈', prompt: '비가 그친 뒤 하늘에 나타나는 것은?', visual: '햇빛이 물방울에 부딪히면 보여요!', speak: '비가 그친 뒤 하늘에 나타나는 것은 무엇일까요?', ans: '무지개', wrong: ['눈사람', '모래성', '연필'] },
+    { qid: 'sci:water_shape', minDiff: 1, pill: '🧊 상태 변화', emoji: '💧', prompt: '물은 그릇에 따라 모양이 어떻게 될까요?', visual: '물을 컵에 따르면?', speak: '물은 그릇에 따라 모양이 어떻게 될까요?', ans: '그릇 모양에 따라 달라져요', wrong: ['항상 같은 모양이에요', '항상 동그라미예요', '딱딱해져요'] },
+    { qid: 'sci:warm_ice', minDiff: 1, pill: '🧊 상태 변화', emoji: '🌡️', prompt: '따뜻한 곳에 둔 얼음은 어떻게 될까요?', visual: '햇빛 아래 얼음은 금방!', speak: '따뜻한 곳에 둔 얼음은 어떻게 될까요?', ans: '녹아요', wrong: ['더 단단해져요', '커져요', '얼어붙어요'] },
+    // Lv.2
+    { qid: 'sci:magnet_same', minDiff: 2, pill: '🧲 자석', emoji: '🧲', prompt: '자석의 같은 극끼리 가까이 하면?', visual: 'N극과 N극, S극과 S극!', speak: '자석의 같은 극끼리 가까이 하면 어떻게 될까요?', ans: '서로 밀어내요', wrong: ['서로 당겨요', '붙어서 안 떨어져요', '아무 일도 없어요'] },
+    { qid: 'sci:magnet_diff', minDiff: 2, pill: '🧲 자석', emoji: '🧲', prompt: '자석의 다른 극끼리 가까이 하면?', visual: 'N극과 S극!', speak: '자석의 다른 극끼리 가까이 하면 어떻게 될까요?', ans: '서로 당겨요', wrong: ['서로 밀어내요', '녹아요', '작아져요'] },
+    { qid: 'sci:plant_need', minDiff: 2, pill: '🌱 식물', emoji: '🌻', prompt: '식물이 잘 자라려면 무엇이 필요할까요?', visual: '해를 향해 자라요!', speak: '식물이 잘 자라려면 무엇이 필요할까요?', ans: '햇빛과 물', wrong: ['어둠과 모래', '소금과 기름', '얼음과 바람'] },
+    { qid: 'sci:earth_third', minDiff: 2, pill: '🪐 태양계', emoji: '🌍', prompt: '태양에서 세 번째에 있는 행성은?', visual: '우리가 사는 행성이에요!', speak: '태양에서 세 번째에 있는 행성은 무엇일까요?', ans: '지구', wrong: ['화성', '목성', '금성'] },
+    { qid: 'sci:jupiter_big', minDiff: 2, pill: '🪐 태양계', emoji: '🪐', prompt: '태양계에서 가장 큰 행성은?', visual: '가스로 된 거대한 행성이에요!', speak: '태양계에서 가장 큰 행성은 무엇일까요?', ans: '목성', wrong: ['지구', '화성', '수성'] },
+    { qid: 'sci:saturn_ring', minDiff: 2, pill: '🪐 태양계', emoji: '🪐', prompt: '아름다운 고리가 있는 행성은?', visual: '고리가 둥글게 둘러 있어요!', speak: '아름다운 고리가 있는 행성은 무엇일까요?', ans: '토성', wrong: ['수성', '금성', '지구'] },
+    { qid: 'sci:mars_red', minDiff: 2, pill: '🪐 태양계', emoji: '🔴', prompt: '빨간색으로 보이는 행성은?', visual: '붉은 흙과 돌로 덮여 있어요!', speak: '빨간색으로 보이는 행성은 무엇일까요?', ans: '화성', wrong: ['토성', '지구', '목성'] },
+    { qid: 'sci:seed_sprout', minDiff: 2, pill: '🌱 식물', emoji: '🌰', prompt: '씨앗이 싹트려면 무엇이 필요할까요?', visual: '흙에 심고 물을 주어요!', speak: '씨앗이 싹트려면 무엇이 필요할까요?', ans: '물과 따뜻한 온도', wrong: ['얼음과 어둠', '소금물', '기름'] },
+    { qid: 'sci:young_animal', minDiff: 2, pill: '🐾 동물', emoji: '🐣', prompt: '병아리가 자라면 무엇이 될까요?', visual: '알에서 태어난 아기 동물!', speak: '병아리가 자라면 무엇이 될까요?', ans: '닭', wrong: ['오리', '독수리', '참새'] },
+    // Lv.3
+    { qid: 'sci:evaporation', minDiff: 3, pill: '🧊 상태 변화', emoji: '💨', prompt: '물이 수증기로 변하는 것은?', visual: '빨래가 마르는 것과 같아요!', speak: '물이 수증기로 변하는 것을 무엇이라고 할까요?', ans: '증발', wrong: ['응결', '융해', '건조'] },
+    { qid: 'sci:condensation', minDiff: 3, pill: '🧊 상태 변화', emoji: '💧', prompt: '수증기가 물방울로 변하는 것은?', visual: '차가운 컵 표면에 물방울이!', speak: '수증기가 물방울로 변하는 것을 무엇이라고 할까요?', ans: '응결', wrong: ['증발', '용해', '분해'] },
+    { qid: 'sci:photosynthesis', minDiff: 3, pill: '🌱 식물', emoji: '🌿', prompt: '식물이 햇빛으로 양분을 만드는 것은?', visual: '잎에서 일어나는 놀라운 일!', speak: '식물이 햇빛을 받아 양분을 만드는 것을 무엇이라고 할까요?', ans: '광합성', wrong: ['소화', '호흡', '증발'] },
+    { qid: 'sci:stem', minDiff: 3, pill: '🌱 식물', emoji: '🌿', prompt: '뿌리에서 빨아들인 물이 잎까지 지나가는 곳은?', visual: '식물의 기둥 역할을 해요!', speak: '뿌리에서 빨아들인 물이 잎까지 지나가는 곳은 어디일까요?', ans: '줄기', wrong: ['꽃잎', '열매', '씨앗'] },
+    { qid: 'sci:lung', minDiff: 3, pill: '🫁 우리 몸', emoji: '🫁', prompt: '숨을 쉴 때 공기가 들어가는 기관은?', visual: '가슴 속에서 부풀었다 줄었다 해요!', speak: '숨을 쉴 때 공기가 들어가는 기관은 무엇일까요?', ans: '폐', wrong: ['위', '심장', '뇌'] },
+    { qid: 'sci:stomach', minDiff: 3, pill: '🫁 우리 몸', emoji: '🍚', prompt: '먹은 음식을 소화하는 기관은?', visual: '음식이 잘게 부서지는 곳!', speak: '먹은 음식을 소화하는 기관은 무엇일까요?', ans: '위', wrong: ['폐', '심장', '코'] },
+    { qid: 'sci:conductor', minDiff: 3, pill: '💡 전기', emoji: '💡', prompt: '전기가 잘 통하는 것은?', visual: '금속은 전기가 잘 통해요!', speak: '전기가 잘 통하는 것은 무엇일까요?', ans: '구리', wrong: ['고무', '플라스틱', '나무'] },
+    { qid: 'sci:insulator', minDiff: 3, pill: '💡 전기', emoji: '🔌', prompt: '전기가 통하지 않는 것은?', visual: '전선의 겉을 감싸는 것!', speak: '전기가 통하지 않는 것은 무엇일까요?', ans: '고무', wrong: ['철', '구리', '알루미늄'] },
+    { qid: 'sci:circuit_wire', minDiff: 3, pill: '💡 전기', emoji: '🔋', prompt: '전구를 켜려면 전지와 무엇을 연결해야 할까요?', visual: '전지 - 전선 - 전구가 한 바퀴!', speak: '전구를 켜려면 전지와 무엇을 연결해야 할까요?', ans: '전선', wrong: ['나무젓가락', '고무줄', '종이'] },
+    // Lv.4
+    { qid: 'sci:strata_order', minDiff: 4, pill: '🪨 지층·화석', emoji: '🪨', prompt: '지층에서 아래쪽 층은 위쪽 층보다 어떨까요?', visual: '쌓인 순서를 생각해 보세요!', speak: '지층에서 아래쪽에 있는 층은 위쪽 층보다 어떨까요?', ans: '더 오래된 층이에요', wrong: ['더 새로운 층이에요', '항상 더 얇아요', '물로만 되어 있어요'] },
+    { qid: 'sci:fossil', minDiff: 4, pill: '🪨 지층·화석', emoji: '🦕', prompt: '화석은 무엇이 굳어서 생긴 것일까요?', visual: '돌 속에 남은 옛날 생물의 흔적!', speak: '화석은 무엇이 굳어서 생긴 것일까요?', ans: '옛날 생물의 몸이나 흔적', wrong: ['돌멩이를 갈아서', '나무를 태워서', '물을 얼려서'] },
+    { qid: 'sci:reflection', minDiff: 4, pill: '🌈 빛', emoji: '🪞', prompt: '빛이 거울에 부딪혀 튕겨 나가는 것은?', visual: '거울에 비친 내 얼굴!', speak: '빛이 거울에 부딪혀 튕겨 나가는 것을 무엇이라고 할까요?', ans: '반사', wrong: ['굴절', '증발', '소화'] },
+    { qid: 'sci:refraction', minDiff: 4, pill: '🌈 빛', emoji: '🥃', prompt: '빛이 물속으로 들어갈 때 꺾이는 것은?', visual: '물속에 넣은 젓가락이 꺾여 보여요!', speak: '빛이 물속으로 들어갈 때 꺾이는 것을 무엇이라고 할까요?', ans: '굴절', wrong: ['반사', '확산', '증발'] },
+    { qid: 'sci:litmus', minDiff: 4, pill: '🧪 산과 염기', emoji: '🧪', prompt: '산성 용액에 넣으면 색이 변하는 종이는?', visual: '푸른색이 빨간색으로 변해요!', speak: '산성 용액에 넣으면 색이 변하는 종이는 무엇일까요?', ans: '리트머스 종이', wrong: ['색종이', '화장지', '신문지'] },
+    { qid: 'sci:vinegar', minDiff: 4, pill: '🧪 산과 염기', emoji: '🍶', prompt: '식초는 산성일까요, 염기성일까요?', visual: '냄새를 맡으면 시큼해요!', speak: '식초는 산성일까요, 염기성일까요?', ans: '산성', wrong: ['염기성', '중성', '둘 다 아니에요'] },
+    { qid: 'sci:soap', minDiff: 4, pill: '🧪 산과 염기', emoji: '🧼', prompt: '비누는 산성일까요, 염기성일까요?', visual: '만지면 미끈미끈해요!', speak: '비누는 산성일까요, 염기성일까요?', ans: '염기성', wrong: ['산성', '중성', '둘 다 아니에요'] },
+    // Lv.5
+    { qid: 'sci:acid_prop', minDiff: 5, pill: '🧪 산과 염기', emoji: '🧪', prompt: '산성 용액의 성질로 맞는 것은?', visual: '리트머스 종이를 빨갛게 만들어요!', speak: '산성 용액의 성질로 맞는 것은 무엇일까요?', ans: '신맛이 나고 금속을 녹여요', wrong: ['미끈미끈하고 쓴맛이 나요', '달콤하고 끈적해요', '아무 냄새도 없어요'] },
+    { qid: 'sci:base_prop', minDiff: 5, pill: '🧪 산과 염기', emoji: '🧪', prompt: '염기성 용액의 성질로 맞는 것은?', visual: '리트머스 종이를 푸르게 만들어요!', speak: '염기성 용액의 성질로 맞는 것은 무엇일까요?', ans: '미끈미끈하고 쓴맛이 나요', wrong: ['신맛이 나요', '금속을 녹여요', '얼음이 돼요'] },
+    { qid: 'sci:moon_light', minDiff: 5, pill: '🪐 태양계', emoji: '🌙', prompt: '달이 스스로 빛을 내지 않는 까닭은?', visual: '달은 태양 빛을 받아 빛나 보여요!', speak: '달이 스스로 빛을 내지 않는 까닭은 무엇일까요?', ans: '태양 빛을 반사하기 때문이에요', wrong: ['스스로 타고 있기 때문이에요', '지구 빛을 막기 때문이에요', '물로 만들어졌기 때문이에요'] },
+    { qid: 'sci:after_earth', minDiff: 5, pill: '🪐 태양계', emoji: '🪐', prompt: '태양에서 지구 다음으로 가까운 행성은?', visual: '지구 바로 바깥을 도는 행성이에요!', speak: '태양에서 지구 다음으로 가까운 행성은 무엇일까요?', ans: '화성', wrong: ['금성', '목성', '수성'] },
+    { qid: 'sci:evaporation_salt', minDiff: 5, pill: '🧊 상태 변화', emoji: '🧂', prompt: '소금물을 끓여 물을 모두 날리면 무엇이 남을까요?', visual: '물만 수증기가 되어 날아가요!', speak: '소금물을 끓여 물을 모두 날리면 무엇이 남을까요?', ans: '소금', wrong: ['설탕', '얼음', '모래'] }
+  ];
+
+  function makeScienceQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    return pickFromPool(bankPool(SCIENCE_Q, lv), p, remember);
+  }
+
+  /* ---------- 부모 모드: 초등학교 역사 ---------- */
+  const HISTORY_Q = [
+    // Lv.1
+    { qid: 'his:first_country', minDiff: 1, pill: '🏺 고조선', emoji: '🏺', prompt: '우리나라를 처음 세운 나라는?', visual: '아주 옛날, 한반도에 처음 생긴 나라!', speak: '우리나라를 처음 세운 나라는 무엇일까요?', ans: '고조선', wrong: ['고려', '조선', '신라'] },
+    { qid: 'his:dangun', minDiff: 1, pill: '🏺 고조선', emoji: '🏺', prompt: '고조선을 세운 사람은?', visual: '곰과 호랑이 이야기로 유명해요!', speak: '고조선을 세운 사람은 누구일까요?', ans: '단군왕검', wrong: ['이성계', '왕건', '세종대왕'] },
+    { qid: 'his:hangeul_king', minDiff: 1, pill: '👑 조선', emoji: '📖', prompt: '한글을 만든 왕은?', visual: '백성들이 쉽게 글을 읽기를 바랐어요!', speak: '한글을 만든 왕은 누구일까요?', ans: '세종대왕', wrong: ['정조', '태조', '광개토대왕'] },
+    { qid: 'his:turtle_ship', minDiff: 1, pill: '👑 조선', emoji: '🚢', prompt: '거북선을 만든 장군은?', visual: '등에 철갑을 두른 배!', speak: '거북선을 만든 장군은 누구일까요?', ans: '이순신', wrong: ['김유신', '을지문덕', '장영실'] },
+    { qid: 'his:liberation_day', minDiff: 1, pill: '🕊️ 근현대', emoji: '🇰🇷', prompt: '8·15 광복은 무엇을 기념하는 날일까요?', visual: '1945년 8월 15일!', speak: '8월 15일 광복절은 무엇을 기념하는 날일까요?', ans: '일본에서 나라를 되찾은 날', wrong: ['나라를 처음 세운 날', '한글을 만든 날', '전쟁이 끝나고 나라를 나눈 날'] },
+    { qid: 'his:three_kingdoms', minDiff: 1, pill: '⚔️ 삼국 시대', emoji: '⚔️', prompt: '삼국 시대의 세 나라는?', visual: '한반도에 세 나라가 있었어요!', speak: '삼국 시대의 세 나라는 어디일까요?', ans: '고구려, 백제, 신라', wrong: ['고려, 조선, 신라', '고조선, 백제, 신라', '고구려, 고려, 조선'] },
+    { qid: 'his:joseon_founder', minDiff: 1, pill: '👑 조선', emoji: '👑', prompt: '조선을 세운 사람은?', visual: '1392년, 새 나라를 세웠어요!', speak: '조선을 세운 사람은 누구일까요?', ans: '이성계', wrong: ['왕건', '단군왕검', '세종대왕'] },
+    // Lv.2
+    { qid: 'his:joseon_capital', minDiff: 2, pill: '👑 조선', emoji: '🏯', prompt: '조선의 수도였던 도시는?', visual: '지금의 서울이에요!', speak: '조선의 수도였던 도시는 어디일까요?', ans: '한양', wrong: ['경주', '개경', '평양'] },
+    { qid: 'his:gwanggaeto', minDiff: 2, pill: '⚔️ 삼국 시대', emoji: '⚔️', prompt: '고구려의 영토를 크게 넓힌 왕은?', visual: '고구려의 큰 왕!', speak: '고구려의 영토를 크게 넓힌 왕은 누구일까요?', ans: '광개토대왕', wrong: ['세종대왕', '왕건', '정조'] },
+    { qid: 'his:kim_yusin', minDiff: 2, pill: '⚔️ 삼국 시대', emoji: '⚔️', prompt: '신라가 삼국을 통일하는 데 큰 공을 세운 장군은?', visual: '신라의 뛰어난 장군!', speak: '신라가 삼국을 통일하는 데 큰 공을 세운 장군은 누구일까요?', ans: '김유신', wrong: ['이순신', '장영실', '대조영'] },
+    { qid: 'his:goryeo_founder', minDiff: 2, pill: '📜 고려', emoji: '📜', prompt: '고려를 세운 사람은?', visual: '918년, 고려가 시작되었어요!', speak: '고려를 세운 사람은 누구일까요?', ans: '왕건', wrong: ['이성계', '단군왕검', '대조영'] },
+    { qid: 'his:tripitaka', minDiff: 2, pill: '📜 고려', emoji: '📜', prompt: '팔만대장경을 만든 나라는?', visual: '나무 판에 새긴 커다란 경전!', speak: '팔만대장경을 만든 나라는 어디일까요?', ans: '고려', wrong: ['조선', '신라', '고조선'] },
+    { qid: 'his:jikji', minDiff: 2, pill: '📜 고려', emoji: '📖', prompt: '세계에서 가장 오래된 금속활자 인쇄본은?', visual: '고려 사람들이 금속활자로 찍었어요!', speak: '세계에서 가장 오래된 금속활자 인쇄본은 무엇일까요?', ans: '직지심체요절', wrong: ['훈민정음', '팔만대장경', '조선왕조실록'] },
+    { qid: 'his:jang_yeongsil', minDiff: 2, pill: '👑 조선', emoji: '⏰', prompt: '세종대왕을 도와 물시계와 측우기를 만든 사람은?', visual: '조선 최고의 과학자!', speak: '세종대왕을 도와 물시계와 측우기를 만든 사람은 누구일까요?', ans: '장영실', wrong: ['이순신', '김유신', '정약용'] },
+    { qid: 'his:jeongjo', minDiff: 2, pill: '👑 조선', emoji: '👑', prompt: '조선 후기 개혁 정치를 펼친 왕은?', visual: '수원 화성을 쌓은 왕!', speak: '조선 후기 개혁 정치를 펼친 왕은 누구일까요?', ans: '정조', wrong: ['태조', '세종', '광개토대왕'] },
+    // Lv.3
+    { qid: 'his:silla_capital', minDiff: 3, pill: '⚔️ 삼국 시대', emoji: '🏯', prompt: '신라의 수도였던 도시는?', visual: '천년 수도였어요!', speak: '신라의 수도였던 도시는 어디일까요?', ans: '경주', wrong: ['부여', '개경', '한양'] },
+    { qid: 'his:baekje_capital', minDiff: 3, pill: '⚔️ 삼국 시대', emoji: '🏯', prompt: '백제의 마지막 수도는?', visual: '백제가 마지막으로 옮긴 도시!', speak: '백제의 마지막 수도는 어디일까요?', ans: '부여', wrong: ['경주', '평양', '개경'] },
+    { qid: 'his:balhae_founder', minDiff: 3, pill: '🏯 통일신라·발해', emoji: '🏯', prompt: '발해를 세운 사람은?', visual: '고구려 사람들이 세운 나라!', speak: '발해를 세운 사람은 누구일까요?', ans: '대조영', wrong: ['왕건', '이성계', '김유신'] },
+    { qid: 'his:balhae_people', minDiff: 3, pill: '🏯 통일신라·발해', emoji: '🏯', prompt: '발해를 세운 사람들은 주로 어느 나라 사람들이었을까요?', visual: '발해는 고구려의 뒤를 이었어요!', speak: '발해를 세운 사람들은 주로 어느 나라 사람들이었을까요?', ans: '고구려 사람들', wrong: ['신라 사람들', '일본 사람들', '중국 사람들'] },
+    { qid: 'his:goryeo_capital', minDiff: 3, pill: '📜 고려', emoji: '🏯', prompt: '고려의 도읍은 어디였을까요?', visual: '지금의 개성 근처예요!', speak: '고려의 도읍은 어디였을까요?', ans: '개경', wrong: ['한양', '경주', '부여'] },
+    { qid: 'his:three_one_year', minDiff: 3, pill: '🕊️ 근현대', emoji: '🕊️', prompt: '3·1 운동이 일어난 해는?', visual: '1919년 3월 1일, 만세 소리가 울렸어요!', speak: '3·1 운동이 일어난 해는 몇 년일까요?', ans: '1919년', wrong: ['1945년', '1950년', '1592년'] },
+    { qid: 'his:joseon_gyeongguk', minDiff: 3, pill: '👑 조선', emoji: '📖', prompt: '조선 시대에 백성을 가르치려고 만든 글자는?', visual: '세종대왕이 만들었어요!', speak: '조선 시대에 백성을 가르치려고 만든 글자는 무엇일까요?', ans: '훈민정음', wrong: ['직지심체요절', '팔만대장경', '삼국유사'] },
+    { qid: 'his:goryeo_fall', minDiff: 3, pill: '📜 고려', emoji: '📜', prompt: '고려가 망하고 새로 세워진 나라는?', visual: '1392년, 새 왕조가 시작되었어요!', speak: '고려가 망하고 새로 세워진 나라는 어디일까요?', ans: '조선', wrong: ['신라', '발해', '고구려'] },
+    // Lv.4
+    { qid: 'his:yugwansun', minDiff: 4, pill: '🕊️ 근현대', emoji: '🕊️', prompt: '유관순이 참여한 운동은?', visual: '만세 운동을 이끈 소녀!', speak: '유관순이 참여한 운동은 무엇일까요?', ans: '3·1 운동', wrong: ['동학 농민 운동', '6·25 전쟁', '임진왜란'] },
+    { qid: 'his:ahn_jungeun', minDiff: 4, pill: '🕊️ 근현대', emoji: '🕊️', prompt: '안중근이 이토 히로부미를 처단한 곳은?', visual: '1909년, 하얼빈 역에서!', speak: '안중근이 이토 히로부미를 처단한 곳은 어디일까요?', ans: '하얼빈', wrong: ['서울', '부산', '평양'] },
+    { qid: 'his:war_625', minDiff: 4, pill: '🕊️ 근현대', emoji: '🕊️', prompt: '6·25 전쟁이 일어난 해는?', visual: '1950년 6월 25일!', speak: '6·25 전쟁이 일어난 해는 몇 년일까요?', ans: '1950년', wrong: ['1945년', '1948년', '1919년'] },
+    { qid: 'his:liberation_date', minDiff: 4, pill: '🕊️ 근현대', emoji: '🇰🇷', prompt: '광복절은 몇 월 며칠일까요?', visual: '나라를 되찾은 기쁜 날!', speak: '광복절은 몇 월 며칠일까요?', ans: '8월 15일', wrong: ['3월 1일', '10월 3일', '6월 25일'] },
+    { qid: 'his:imjin_year', minDiff: 4, pill: '👑 조선', emoji: '⚔️', prompt: '임진왜란이 일어난 해는?', visual: '이순신 장군이 활약했어요!', speak: '임진왜란이 일어난 해는 몇 년일까요?', ans: '1592년', wrong: ['1446년', '1919년', '1950년'] },
+    { qid: 'his:provisional_gov', minDiff: 4, pill: '🕊️ 근현대', emoji: '🕊️', prompt: '대한민국 임시정부가 세워진 해는?', visual: '3·1 운동 이후, 나라를 되찾으려는 노력!', speak: '대한민국 임시정부가 세워진 해는 몇 년일까요?', ans: '1919년', wrong: ['1945년', '1948년', '1910년'] },
+    { qid: 'his:gov_1948', minDiff: 4, pill: '🕊️ 근현대', emoji: '🇰🇷', prompt: '대한민국 정부가 세워진 해는?', visual: '1948년 8월 15일!', speak: '대한민국 정부가 세워진 해는 몇 년일까요?', ans: '1948년', wrong: ['1919년', '1945년', '1950년'] },
+    // Lv.5
+    { qid: 'his:hunmin_year', minDiff: 5, pill: '👑 조선', emoji: '📖', prompt: '훈민정음이 반포된 해는?', visual: '세종대왕 때, 1446년!', speak: '훈민정음이 반포된 해는 몇 년일까요?', ans: '1446년', wrong: ['1392년', '1592년', '1919년'] },
+    { qid: 'his:gojoseon_law', minDiff: 5, pill: '🏺 고조선', emoji: '🏺', prompt: '고조선의 법은 모두 몇 조였을까요?', visual: '사람의 목숨을 소중히 여기는 법!', speak: '고조선의 법은 모두 몇 조였을까요?', ans: '8조', wrong: ['3조', '5조', '10조'] },
+    { qid: 'his:joseon_year', minDiff: 5, pill: '👑 조선', emoji: '👑', prompt: '조선이 세워진 해는?', visual: '이성계가 새 나라를 세웠어요!', speak: '조선이 세워진 해는 몇 년일까요?', ans: '1392년', wrong: ['1446년', '1592년', '1910년'] },
+    { qid: 'his:colonial_year', minDiff: 5, pill: '🕊️ 근현대', emoji: '🕊️', prompt: '우리나라가 일본에게 나라를 빼앗긴 해는?', visual: '1910년, 국권 피탈!', speak: '우리나라가 일본에게 나라를 빼앗긴 해는 몇 년일까요?', ans: '1910년', wrong: ['1919년', '1945년', '1876년'] },
+    { qid: 'his:unify_silla', minDiff: 5, pill: '⚔️ 삼국 시대', emoji: '⚔️', prompt: '삼국을 통일한 나라는?', visual: '고구려, 백제, 신라 중!', speak: '삼국을 통일한 나라는 어디일까요?', ans: '신라', wrong: ['고구려', '백제', '발해'] },
+    { qid: 'his:tripitaka_reason', minDiff: 5, pill: '📜 고려', emoji: '📜', prompt: '고려가 몽골의 침입을 물리치려고 만든 것은?', visual: '부처의 힘을 빌리고자 했어요!', speak: '고려가 몽골의 침입을 물리치려고 만든 것은 무엇일까요?', ans: '팔만대장경', wrong: ['거북선', '훈민정음', '직지심체요절'] }
+  ];
+
+  function makeHistoryQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    return pickFromPool(bankPool(HISTORY_Q, lv), p, remember);
+  }
+
+  /* ---------- 6살 동생: 놀이형 문제 ---------- */
+  const SIX_COUNT_EMOJIS = ['🍎', '🐥', '🚗', '⭐', '🍓', '🐟', '🌸', '🎈', '🍪', '🐻', '🦋', '🍇'];
+
+  function makeSixCountQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const maxN = lv <= 1 ? 6 : (lv === 2 ? 8 : 10);
+    const pool = [];
+    const seen = {};
+    SIX_COUNT_EMOJIS.forEach(function (em) {
+      for (let n = 3; n <= maxN; n++) {
+        const qid = 's6count:' + em + ':' + n;
+        if (seen[qid]) continue;
+        seen[qid] = 1;
+        (function (em, n, qid) {
+          pool.push({
+            qid: qid,
+            build: function () {
+              const wrong = [];
+              let guard = 0;
+              while (wrong.length < 3 && guard++ < 90) {
+                const c = rnd(1, maxN + 3);
+                if (c !== n && wrong.indexOf(c) < 0) wrong.push(c);
+              }
+              const row = [];
+              for (let k = 0; k < n; k++) row.push(em);
+              return {
+                qid: qid, pill: '🔢 그림 수 세기',
+                prompt: '모두 몇 개일까요?',
+                visual: row.join(' '),
+                speak: '그림이 모두 몇 개일까요? 하나, 둘, 셋 세어 보세요.',
+                answer: String(n), choices: pickChoices(n, wrong)
+              };
+            }
+          });
+        })(em, n, qid);
+      }
+    });
+    return pickFromPool(pool, p, remember);
+  }
+
+  function makeSixCompareQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const span = lv <= 2 ? 9 : (lv === 3 ? 20 : (lv === 4 ? 50 : 99));
+    const pool = [];
+    const seen = {};
+    for (let i = 0; i < 140; i++) {
+      const x = rnd(1, span), y = rnd(1, span);
+      if (x === y) continue;
+      const lo = Math.min(x, y), hi = Math.max(x, y);
+      const kind = Math.random() < 0.5 ? 'big' : 'small';
+      const qid = 's6cmp:' + kind + ':' + lo + ':' + hi;
+      if (seen[qid]) continue;
+      seen[qid] = 1;
+      (function (lo, hi, kind, qid) {
+        const ansNum = kind === 'big' ? hi : lo;
+        pool.push({
+          qid: qid,
+          build: function () {
+            return {
+              qid: qid,
+              pill: kind === 'big' ? '⚖️ 더 큰 수' : '⚖️ 더 작은 수',
+              prompt: lo + '   ⚖️   ' + hi,
+              visual: kind === 'big' ? '더 큰 숫자를 골라 보세요!' : '더 작은 숫자를 골라 보세요!',
+              speak: kind === 'big' ? '어느 숫자가 더 클까요?' : '어느 숫자가 더 작을까요?',
+              answer: String(ansNum),
+              choices: shuffle([String(lo), String(hi)])
+            };
+          }
+        });
+      })(lo, hi, kind, qid);
+    }
+    return pickFromPool(pool, p, remember);
+  }
+
+  const SIX_SHAPES = [
+    { emoji: '⭕', name: '동그라미', wrongNames: ['세모', '네모', '별'] },
+    { emoji: '🔺', name: '세모', wrongNames: ['동그라미', '네모', '하트'] },
+    { emoji: '🟦', name: '네모', wrongNames: ['동그라미', '별', '하트'] },
+    { emoji: '⭐', name: '별', wrongNames: ['동그라미', '세모', '하트'] },
+    { emoji: '❤️', name: '하트', wrongNames: ['별', '네모', '세모'] }
+  ];
+
+  function makeSixShapeQuestion(p, remember, nameOnly) {
+    p = p || getProfile();
+    const pool = [];
+    SIX_SHAPES.forEach(function (s) {
+      if (!nameOnly) {
+        const qidE = 's6shape:emoji:' + s.name;
+        (function (s, qid) {
+          pool.push({
+            qid: qid,
+            build: function () {
+              return {
+                qid: qid, pill: '🔺 모양 찾기', emoji: s.emoji,
+                prompt: '이 모양의 이름은 무엇일까요?',
+                visual: '모양의 이름을 골라 보세요!',
+                speak: '이 모양의 이름은 무엇일까요?',
+                answer: s.name, choices: pickChoices(s.name, s.wrongNames)
+              };
+            }
+          });
+        })(s, qidE);
+      }
+      const qidN = 's6shape:name:' + s.name;
+      (function (s, qid) {
+        pool.push({
+          qid: qid,
+          build: function () {
+            const others = SIX_SHAPES.filter(function (x) { return x.name !== s.name; }).map(function (x) { return x.emoji; });
+            return {
+              qid: qid, pill: '🔺 모양 찾기',
+              prompt: s.name + ' 모양을 골라 보세요!',
+              visual: '알맞은 모양을 눌러 보세요!',
+              speak: s.name + ' 모양은 어디에 있을까요?',
+              answer: s.emoji, choices: shuffle([s.emoji].concat(shuffle(others).slice(0, 3)))
+            };
+          }
+        });
+      })(s, qidN);
+    });
+    return pickFromPool(pool, p, remember);
+  }
+
+  const SIX_PATTERN_EMOJIS = ['🐶', '🐱', '🐥', '🐰', '🍎', '🍓', '🚗', '⭐', '🌸', '🎈'];
+
+  function makeSixPatternQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = [];
+    const seen = {};
+    for (let i = 0; i < 140; i++) {
+      const pair = shuffle(SIX_PATTERN_EMOJIS).slice(0, 2);
+      const a = pair[0], b = pair[1];
+      const t = Math.random();
+      let seq, ans, key;
+      if (lv >= 3 && t < 0.25) { seq = [a, a, b, b, a]; ans = a; key = 'aabb'; }
+      else if (t < 0.62) { seq = [a, b, a, b, a]; ans = b; key = 'abab5'; }
+      else { seq = [a, b, a, b]; ans = a; key = 'abab4'; }
+      const qid = 's6pat:' + key + ':' + SIX_PATTERN_EMOJIS.indexOf(a) + '_' + SIX_PATTERN_EMOJIS.indexOf(b);
+      if (seen[qid]) continue;
+      seen[qid] = 1;
+      (function (seq, ans, qid) {
+        pool.push({
+          qid: qid,
+          build: function () {
+            const others = SIX_PATTERN_EMOJIS.filter(function (e) { return e !== ans; });
+            return {
+              qid: qid, pill: '🧩 그림 규칙',
+              prompt: seq.join(' ') + '   ❓',
+              visual: '그림이 어떻게 반복되는지 살펴보세요!',
+              speak: '그림이 어떤 순서로 반복되는지 보세요. 다음에 올 그림은 무엇일까요?',
+              answer: ans, choices: shuffle([ans].concat(shuffle(others).slice(0, 3)))
+            };
+          }
+        });
+      })(seq, ans, qid);
+    }
+    return pickFromPool(pool, p, remember);
+  }
+
+  const SIX_WORDS = [
+    { emoji: '🐶', word: '강아지', first: '강', wrongFirst: ['고', '가', '거'] },
+    { emoji: '🐱', word: '고양이', first: '고', wrongFirst: ['강', '구', '교'] },
+    { emoji: '🐰', word: '토끼', first: '토', wrongFirst: ['도', '코', '타'] },
+    { emoji: '🦁', word: '사자', first: '사', wrongFirst: ['가', '차', '자'] },
+    { emoji: '🐘', word: '코끼리', first: '코', wrongFirst: ['토', '고', '키'] },
+    { emoji: '🐵', word: '원숭이', first: '원', wrongFirst: ['언', '온', '완'] },
+    { emoji: '🦒', word: '기린', first: '기', wrongFirst: ['지', '키', '니'] },
+    { emoji: '🐟', word: '물고기', first: '물', wrongFirst: ['불', '몰', '굴'] },
+    { emoji: '🚗', word: '자동차', first: '자', wrongFirst: ['사', '차', '다'] },
+    { emoji: '✈️', word: '비행기', first: '비', wrongFirst: ['피', '미', '기'] },
+    { emoji: '🚂', word: '기차', first: '기', wrongFirst: ['지', '치', '가'] },
+    { emoji: '🚌', word: '버스', first: '버', wrongFirst: ['보', '퍼', '부'] },
+    { emoji: '🚲', word: '자전거', first: '자', wrongFirst: ['사', '전', '가'] },
+    { emoji: '🚢', word: '배', first: '배', wrongFirst: ['해', '대', '베'] },
+    { emoji: '🍎', word: '사과', first: '사', wrongFirst: ['차', '가', '포'] },
+    { emoji: '🍌', word: '바나나', first: '바', wrongFirst: ['파', '나', '하'] },
+    { emoji: '🍓', word: '딸기', first: '딸', wrongFirst: ['달', '질', '탈'] },
+    { emoji: '🍉', word: '수박', first: '수', wrongFirst: ['주', '부', '숙'] },
+    { emoji: '🍇', word: '포도', first: '포', wrongFirst: ['보', '도', '호'] },
+    { emoji: '🌳', word: '나무', first: '나', wrongFirst: ['마', '다', '라'] },
+    { emoji: '🌸', word: '꽃', first: '꽃', wrongFirst: ['못', '콩', '꼬'] },
+    { emoji: '🎈', word: '풍선', first: '풍', wrongFirst: ['붕', '푼', '충'] }
+  ];
+
+  function makeSixNamingQuestion(p, remember, kind) {
+    p = p || getProfile();
+    const pool = [];
+    SIX_WORDS.forEach(function (w) {
+      if (kind === 'first' && w.word.length < 2) return;
+      const qid = (kind === 'first' ? 's6first:' : 's6name:') + w.word;
+      (function (w, qid, kind) {
+        pool.push({
+          qid: qid,
+          build: function () {
+            if (kind === 'first') {
+              return {
+                qid: qid, pill: '🐾 첫 글자 찾기', emoji: w.emoji,
+                prompt: '이것의 첫 글자는 무엇일까요?',
+                visual: '낱말의 맨 앞 글자를 골라 보세요!',
+                speak: '그림에 맞는 낱말의 첫 글자는 무엇일까요?',
+                answer: w.first, choices: pickChoices(w.first, w.wrongFirst)
+              };
+            }
+            const others = SIX_WORDS.filter(function (x) { return x.word !== w.word; }).map(function (x) { return x.word; });
+            return {
+              qid: qid, pill: '🐾 이름 맞히기', emoji: w.emoji,
+              prompt: '무엇일까요?',
+              visual: '그림을 보고 알맞은 이름을 골라 보세요!',
+              speak: '그림에 맞는 이름은 무엇일까요?',
+              answer: w.word, choices: shuffle([w.word].concat(shuffle(others).slice(0, 3)))
+            };
+          }
+        });
+      })(w, qid, kind);
+    });
+    return pickFromPool(pool, p, remember);
+  }
+
   let questionSlotOverride = null;
 
   function nextQuestionObj() {
     const p = getProfile();
-    const useHangul = mode === 'hangul' || (mode === 'mix' && Math.random() < 0.5);
-    const q = useHangul ? makeHangulQuestion(p, true) : makeMathQuestion(p, true);
+    const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
+    const m = activeMode();
+    let q;
+    if (slot === 2) {
+      // 부모 모드: 초등 수학·과학·역사
+      const r = Math.random();
+      if (m === 'math') q = makeElemMathQuestion(p, true);
+      else if (m === 'science') q = makeScienceQuestion(p, true);
+      else if (m === 'history') q = makeHistoryQuestion(p, true);
+      else if (r < 0.38) q = makeElemMathQuestion(p, true);
+      else if (r < 0.70) q = makeScienceQuestion(p, true);
+      else q = makeHistoryQuestion(p, true);
+    } else {
+      const useHangul = m === 'hangul' || (m === 'mix' && Math.random() < 0.5);
+      q = useHangul ? makeHangulQuestion(p, true) : makeMathQuestion(p, true);
+    }
     save();
     renderStatus();
     return q;
@@ -5483,7 +6052,7 @@
   const $ = (id) => document.getElementById(id);
 
   const el = {
-    prof0: $('prof0'), prof1: $('prof1'), pname0: $('pname0'), pname1: $('pname1'),
+    prof0: $('prof0'), prof1: $('prof1'), prof2: $('prof2'), pname0: $('pname0'), pname1: $('pname1'), pname2: $('pname2'),
     editName: $('editName'), soundBtn: $('soundBtn'),
     lvChip: $('lvChip'), expFill: $('expFill'), expText: $('expText'),
     goldChip: $('goldChip'), collectChip: $('collectChip'),
@@ -5531,8 +6100,10 @@
     const p = getProfile();
     el.pname0.textContent = profiles[0].name;
     el.pname1.textContent = profiles[1].name;
+    if (el.pname2) el.pname2.textContent = profiles[2].name;
     el.prof0.classList.toggle('active', activeSlot === 0);
     el.prof1.classList.toggle('active', activeSlot === 1);
+    if (el.prof2) el.prof2.classList.toggle('active', activeSlot === 2);
     el.soundBtn.textContent = soundOn ? '🔊' : '🔇';
 
     el.lvChip.textContent = 'Lv.' + p.lv;
@@ -5566,6 +6137,40 @@
       el.openQuest.classList.remove('done');
     }
     el.shopGold.textContent = '🪙 ' + p.gold;
+  }
+
+  function renderModeRow() {
+    if (!el.modeRow) return;
+    const list = activeSlot === 2 ? PARENT_MODES : KID_MODES;
+    const cur = activeMode();
+    el.modeRow.innerHTML = '';
+    el.modeRow.classList.toggle('mode-parent', activeSlot === 2);
+    list.forEach(function (m) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mchip' + (m.id === cur ? ' on' : '');
+      b.dataset.mode = m.id;
+      b.textContent = m.label;
+      el.modeRow.appendChild(b);
+    });
+    const d = document.createElement('span');
+    d.className = 'battle-diff';
+    d.textContent = '난이도 Lv.' + clampDiff(getProfile().diffLevel);
+    el.modeRow.appendChild(d);
+    el.battleDiffChip = d;
+  }
+
+  function setActiveMode(next) {
+    if (!next) return;
+    if (activeSlot === 2) {
+      parentMode = next;
+      localStorage.setItem('kids_rpg_mode_parent', parentMode);
+    } else {
+      mode = next;
+      localStorage.setItem('kids_rpg_mode', mode);
+    }
+    renderModeRow();
+    if (battle && !battle.ended) nextBattleQuestion();
   }
 
   function renderZoneRow() {
@@ -6316,8 +6921,9 @@
     closeAllSheets();
     const p = getProfile();
     enterZone(p.zone || 'village', true);
+    renderModeRow();
     renderStatus();
-    toast('🧝 ' + p.name + ' 용사로 모험을 시작해요!', 2200);
+    toast((activeSlot === 2 ? '🧑‍🏫 ' : '🧝 ') + p.name + ' 용사로 모험을 시작해요!', 2200);
   }
 
   function closeAllSheets() {
@@ -6360,6 +6966,7 @@
   function bindEvents() {
     el.prof0.addEventListener('click', () => switchProfile(0));
     el.prof1.addEventListener('click', () => switchProfile(1));
+    if (el.prof2) el.prof2.addEventListener('click', () => switchProfile(2));
     el.editName.addEventListener('click', openName);
     el.soundBtn.addEventListener('click', () => {
       soundOn = !soundOn;
@@ -6389,13 +6996,10 @@
     el.vContinue.addEventListener('click', () => closeBattle(false));
     el.qSpeak.addEventListener('click', () => { if (battle && battle.q) speakText(battle.q.speak); });
 
-    Array.prototype.forEach.call(el.modeRow.querySelectorAll('.mchip'), b => {
-      b.addEventListener('click', () => {
-        mode = b.dataset.mode;
-        localStorage.setItem('kids_rpg_mode', mode);
-        Array.prototype.forEach.call(el.modeRow.querySelectorAll('.mchip'), x => x.classList.toggle('on', x.dataset.mode === mode));
-        if (battle && !battle.ended) nextBattleQuestion();
-      });
+    el.modeRow.addEventListener('click', (e) => {
+      let node = e.target;
+      while (node && node !== el.modeRow && !(node.dataset && node.dataset.mode)) node = node.parentNode;
+      if (node && node.dataset && node.dataset.mode) setActiveMode(node.dataset.mode);
     });
 
     Array.prototype.forEach.call(el.shopTabs.children, t => {
@@ -6433,7 +7037,7 @@
   }
 
   window.__kidsRpgDebug = {
-    version: 5,
+    version: 6,
     counts: function () {
       return {
         costumes: TOTAL_COSTUMES,
@@ -6441,7 +7045,9 @@
         weapons: WEAPONS.length, pets: PETS.length, dinos: DINO_PETS.length,
         zones: ZONES.length, monsters: Object.keys(MONSTER_ART).length,
         inference: INFERENCE_Q.length, batchim: BATCHIM_Q.length, opposite: OPPOSITE_Q.length,
-        hangulWords: HANGUL_WORDS.length, jamo: JAMO_ITEMS.length
+        hangulWords: HANGUL_WORDS.length, jamo: JAMO_ITEMS.length,
+        elemMath: ELEM_MATH_Q.length, science: SCIENCE_Q.length, history: HISTORY_Q.length,
+        sixWords: SIX_WORDS.length, sixShapes: SIX_SHAPES.length
       };
     },
     zones: function () {
@@ -6458,13 +7064,19 @@
         pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion,
         hangul: makeHangulQuestion, math: makeMathQuestion,
         basicHangul: function (p, rem) { return makeBasicHangulQuestion(false, p, rem); },
-        sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion
+        sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion,
+        elemMath: makeElemMathQuestion, science: makeScienceQuestion, history: makeHistoryQuestion,
+        sixCount: makeSixCountQuestion, sixCompare: makeSixCompareQuestion, sixPattern: makeSixPatternQuestion,
+        sixShape: function (p, rem) { return makeSixShapeQuestion(p, rem, false); },
+        sixShapeName: function (p, rem) { return makeSixShapeQuestion(p, rem, true); },
+        sixName: function (p, rem) { return makeSixNamingQuestion(p, rem, 'name'); },
+        sixFirst: function (p, rem) { return makeSixNamingQuestion(p, rem, 'first'); }
       };
       var fn = fns[fnName];
       if (!fn) return null;
       var out = [];
       n = Math.max(1, Math.min(300, n || 1));
-      var slot = opts.slot == null ? activeSlot : (opts.slot === 1 ? 1 : 0);
+      var slot = opts.slot == null ? activeSlot : (opts.slot === 2 ? 2 : (opts.slot === 1 ? 1 : 0));
       var p = normalizeProfile(JSON.parse(JSON.stringify(getProfile())), slot);
       if (opts.diffLevel != null) p.diffLevel = clampDiff(opts.diffLevel);
       if (opts.resetHistory) {
@@ -6534,6 +7146,23 @@
       announceDifficulty(out);
       return out;
     },
+    slot: function () {
+      return {
+        slot: activeSlot,
+        mode: activeMode(),
+        name: getProfile().name,
+        chips: Array.prototype.map.call(el.modeRow.querySelectorAll('.mchip'), function (b) { return { mode: b.dataset.mode, label: b.textContent, on: b.classList.contains('on') }; })
+      };
+    },
+    switchSlot: function (i) {
+      switchProfile(i === 1 ? 1 : (i === 2 ? 2 : 0));
+      return this.slot();
+    },
+    setMode: function (m) { setActiveMode(m); return this.slot(); },
+    nextQuestion: function () {
+      var q = nextQuestionObj();
+      return q ? { qid: q.qid, pill: q.pill, prompt: q.prompt, answer: q.answer, choices: q.choices, visual: q.visual } : null;
+    },
     generateKind: function (kind, opts) {
       opts = opts || {};
       var fns = {
@@ -6541,13 +7170,19 @@
         pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion,
         hangul: makeHangulQuestion, math: makeMathQuestion,
         basicHangul: function (p, rem) { return makeBasicHangulQuestion(false, p, rem); },
-        sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion
+        sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion,
+        elemMath: makeElemMathQuestion, science: makeScienceQuestion, history: makeHistoryQuestion,
+        sixCount: makeSixCountQuestion, sixCompare: makeSixCompareQuestion, sixPattern: makeSixPatternQuestion,
+        sixShape: function (p, rem) { return makeSixShapeQuestion(p, rem, false); },
+        sixShapeName: function (p, rem) { return makeSixShapeQuestion(p, rem, true); },
+        sixName: function (p, rem) { return makeSixNamingQuestion(p, rem, 'name'); },
+        sixFirst: function (p, rem) { return makeSixNamingQuestion(p, rem, 'first'); }
       };
       var fn = fns[kind];
       if (!fn) return null;
       var p = getProfile();
       var prevOverride = questionSlotOverride;
-      if (opts.slot != null) questionSlotOverride = opts.slot === 1 ? 1 : 0;
+      if (opts.slot != null) questionSlotOverride = opts.slot === 2 ? 2 : (opts.slot === 1 ? 1 : 0);
       try {
         var q = fn(p, true);
         save();
@@ -6623,7 +7258,7 @@
 
   function boot() {
     bindEvents();
-    Array.prototype.forEach.call(el.modeRow.querySelectorAll('.mchip'), x => x.classList.toggle('on', x.dataset.mode === mode));
+    renderModeRow();
     resizeField();
     renderStatus();
     renderZoneRow();
