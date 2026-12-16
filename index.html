@@ -79,9 +79,21 @@
 
     /* ---------- stat bar ---------- */
     .statbar {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--card); border: 2px solid var(--line); border-radius: 13px; padding: 6px 8px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+      background: var(--card); border: 2px solid var(--line); border-radius: 13px; padding: 6px 8px 7px;
       box-shadow: var(--shadow);
+    }
+    .statrow { display: flex; align-items: center; gap: 6px; }
+    .hpwrap { display: flex; align-items: center; gap: 6px; }
+    .hplabel { font-family: 'Jua', sans-serif; font-size: 12.5px; color: #dc2626; white-space: nowrap; line-height: 1; }
+    .top-hptrack { flex: 1; height: 10px; border-radius: 999px; background: var(--card2); border: 1.5px solid #fca5a5; overflow: hidden; }
+    .top-hpfill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #fb7185, #ef4444); transition: width .35s ease; }
+    .top-hpfill.low { background: linear-gradient(90deg, #fbbf24, #f87171); }
+    .top-hptext { font-size: 11px; font-weight: 800; color: #b91c1c; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+    @media (prefers-color-scheme: dark) {
+      .top-hptext { color: #fca5a5; }
+      .top-hptrack { border-color: #9f1239; background: rgba(15,23,42,.5); }
+      .hplabel { color: #fb7185; }
     }
     .chip {
       font-family: 'Jua', sans-serif; font-size: 13px; padding: 3px 8px; border-radius: 999px;
@@ -177,6 +189,21 @@
       20% { transform: translateX(9px); filter: brightness(2.2); }
       55% { transform: translateX(-9px); filter: brightness(2.2); }
     }
+    .hero-col { display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; z-index: 1; }
+    .hero-hpwrap { width: 108px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .hero-hp-label { font-family: 'Jua', sans-serif; font-size: 11.5px; color: #b91c1c; text-shadow: 0 1px 0 #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hptrack.hero { border: 1.5px solid #15803d; height: 9px; background: rgba(255,255,255,.75); }
+    .hpfill.hero { background: linear-gradient(90deg, #4ade80, #16a34a); }
+    .hpfill.hero.low { background: linear-gradient(90deg, #fb923c, #ef4444); }
+    #battleHeroCv.hurt { animation: heroHurt .5s ease; }
+    @keyframes heroHurt {
+      0%, 100% { transform: translateX(0); filter: none; }
+      12% { transform: translateX(-9px); filter: brightness(1.9) sepia(1) hue-rotate(-55deg) saturate(7); }
+      30% { transform: translateX(9px); filter: brightness(1.9) sepia(1) hue-rotate(-55deg) saturate(7); }
+      50% { transform: translateX(-6px); filter: brightness(1.5) sepia(1) hue-rotate(-55deg) saturate(6); }
+      72% { transform: translateX(5px); filter: brightness(1.25) sepia(1) hue-rotate(-55deg) saturate(4); }
+      88% { transform: translateX(-2px); }
+    }
     .monbar-wrap { position: absolute; right: 4px; top: 4px; width: 132px; display: flex; flex-direction: column; gap: 2px; align-items: flex-end; }
     .mon-name { font-family: 'Jua', sans-serif; font-size: 13px; color: #7c2d12; text-shadow: 0 1px 0 #fff; }
     .hptrack { width: 100%; height: 9px; background: rgba(255,255,255,.7); border: 1.5px solid #b91c1c; border-radius: 999px; overflow: hidden; }
@@ -186,6 +213,15 @@
       position: absolute; right: 26%; top: 34px; font-family: 'Jua', sans-serif; font-size: 26px; color: #ef4444;
       text-shadow: 0 2px 0 #fff, 0 0 8px rgba(255,255,255,.9); pointer-events: none; opacity: 0;
     }
+    .dmg.hero { left: 12%; right: auto; top: 46px; color: #dc2626; font-size: 28px; }
+    .faint-box {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+      padding: 16px 8px 6px; animation: popin .35s ease;
+    }
+    .faint-emoji { font-size: 48px; line-height: 1.05; }
+    .faint-title { font-family: 'Jua', sans-serif; font-size: 23px; color: #b91c1c; }
+    .faint-sub { font-family: 'Jua', sans-serif; font-size: 14.5px; color: var(--muted); line-height: 1.35; word-break: keep-all; }
+    .faint-hp { font-family: 'Jua', sans-serif; font-size: 13px; color: #dc2626; background: var(--bad-soft); border-radius: 999px; padding: 3px 12px; }
     .dmg.show { animation: dmgPop .75s ease forwards; }
     @keyframes dmgPop {
       0% { opacity: 1; transform: translateY(0) scale(.7); }
@@ -334,13 +370,20 @@
     </div>
 
     <div class="statbar">
-      <span class="chip lv" id="lvChip">Lv.1</span>
-      <div class="expwrap">
-        <div class="exptrack"><div class="expfill" id="expFill"></div></div>
-        <span class="exptext" id="expText">0/25</span>
+      <div class="statrow">
+        <span class="chip lv" id="lvChip">Lv.1</span>
+        <div class="expwrap">
+          <div class="exptrack"><div class="expfill" id="expFill"></div></div>
+          <span class="exptext" id="expText">0/25</span>
+        </div>
+        <span class="chip gold" id="goldChip">🪙 0</span>
+        <button class="chip collect" id="collectChip" type="button">👗 3/30</button>
       </div>
-      <span class="chip gold" id="goldChip">🪙 0</span>
-      <button class="chip collect" id="collectChip" type="button">👗 3/30</button>
+      <div class="hpwrap">
+        <span class="hplabel">❤️ HP</span>
+        <div class="top-hptrack"><div class="top-hpfill" id="topHpFill"></div></div>
+        <span class="top-hptext" id="hpChip">50/50</span>
+      </div>
     </div>
 
     <div class="zones" id="zoneRow"></div>
@@ -366,14 +409,21 @@
       </div>
 
       <div class="battle-stage">
-        <div class="bxx"><canvas id="battleHeroCv" width="216" height="288"></canvas></div>
+        <div class="bxx hero-col" id="heroCol">
+          <div class="hero-hpwrap">
+            <div class="hero-hp-label" id="battleHeroHpText">❤️ HP 50 / 50</div>
+            <div class="hptrack hero"><div class="hpfill hero" id="battleHeroHpFill"></div></div>
+          </div>
+          <canvas id="battleHeroCv" width="192" height="256"></canvas>
+        </div>
         <div class="monbar-wrap">
           <div class="mon-name" id="battleMonName">아기 슬라임</div>
           <div class="hptrack"><div class="hpfill" id="battleHpFill"></div></div>
           <div class="hptext" id="battleHpText">18 / 18</div>
         </div>
-        <div class="bxx"><canvas id="battleMonCv" width="244" height="288"></canvas></div>
+        <div class="bxx"><canvas id="battleMonCv" width="212" height="256"></canvas></div>
         <div class="dmg" id="battleDmg">-8!</div>
+        <div class="dmg hero" id="battleHeroDmg">-12!</div>
       </div>
 
       <div class="mode-row" id="modeRow">
@@ -399,6 +449,14 @@
         <div class="vrewards" id="vRewards"></div>
         <div id="vDrop"></div>
         <button class="bigbtn" id="vContinue" type="button">계속 모험하기</button>
+      </div>
+
+      <div class="faint-box hidden" id="faintBox">
+        <div class="faint-emoji">💫😵</div>
+        <div class="faint-title">앗! 용사가 지쳤어요!</div>
+        <div class="faint-sub">시작 마을로 돌아가서 체력을 회복해요!</div>
+        <div class="faint-hp" id="faintHpText">❤️ HP 0 / 50</div>
+        <button class="bigbtn" id="faintBtn" type="button">🏡 시작 마을로 돌아가기</button>
       </div>
     </div>
   </div>
@@ -545,7 +603,7 @@
       monsters: [], boss: null
     },
     {
-      id: 'field', name: '슬라임 들판', emoji: '🌿', need: null,
+      id: 'field', name: '슬라임 들판', emoji: '🌿', need: null, hit: 10,
       ground: '#c6ecab', ground2: '#b8e39b', art: 'field',
       monsters: [
         { id: 'slime_g', name: '초록 슬라임', hp: 18, gold: 9, exp: 12 },
@@ -555,7 +613,7 @@
       boss: { id: 'slime_king', name: '슬라임 대왕', hp: 56, gold: 50, exp: 50, boss: true }
     },
     {
-      id: 'forest', name: '버섯 숲', emoji: '🍄', need: 'field',
+      id: 'forest', name: '버섯 숲', emoji: '🍄', need: 'field', hit: 13,
       ground: '#a8d99b', ground2: '#98cf8c', art: 'forest',
       monsters: [
         { id: 'mush_red', name: '빨간 버섯몬', hp: 34, gold: 17, exp: 24 },
@@ -565,7 +623,7 @@
       boss: { id: 'mush_king', name: '버섯 대장', hp: 78, gold: 70, exp: 70, boss: true }
     },
     {
-      id: 'cave', name: '용의 동굴', emoji: '🐉', need: 'forest',
+      id: 'cave', name: '용의 동굴', emoji: '🐉', need: 'forest', hit: 16,
       ground: '#4a3a58', ground2: '#413251', art: 'cave',
       monsters: [
         { id: 'bat', name: '보랏빛 박쥐', hp: 52, gold: 25, exp: 36 },
@@ -602,246 +660,797 @@
   ];
 
   /* =========================================================
-     2. PIXEL CHARACTER ART
-     canvas grid: 28 x 40 units, feet baseline at y = 36
+     2. PIXEL CHARACTER ART  (고해상도 56 x 80, 2x 밀도)
+     canvas grid: 56 x 80 units, feet baseline at y = 72
      ========================================================= */
 
   const SKIN = '#ffd9b5';
+  const SKIN_L = '#ffe9d2';
   const SKIN_D = '#f0b98d';
   const HAIR_G = '#6b3f22';
+  const HAIR_GL = '#8f5a33';
   const HAIR_B = '#3b2a1a';
+  const HAIR_BL = '#5c422c';
   const HAIR_TIE = '#f472b6';
 
+  // 작은 픽셀 그림을 찍어 주는 헬퍼 (하트 렌즈 등)
+  function stamp(R, ox, oy, rows, map) {
+    for (let y = 0; y < rows.length; y++) {
+      const row = rows[y];
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch !== '.' && map[ch]) R(ox + x, oy + y, 1, 1, map[ch]);
+      }
+    }
+  }
+
   function hat0(R) { // 기본 모험가 모자
-    R(6, 7, 16, 2, '#c98a4b');
-    R(9, 3, 11, 4, '#b5732f');
-    R(9, 5, 11, 1, '#7a4a20');
-    R(10, 3, 9, 1, '#dfa96d');
-    R(6, 7, 16, 1, '#dfa96d');
-    R(20, 2, 1, 4, '#e11d48');
-    R(21, 1, 2, 2, '#e11d48');
+    // 챙
+    R(12, 14, 32, 4, '#c98a4b');
+    R(14, 13, 28, 1, '#b5732f');
+    R(12, 14, 32, 1, '#e3b277');
+    R(12, 17, 32, 2, '#8a5a28');
+    // 모자 몸통
+    R(18, 6, 22, 8, '#b5732f');
+    R(20, 5, 18, 1, '#c98a4b');
+    R(18, 6, 4, 8, '#c98a4b');
+    R(19, 7, 2, 6, '#dfa96d');
+    R(34, 6, 6, 8, '#8f5a24');
+    R(36, 8, 3, 4, '#7a4a20');
+    // 띠 + 버클
+    R(18, 11, 22, 2, '#7a4a20');
+    R(26, 11, 4, 3, '#fbbf24');
+    R(27, 12, 2, 1, '#b45309');
+    // 깃털
+    R(40, 4, 2, 8, '#e11d48');
+    R(42, 2, 4, 4, '#f43f5e');
+    R(43, 3, 2, 2, '#fda4af');
+    R(40, 10, 2, 4, '#be123c');
   }
   function hat1(R) { // 핑크 리본
-    R(12, 7, 4, 3, '#db2777');
-    R(7, 6, 5, 4, '#f472b6');
-    R(8, 5, 3, 1, '#f9a8d4');
-    R(16, 6, 5, 4, '#f472b6');
-    R(17, 5, 3, 1, '#f9a8d4');
-    R(11, 10, 2, 3, '#f472b6');
-    R(15, 10, 2, 3, '#f472b6');
+    // 늘어진 리본 꼬리
+    R(20, 20, 5, 9, '#ec4899');
+    R(20, 27, 3, 3, '#be185d');
+    R(31, 20, 5, 9, '#ec4899');
+    R(33, 27, 3, 3, '#be185d');
+    R(21, 22, 1, 5, '#f9a8d4');
+    R(33, 22, 1, 5, '#f9a8d4');
+    // 양쪽 리본 날개
+    R(10, 11, 13, 9, '#f472b6');
+    R(33, 11, 13, 9, '#f472b6');
+    R(12, 9, 9, 3, '#f9a8d4');
+    R(35, 9, 9, 3, '#fbcfe8');
+    R(10, 12, 13, 2, '#f9a8d4');
+    R(33, 12, 13, 2, '#f9a8d4');
+    R(10, 18, 13, 2, '#e04c9a');
+    R(33, 18, 13, 2, '#e04c9a');
+    // 주름
+    R(14, 14, 2, 5, '#db2777');
+    R(19, 14, 1, 5, '#ec4899');
+    R(37, 14, 2, 5, '#db2777');
+    R(42, 14, 1, 5, '#ec4899');
+    R(15, 11, 1, 2, '#fbcfe8');
+    R(38, 11, 1, 2, '#fbcfe8');
+    // 가운데 매듭
+    R(23, 11, 10, 9, '#db2777');
+    R(24, 11, 8, 2, '#f472b6');
+    R(24, 13, 2, 5, '#f9a8d4');
+    R(30, 13, 2, 6, '#be185d');
+    R(26, 15, 3, 3, '#fde047');
+    R(27, 16, 1, 1, '#fff7cc');
+    // 반짝이
+    R(16, 16, 1, 1, '#ffffff');
+    R(39, 16, 1, 1, '#ffffff');
   }
   function hat2(R) { // 황금 왕관
-    R(8, 5, 12, 3, '#fbbf24');
-    R(8, 7, 12, 1, '#d97706');
-    R(8, 3, 2, 3, '#fbbf24');
-    R(11, 2, 2, 4, '#fde047');
-    R(15, 2, 2, 4, '#fde047');
-    R(18, 3, 2, 3, '#fbbf24');
-    R(10, 6, 1, 1, '#ef4444');
-    R(13, 6, 2, 1, '#3b82f6');
-    R(17, 6, 1, 1, '#22c55e');
+    // 밴드
+    R(16, 10, 24, 7, '#fbbf24');
+    R(16, 10, 24, 1, '#fef08a');
+    R(16, 15, 24, 2, '#d97706');
+    R(16, 17, 24, 1, '#b45309');
+    R(19, 12, 5, 1, '#fde047');
+    R(32, 12, 5, 1, '#fde047');
+    // 뾰족한 장식
+    R(14, 5, 5, 8, '#fbbf24');
+    R(14, 5, 2, 6, '#fde047');
+    R(17, 5, 2, 5, '#d97706');
+    R(21, 2, 5, 10, '#fbbf24');
+    R(21, 2, 2, 8, '#fde047');
+    R(24, 2, 2, 9, '#d97706');
+    R(30, 2, 5, 10, '#fbbf24');
+    R(30, 2, 2, 8, '#fde047');
+    R(33, 2, 2, 9, '#d97706');
+    R(37, 5, 5, 8, '#fbbf24');
+    R(37, 5, 2, 6, '#fde047');
+    R(40, 5, 2, 5, '#d97706');
+    // 꼭대기 진주
+    R(15, 3, 3, 2, '#fef9c3');
+    R(22, 0, 3, 2, '#fef9c3');
+    R(31, 0, 3, 2, '#fef9c3');
+    R(38, 3, 3, 2, '#fef9c3');
+    // 보석
+    R(26, 10, 5, 5, '#3b82f6');
+    R(27, 10, 3, 2, '#93c5fd');
+    R(26, 14, 5, 1, '#1d4ed8');
+    R(28, 12, 1, 2, '#ffffff');
+    R(18, 11, 4, 4, '#ef4444');
+    R(19, 11, 2, 2, '#fca5a5');
+    R(18, 14, 4, 1, '#b91c1c');
+    R(34, 11, 4, 4, '#22c55e');
+    R(35, 11, 2, 2, '#86efac');
+    R(34, 14, 4, 1, '#15803d');
+    R(23, 12, 2, 2, '#fef08a');
+    R(31, 12, 2, 2, '#fef08a');
+    // 반짝임
+    R(13, 4, 1, 1, '#fef9c3');
+    R(43, 4, 1, 1, '#fef9c3');
   }
   function hat3(R) { // 마법사 모자
-    R(5, 7, 18, 2, '#7c3aed');
-    R(8, 4, 12, 3, '#8b5cf6');
-    R(10, 2, 8, 2, '#8b5cf6');
-    R(12, 0, 5, 2, '#8b5cf6');
-    R(13, 0, 3, 1, '#a78bfa');
-    R(9, 5, 1, 1, '#fde047');
-    R(15, 3, 1, 1, '#fde047');
-    R(17, 5, 1, 1, '#fde047');
-    R(11, 3, 1, 1, '#fde047');
+    // 챙
+    R(8, 14, 40, 4, '#7c3aed');
+    R(8, 14, 40, 1, '#a78bfa');
+    R(8, 17, 40, 2, '#5b21b6');
+    R(10, 13, 36, 1, '#8b5cf6');
+    // 원뿔
+    R(16, 8, 24, 6, '#8b5cf6');
+    R(20, 4, 16, 4, '#8b5cf6');
+    R(24, 1, 10, 3, '#8b5cf6');
+    R(29, 0, 7, 2, '#8b5cf6');
+    R(33, 0, 4, 1, '#a78bfa');
+    // 명암
+    R(16, 8, 4, 6, '#a78bfa');
+    R(34, 8, 6, 6, '#6d28d9');
+    R(32, 4, 4, 4, '#6d28d9');
+    R(30, 1, 4, 3, '#6d28d9');
+    R(29, 0, 3, 1, '#7c3aed');
+    // 모자 띠 + 버클
+    R(16, 12, 24, 2, '#4c1d95');
+    R(26, 12, 4, 2, '#fbbf24');
+    R(27, 12, 2, 1, '#fef08a');
+    // 별과 반짝이
+    R(21, 9, 2, 2, '#fde047'); R(20, 10, 1, 1, '#fef9c3'); R(23, 10, 1, 1, '#fef9c3'); R(22, 8, 1, 1, '#fef9c3'); R(22, 11, 1, 1, '#fef9c3');
+    R(29, 7, 2, 2, '#fde047'); R(30, 6, 1, 1, '#fef9c3'); R(28, 8, 1, 1, '#fef9c3');
+    R(19, 5, 2, 2, '#fde047'); R(27, 3, 2, 2, '#fde047');
+    R(25, 12, 1, 1, '#fef9c3'); R(35, 15, 2, 2, '#fde047');
+    R(13, 15, 2, 1, '#fde047');
   }
   function hat4(R) { // 고양이 귀
-    R(8, 4, 3, 5, HAIR_B);
-    R(9, 6, 1, 2, '#ffb3c6');
-    R(17, 4, 3, 5, HAIR_B);
-    R(18, 6, 1, 2, '#ffb3c6');
+    // 왼쪽 귀
+    R(15, 6, 8, 12, HAIR_B);
+    R(16, 4, 6, 3, HAIR_B);
+    R(17, 8, 4, 8, '#ff9ebb');
+    R(18, 10, 2, 5, '#ffc2d4');
+    R(15, 6, 2, 8, HAIR_BL);
+    R(21, 6, 2, 10, '#2a1c10');
+    R(19, 15, 3, 2, '#fff5f8');
+    // 오른쪽 귀
+    R(33, 6, 8, 12, HAIR_B);
+    R(34, 4, 6, 3, HAIR_B);
+    R(35, 8, 4, 8, '#ff9ebb');
+    R(36, 10, 2, 5, '#ffc2d4');
+    R(33, 6, 2, 8, HAIR_BL);
+    R(39, 6, 2, 10, '#2a1c10');
+    R(34, 15, 3, 2, '#fff5f8');
   }
 
   function gl0(R) { // 동그리 안경
-    R(9, 14, 5, 1, '#64748b');
-    R(14, 14, 5, 1, '#64748b');
-    R(9, 18, 5, 1, '#64748b');
-    R(14, 18, 5, 1, '#64748b');
-    R(9, 15, 1, 3, '#64748b');
-    R(13, 15, 1, 3, '#64748b');
-    R(14, 15, 1, 3, '#64748b');
-    R(18, 15, 1, 3, '#64748b');
-    R(10, 15, 3, 3, 'rgba(186,230,253,0.30)');
-    R(15, 15, 3, 3, 'rgba(186,230,253,0.30)');
-    R(10, 15, 1, 1, '#ffffff');
-    R(15, 15, 1, 1, '#ffffff');
+    const frame = '#64748b', fl = '#94a3b8', fd = '#475569';
+    const ring = (x, y) => {
+      R(x + 2, y, 7, 2, frame);
+      R(x + 1, y + 1, 1, 1, frame); R(x + 8, y + 1, 1, 1, frame);
+      R(x, y + 2, 2, 8, frame);
+      R(x + 9, y + 2, 2, 8, frame);
+      R(x + 1, y + 10, 1, 1, frame); R(x + 8, y + 10, 1, 1, frame);
+      R(x + 2, y + 11, 7, 1, frame);
+      // 금속 하이라이트
+      R(x + 3, y, 4, 1, fl);
+      R(x + 1, y + 2, 1, 3, fl);
+      // 그림자
+      R(x + 3, y + 11, 4, 1, fd);
+      R(x + 9, y + 5, 1, 4, fd);
+      // 렌즈 유리
+      R(x + 2, y + 2, 7, 8, 'rgba(186,230,253,0.30)');
+      // 렌즈 광택
+      R(x + 3, y + 2, 3, 1, 'rgba(255,255,255,0.85)');
+      R(x + 3, y + 3, 1, 2, 'rgba(255,255,255,0.8)');
+      R(x + 7, y + 7, 1, 1, 'rgba(255,255,255,0.6)');
+    };
+    ring(17, 28);
+    ring(28, 28);
+    // 브리지 + 다리
+    R(27, 31, 2, 2, frame);
+    R(12, 31, 5, 2, frame);
+    R(39, 31, 5, 2, frame);
+    R(13, 31, 3, 1, fl);
+    R(41, 31, 2, 1, fl);
   }
   function gl1(R) { // 하트 선글라스
-    R(10, 14, 4, 1, '#ec4899');
-    R(10, 15, 4, 1, '#ec4899');
-    R(11, 16, 2, 1, '#ec4899');
-    R(15, 14, 4, 1, '#ec4899');
-    R(15, 15, 4, 1, '#ec4899');
-    R(16, 16, 2, 1, '#ec4899');
-    R(9, 15, 1, 1, '#be185d');
-    R(19, 15, 1, 1, '#be185d');
-    R(14, 15, 1, 1, '#be185d');
-    R(11, 14, 1, 1, '#fbcfe8');
-    R(16, 14, 1, 1, '#fbcfe8');
+    const rows = [
+      '.oo....oo.',
+      'ohho..opho',
+      'ohppoopppd',
+      'oppppppppd',
+      '.oppppppd.',
+      '..oppppd..',
+      '...oppd...',
+      '....od....'
+    ];
+    const map = { o: '#be185d', p: '#ec4899', h: '#fbcfe8', d: '#9d174d' };
+    stamp(R, 17, 29, rows, map);
+    stamp(R, 31, 29, rows, map);
+    // 렌즈 광택
+    R(20, 33, 2, 1, '#ffffff');
+    R(34, 33, 2, 1, '#ffffff');
+    R(40, 35, 1, 1, '#f9a8d4');
+    R(26, 35, 1, 1, '#f9a8d4');
+    // 브리지 + 다리
+    R(27, 32, 4, 2, '#be185d');
+    R(12, 32, 6, 2, '#be185d');
+    R(40, 32, 6, 2, '#be185d');
   }
   function gl2(R) { // 별빛 고글
-    R(7, 14, 14, 3, '#0ea5e9');
-    R(8, 14, 12, 1, '#7dd3fc');
-    R(6, 15, 1, 2, '#0369a1');
-    R(21, 15, 1, 2, '#0369a1');
-    R(11, 15, 1, 1, '#ffffff');
-    R(16, 15, 1, 1, '#ffffff');
+    // 스트랩
+    R(9, 30, 38, 4, '#1e3a8a');
+    R(9, 31, 38, 1, '#3b82f6');
+    // 사이드 클램프
+    R(9, 28, 4, 8, '#0c4a6e');
+    R(43, 28, 4, 8, '#0c4a6e');
+    R(10, 29, 2, 2, '#38bdf8');
+    R(44, 29, 2, 2, '#38bdf8');
+    // 프레임
+    R(12, 27, 32, 10, '#0369a1');
+    R(14, 26, 28, 2, '#0ea5e9');
+    R(14, 35, 28, 2, '#075985');
+    // 렌즈
+    R(14, 28, 28, 7, '#38bdf8');
+    R(14, 28, 28, 2, '#7dd3fc');
+    R(14, 33, 28, 2, '#0ea5e9');
+    // 렌즈 광택
+    R(17, 29, 4, 1, '#ffffff');
+    R(17, 30, 1, 3, '#ffffff');
+    R(31, 29, 4, 1, '#ffffff');
+    R(31, 30, 1, 3, '#ffffff');
+    // 별 반짝임
+    R(24, 31, 2, 2, '#fef9c3');
+    R(23, 32, 1, 1, '#fef9c3'); R(26, 32, 1, 1, '#fef9c3');
+    R(25, 30, 1, 1, '#fef9c3'); R(25, 33, 1, 1, '#fef9c3');
+    R(38, 31, 1, 1, '#fef08a');
+    // 가운데 별 무늬
+    R(21, 31, 2, 1, '#e0f2fe');
   }
   function gl3(R) { // 히어로 바이저
-    R(7, 14, 14, 3, '#ef4444');
-    R(8, 15, 3, 1, '#fef2f2');
-    R(16, 15, 3, 1, '#fef2f2');
-    R(6, 15, 1, 2, '#b91c1c');
-    R(21, 15, 1, 2, '#b91c1c');
-    R(8, 14, 12, 1, '#f87171');
+    // 사이드 클램프
+    R(9, 29, 4, 7, '#7f1d1d');
+    R(10, 30, 2, 5, '#b91c1c');
+    R(43, 29, 4, 7, '#7f1d1d');
+    R(44, 30, 2, 5, '#b91c1c');
+    // 바이저
+    R(12, 28, 32, 8, '#ef4444');
+    R(14, 26, 28, 2, '#f87171');
+    R(14, 33, 28, 2, '#b91c1c');
+    R(14, 29, 28, 1, '#fecaca');
+    // 눈 부분 빛
+    R(16, 29, 9, 3, '#fef2f2');
+    R(32, 29, 9, 3, '#fef2f2');
+    R(17, 30, 7, 1, '#fca5a5');
+    R(33, 30, 7, 1, '#fca5a5');
+    R(18, 30, 2, 1, '#ffffff');
+    R(34, 30, 2, 1, '#ffffff');
+    // 가운데 능선
+    R(27, 27, 2, 9, '#dc2626');
+    R(28, 28, 1, 7, '#fca5a5');
   }
   function gl4(R) { // 무지개 렌즈
-    R(9, 14, 5, 3, '#f472b6');
-    R(14, 14, 5, 3, '#38bdf8');
-    R(10, 14, 1, 3, '#fde047');
-    R(16, 14, 1, 3, '#a78bfa');
-    R(9, 13, 5, 1, '#1e293b');
-    R(14, 13, 5, 1, '#1e293b');
-    R(9, 17, 5, 1, '#1e293b');
-    R(14, 17, 5, 1, '#1e293b');
+    const rim = '#1e293b';
+    // 왼쪽 렌즈 테두리
+    R(18, 27, 8, 2, rim); R(18, 36, 8, 2, rim);
+    R(17, 29, 2, 7, rim); R(25, 29, 2, 7, rim);
+    // 오른쪽 렌즈 테두리
+    R(30, 27, 8, 2, rim); R(30, 36, 8, 2, rim);
+    R(29, 29, 2, 7, rim); R(37, 29, 2, 7, rim);
+    // 브리지 + 다리
+    R(27, 30, 2, 2, rim);
+    R(12, 30, 5, 2, rim);
+    R(39, 30, 5, 2, rim);
+    // 렌즈 색 (무지개)
+    const cols = ['#f472b6', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#a78bfa'];
+    for (let i = 0; i < 6; i++) {
+      R(19 + i, 29, 1, 7, cols[i]);
+      R(31 + i, 29, 1, 7, cols[(i + 3) % 6]);
+    }
+    // 렌즈 광택
+    R(20, 30, 2, 1, 'rgba(255,255,255,0.9)');
+    R(20, 31, 1, 2, 'rgba(255,255,255,0.75)');
+    R(32, 30, 2, 1, 'rgba(255,255,255,0.9)');
+    R(32, 31, 1, 2, 'rgba(255,255,255,0.75)');
+    R(23, 34, 1, 1, 'rgba(255,255,255,0.85)');
+    R(35, 34, 1, 1, 'rgba(255,255,255,0.85)');
   }
 
   function cl0(R) { // 모험가 튜닉
-    R(9, 22, 10, 7, '#22c55e');
-    R(8, 22, 12, 2, '#16a34a');
-    R(5, 23, 4, 2, '#22c55e');
-    R(19, 23, 4, 2, '#22c55e');
-    R(9, 27, 10, 2, '#15803d');
-    R(9, 26, 10, 1, '#7c4a1e');
-    R(13, 26, 2, 1, '#fbbf24');
-    R(11, 22, 6, 1, '#15803d');
+    // 몸통
+    R(18, 44, 20, 14, '#22c55e');
+    R(18, 44, 20, 4, '#16a34a');
+    R(18, 56, 20, 4, '#15803d');
+    R(18, 59, 20, 2, '#166534');
+    // 소매
+    R(10, 46, 8, 6, '#22c55e');
+    R(38, 46, 8, 6, '#22c55e');
+    R(10, 46, 8, 2, '#16a34a');
+    R(38, 46, 8, 2, '#16a34a');
+    R(10, 50, 8, 2, '#15803d');
+    R(38, 50, 8, 2, '#15803d');
+    // 명암
+    R(34, 48, 4, 8, '#16a34a');
+    R(20, 48, 2, 6, '#4ade80');
+    R(22, 44, 12, 1, '#4ade80');
+    // 깃 V넥
+    R(24, 44, 8, 2, '#15803d');
+    R(26, 46, 4, 2, '#15803d');
+    R(27, 46, 2, 2, '#fef2f2');
+    // 벨트 + 버클
+    R(18, 52, 20, 3, '#7c4a1e');
+    R(18, 52, 20, 1, '#a1662f');
+    R(26, 52, 4, 3, '#fbbf24');
+    R(27, 53, 2, 1, '#b45309');
+    // 주머니 + 스티치
+    R(30, 48, 4, 3, '#15803d');
+    R(31, 49, 2, 1, '#4ade80');
+    R(19, 47, 1, 5, '#4ade80');
+    R(37, 47, 1, 5, '#166534');
   }
   function cl1(R) { // 요정 드레스
-    R(9, 22, 10, 3, '#f9a8d4');
-    R(8, 25, 12, 4, '#fbcfe8');
-    R(7, 29, 14, 3, '#fbcfe8');
-    R(9, 22, 10, 1, '#f472b6');
-    R(5, 23, 4, 2, '#f9a8d4');
-    R(19, 23, 4, 2, '#f9a8d4');
-    R(7, 31, 14, 1, '#f9a8d4');
-    R(12, 23, 2, 1, '#ffffff');
-    R(15, 26, 1, 1, '#ffffff');
-    R(10, 28, 1, 1, '#ffffff');
+    // 상의
+    R(18, 44, 20, 6, '#f9a8d4');
+    R(18, 44, 20, 2, '#f472b6');
+    R(22, 44, 12, 1, '#fbcfe8');
+    // 퍼프 소매
+    R(9, 46, 10, 6, '#f9a8d4');
+    R(37, 46, 10, 6, '#f9a8d4');
+    R(9, 46, 10, 2, '#f472b6');
+    R(37, 46, 2 + 8, 2, '#f472b6');
+    R(9, 50, 10, 2, '#fbcfe8');
+    R(37, 50, 10, 2, '#fbcfe8');
+    // 허리 리본
+    R(18, 49, 20, 2, '#db2777');
+    R(26, 49, 4, 2, '#fde047');
+    R(27, 49, 2, 1, '#fef08a');
+    // 스커트
+    R(16, 51, 24, 5, '#fbcfe8');
+    R(14, 56, 28, 5, '#fbd5e8');
+    R(12, 61, 32, 3, '#f9a8d4');
+    R(16, 51, 24, 2, '#f9a8d4');
+    // 주름
+    R(18, 53, 2, 8, '#f472b6');
+    R(25, 53, 2, 9, '#f472b6');
+    R(32, 53, 2, 8, '#f472b6');
+    R(21, 54, 1, 8, '#fde7f3');
+    R(28, 54, 1, 9, '#fde7f3');
+    R(36, 54, 1, 7, '#fde7f3');
+    // 레이스 스캘럽 장식
+    R(12, 64, 32, 1, '#ffffff');
+    for (let i = 0; i < 8; i++) {
+      R(12 + i * 4, 65, 2, 2, '#ffffff');
+      R(14 + i * 4, 64, 2, 2, '#f9a8d4');
+    }
+    // 반짝이
+    R(22, 57, 2, 2, '#ffffff');
+    R(31, 59, 2, 2, '#ffffff');
+    R(27, 56, 1, 1, '#fef9c3');
+    R(16, 60, 1, 1, '#ffffff');
+    // 목 리본
+    R(24, 43, 8, 2, '#f472b6');
+    R(27, 43, 2, 2, '#ffffff');
   }
   function cl2(R) { // 마법 로브
-    R(8, 22, 12, 8, '#6366f1');
-    R(5, 23, 4, 3, '#6366f1');
-    R(19, 23, 4, 3, '#6366f1');
-    R(7, 29, 14, 3, '#4f46e5');
-    R(12, 22, 4, 1, '#a5b4fc');
-    R(9, 25, 2, 5, '#818cf8');
-    R(10, 24, 1, 1, '#fde047');
-    R(15, 26, 1, 1, '#fde047');
-    R(12, 28, 1, 1, '#fde047');
-    R(17, 24, 1, 1, '#fde047');
+    // 로브 몸통
+    R(16, 44, 24, 14, '#6366f1');
+    R(14, 56, 28, 8, '#4f46e5');
+    // 소매
+    R(8, 46, 10, 8, '#6366f1');
+    R(38, 46, 10, 8, '#6366f1');
+    R(8, 46, 10, 2, '#818cf8');
+    R(38, 46, 10, 2, '#818cf8');
+    R(8, 52, 10, 2, '#4338ca');
+    R(38, 52, 10, 2, '#4338ca');
+    // 후드 깃
+    R(20, 42, 16, 4, '#4338ca');
+    R(22, 42, 12, 2, '#818cf8');
+    // 앞 트임 + 주름
+    R(27, 44, 2, 20, '#818cf8');
+    R(20, 50, 2, 12, '#4f46e5');
+    R(34, 50, 2, 12, '#4338ca');
+    R(17, 48, 1, 8, '#818cf8');
+    // 밑단 금장식
+    R(14, 62, 28, 2, '#fbbf24');
+    R(14, 61, 28, 1, '#fde68a');
+    // 별
+    R(22, 48, 2, 2, '#fde047'); R(33, 52, 2, 2, '#fde047'); R(24, 57, 2, 2, '#fde047');
+    R(31, 45, 1, 1, '#fef9c3'); R(19, 54, 1, 1, '#fef9c3'); R(35, 58, 1, 1, '#fef9c3');
+    // 망토 고정 핀
+    R(26, 44, 4, 2, '#fbbf24');
+    R(27, 44, 2, 2, '#38bdf8');
   }
   function cl3(R) { // 공룡 잠옷
-    R(9, 22, 10, 8, '#4ade80');
-    R(5, 23, 4, 2, '#4ade80');
-    R(19, 23, 4, 2, '#4ade80');
-    R(11, 24, 6, 5, '#bbf7d0');
-    R(8, 23, 1, 1, '#16a34a');
-    R(19, 24, 1, 1, '#16a34a');
-    R(8, 26, 1, 1, '#16a34a');
-    R(19, 27, 1, 1, '#16a34a');
-    R(13, 22, 2, 1, '#16a34a');
-    R(17, 30, 3, 2, '#4ade80');
+    // 몸통
+    R(18, 44, 20, 14, '#4ade80');
+    R(18, 44, 20, 4, '#22c55e');
+    R(34, 46, 4, 10, '#22c55e');
+    // 소매
+    R(10, 46, 8, 6, '#4ade80');
+    R(38, 46, 8, 6, '#4ade80');
+    R(10, 46, 8, 2, '#22c55e');
+    R(38, 46, 8, 2, '#22c55e');
+    R(10, 50, 8, 2, '#16a34a');
+    R(38, 50, 8, 2, '#16a34a');
+    // 배 패치
+    R(22, 48, 12, 10, '#bbf7d0');
+    R(23, 49, 10, 2, '#dcfce7');
+    R(22, 54, 12, 1, '#86efac');
+    R(22, 58, 12, 1, '#86efac');
+    // 단추
+    R(27, 46, 2, 2, '#16a34a');
+    R(27, 51, 2, 2, '#16a34a');
+    R(27, 56, 2, 2, '#16a34a');
+    // 공룡 무늬
+    R(19, 47, 2, 2, '#16a34a'); R(36, 49, 2, 2, '#16a34a');
+    R(19, 53, 2, 1, '#16a34a'); R(35, 55, 2, 2, '#16a34a');
+    // 꼬리
+    R(36, 57, 8, 4, '#4ade80');
+    R(42, 59, 4, 3, '#22c55e');
+    R(39, 59, 3, 1, '#86efac');
+    // 등 가시
+    R(18, 52, 2, 2, '#16a34a');
+    R(36, 60, 2, 2, '#16a34a');
   }
   function cl4(R) { // 황금 갑옷
-    R(8, 22, 12, 7, '#fbbf24');
-    R(8, 24, 12, 1, '#d97706');
-    R(8, 26, 12, 1, '#d97706');
-    R(13, 22, 2, 2, '#38bdf8');
-    R(5, 22, 4, 3, '#f59e0b');
-    R(19, 22, 4, 3, '#f59e0b');
-    R(6, 22, 2, 1, '#fcd34d');
-    R(20, 22, 2, 1, '#fcd34d');
-    R(8, 28, 12, 1, '#b45309');
+    // 흉갑
+    R(16, 44, 24, 14, '#fbbf24');
+    R(16, 44, 24, 2, '#fde68a');
+    R(34, 46, 6, 12, '#d97706');
+    R(16, 48, 3, 10, '#fcd34d');
+    // 판금 라인
+    R(16, 50, 24, 2, '#d97706');
+    R(16, 55, 24, 2, '#b45309');
+    R(26, 44, 4, 14, '#f59e0b');
+    R(27, 44, 2, 14, '#fde047');
+    // 가슴 보석
+    R(25, 46, 6, 5, '#38bdf8');
+    R(26, 46, 4, 2, '#bae6fd');
+    R(25, 50, 6, 1, '#0284c7');
+    R(27, 47, 1, 1, '#ffffff');
+    // 어깨 갑옷
+    R(8, 44, 12, 6, '#f59e0b');
+    R(8, 44, 12, 2, '#fde047');
+    R(8, 48, 12, 2, '#d97706');
+    R(36, 44, 12, 6, '#f59e0b');
+    R(36, 44, 12, 2, '#fde047');
+    R(36, 48, 12, 2, '#d97706');
+    R(10, 46, 3, 1, '#fff7cc');
+    R(38, 46, 3, 1, '#fff7cc');
+    // 벨트
+    R(16, 58, 24, 3, '#b45309');
+    R(24, 57, 8, 5, '#fde047');
+    R(27, 58, 2, 3, '#b45309');
+    // 밑단
+    R(16, 61, 24, 2, '#d97706');
+    // 리벳
+    R(18, 53, 1, 1, '#fff7cc'); R(33, 53, 1, 1, '#fff7cc');
+    R(21, 46, 1, 1, '#fef3c7'); R(31, 46, 1, 1, '#fef3c7');
   }
 
-  function gloves(R, base, cuff, extra) {
-    R(5, 27, 4, 4, base);
-    R(19, 27, 4, 4, base);
-    R(5, 27, 4, 1, cuff);
-    R(19, 27, 4, 1, cuff);
+  function gloves(R, base, cuff, light, dark, extra) {
+    R(10, 54, 8, 8, base);
+    R(38, 54, 8, 8, base);
+    R(10, 54, 8, 2, cuff);
+    R(38, 54, 8, 2, cuff);
+    R(10, 58, 8, 4, dark);
+    R(38, 58, 8, 4, dark);
+    R(11, 56, 2, 4, light);
+    R(39, 56, 2, 4, light);
+    // 손가락 구분선
+    R(13, 60, 5, 1, dark);
+    R(41, 60, 5, 1, dark);
+    R(16, 57, 1, 3, base);
+    R(44, 57, 1, 3, base);
     if (extra) extra();
   }
-  const gv0 = (R) => gloves(R, '#8b5a2b', '#6b4423');
-  const gv1 = (R) => gloves(R, '#f9a8d4', '#ffffff', () => {
-    R(5, 26, 4, 1, '#fbcfe8');
-    R(19, 26, 4, 1, '#fbcfe8');
+  const gv0 = (R) => gloves(R, '#8b5a2b', '#a1662f', '#b5732f', '#6b4423', () => {
+    R(12, 56, 4, 1, '#6b4423'); R(40, 56, 4, 1, '#6b4423');
+    R(14, 58, 1, 3, '#b5732f'); R(42, 58, 1, 3, '#b5732f');
+    R(10, 54, 8, 1, '#c98a4b'); R(38, 54, 8, 1, '#c98a4b');
   });
-  const gv2 = (R) => gloves(R, '#ef4444', '#fbbf24', () => {
-    R(5, 25, 1, 2, '#fbbf24');
-    R(7, 24, 1, 3, '#fbbf24');
-    R(19, 24, 1, 3, '#fbbf24');
-    R(21, 25, 1, 2, '#fbbf24');
+  const gv1 = (R) => gloves(R, '#f9a8d4', '#ffffff', '#fbcfe8', '#ec4899', () => {
+    // 손목 리본
+    R(11, 56, 3, 3, '#f472b6'); R(14, 57, 2, 1, '#db2777');
+    R(39, 56, 3, 3, '#f472b6'); R(42, 57, 2, 1, '#db2777');
+    R(12, 57, 1, 1, '#ffffff'); R(40, 57, 1, 1, '#ffffff');
+    R(11, 54, 8, 1, '#fbcfe8'); R(39, 54, 8, 1, '#fbcfe8');
   });
-  const gv3 = (R) => gloves(R, '#fde047', '#fef9c3', () => {
-    R(6, 28, 1, 1, '#ffffff');
-    R(20, 29, 1, 1, '#ffffff');
+  const gv2 = (R) => gloves(R, '#ef4444', '#fbbf24', '#fca5a5', '#b91c1c', () => {
+    // 불꽃 장식
+    R(10, 51, 2, 3, '#fde047'); R(13, 50, 2, 4, '#fbbf24'); R(16, 51, 2, 3, '#fde047');
+    R(38, 51, 2, 3, '#fde047'); R(41, 50, 2, 4, '#fbbf24'); R(44, 51, 2, 3, '#fde047');
+    R(10, 58, 8, 1, '#fbbf24'); R(38, 58, 8, 1, '#fbbf24');
+    R(12, 60, 2, 1, '#fde047'); R(40, 60, 2, 1, '#fde047');
+    R(10, 54, 8, 1, '#fef08a'); R(38, 54, 8, 1, '#fef08a');
   });
-  const gv4 = (R) => gloves(R, '#a78bfa', '#ffffff', () => {
-    R(5, 29, 4, 1, '#f472b6');
-    R(5, 30, 4, 1, '#38bdf8');
-    R(19, 29, 4, 1, '#f472b6');
-    R(19, 30, 4, 1, '#38bdf8');
+  const gv3 = (R) => gloves(R, '#fde047', '#fef9c3', '#fffbeb', '#f59e0b', () => {
+    const st = (x, y) => {
+      R(x, y, 1, 1, '#ffffff');
+      R(x - 1, y, 1, 1, '#fef9c3'); R(x + 1, y, 1, 1, '#fef9c3');
+      R(x, y - 1, 1, 1, '#fef9c3'); R(x, y + 1, 1, 1, '#fef9c3');
+    };
+    st(13, 58); st(20, 57); st(41, 58); st(35, 57);
+    R(13, 62, 2, 1, '#ffffff'); R(41, 62, 2, 1, '#ffffff');
+    R(10, 54, 8, 1, '#ffffff'); R(38, 54, 8, 1, '#ffffff');
+  });
+  const gv4 = (R) => gloves(R, '#a78bfa', '#ffffff', '#c4b5fd', '#7c3aed', () => {
+    const cols = ['#f472b6', '#fb923c', '#fde047', '#4ade80', '#38bdf8'];
+    for (let i = 0; i < 5; i++) {
+      R(10 + i, 58, 1, 2, cols[i]);
+      R(14 + i, 58, 1, 2, cols[4 - i]);
+      R(38 + i, 58, 1, 2, cols[i]);
+      R(42 + i, 58, 1, 2, cols[4 - i]);
+    }
+    R(12, 56, 1, 1, '#ffffff'); R(40, 56, 1, 1, '#ffffff');
+    R(10, 54, 8, 1, '#e9d5ff'); R(38, 54, 8, 1, '#e9d5ff');
   });
 
-  const sh0 = (R) => { R(9, 33, 4, 3, '#7c4a1e'); R(15, 33, 4, 3, '#7c4a1e'); R(9, 35, 4, 1, '#4a2c12'); R(15, 35, 4, 1, '#4a2c12'); };
-  const sh1 = (R) => { R(9, 33, 4, 3, '#bae6fd'); R(15, 33, 4, 3, '#bae6fd'); R(10, 33, 1, 1, '#ffffff'); R(16, 33, 1, 1, '#ffffff'); R(9, 35, 4, 1, '#7dd3fc'); R(15, 35, 4, 1, '#7dd3fc'); };
-  const sh2 = (R) => { R(9, 33, 4, 3, '#f8fafc'); R(15, 33, 4, 3, '#f8fafc'); R(9, 35, 4, 1, '#cbd5e1'); R(15, 35, 4, 1, '#cbd5e1'); R(6, 31, 2, 2, '#e2e8f0'); R(20, 31, 2, 2, '#e2e8f0'); };
-  const sh3 = (R) => { R(8, 33, 5, 3, '#4ade80'); R(15, 33, 5, 3, '#4ade80'); R(8, 33, 2, 1, '#ffffff'); R(19, 33, 2, 1, '#ffffff'); };
-  const sh4 = (R) => { R(9, 33, 4, 2, '#f472b6'); R(15, 33, 4, 2, '#f472b6'); R(9, 35, 4, 1, '#fde047'); R(15, 35, 4, 1, '#fde047'); R(10, 36, 2, 1, '#38bdf8'); R(16, 36, 2, 1, '#38bdf8'); };
+  const sh0 = (R) => { // 갈색 부츠
+    R(16, 64, 10, 8, '#7c4a1e');
+    R(30, 64, 10, 8, '#7c4a1e');
+    R(16, 64, 10, 2, '#a1662f');
+    R(30, 64, 10, 2, '#a1662f');
+    R(16, 70, 10, 2, '#4a2c12');
+    R(30, 70, 10, 2, '#4a2c12');
+    R(24, 64, 2, 8, '#5c3614');
+    R(38, 64, 2, 8, '#5c3614');
+    R(18, 66, 4, 1, '#e7d3b0'); R(18, 68, 4, 1, '#e7d3b0');
+    R(32, 66, 4, 1, '#e7d3b0'); R(32, 68, 4, 1, '#e7d3b0');
+    R(17, 65, 1, 3, '#c98a4b'); R(31, 65, 1, 3, '#c98a4b');
+    R(17, 70, 2, 1, '#5c3614'); R(31, 70, 2, 1, '#5c3614');
+  };
+  const sh1 = (R) => { // 유리 구두
+    R(17, 66, 9, 6, '#bae6fd');
+    R(30, 66, 9, 6, '#bae6fd');
+    R(16, 68, 10, 4, '#bae6fd');
+    R(30, 68, 10, 4, '#bae6fd');
+    R(18, 65, 7, 2, '#e0f2fe');
+    R(31, 65, 7, 2, '#e0f2fe');
+    R(17, 71, 10, 1, '#7dd3fc');
+    R(30, 71, 10, 1, '#7dd3fc');
+    R(19, 67, 2, 2, '#ffffff');
+    R(32, 67, 2, 2, '#ffffff');
+    R(23, 68, 1, 2, '#ffffff');
+    R(36, 68, 1, 2, '#ffffff');
+    R(20, 66, 1, 1, '#ffffff');
+    R(34, 66, 1, 1, '#ffffff');
+    R(21, 69, 2, 3, '#7dd3fc');
+    R(33, 69, 2, 3, '#7dd3fc');
+    R(24, 66, 1, 1, '#f0f9ff');
+    R(38, 65, 1, 1, '#f0f9ff');
+  };
+  const sh2 = (R) => { // 날개 운동화
+    // 신발
+    R(17, 66, 9, 5, '#f8fafc');
+    R(30, 66, 9, 5, '#f8fafc');
+    R(16, 69, 10, 2, '#e2e8f0');
+    R(30, 69, 10, 2, '#e2e8f0');
+    R(17, 71, 9, 1, '#94a3b8');
+    R(30, 71, 9, 1, '#94a3b8');
+    // 포인트 줄무늬
+    R(19, 67, 5, 1, '#38bdf8');
+    R(32, 67, 5, 1, '#38bdf8');
+    R(21, 68, 2, 1, '#f472b6');
+    R(34, 68, 2, 1, '#f472b6');
+    // 끈
+    R(20, 66, 3, 1, '#64748b');
+    R(33, 66, 3, 1, '#64748b');
+    // 날개
+    R(10, 62, 6, 3, '#e0f2fe');
+    R(8, 64, 8, 3, '#bae6fd');
+    R(11, 67, 5, 2, '#7dd3fc');
+    R(40, 62, 6, 3, '#e0f2fe');
+    R(40, 64, 8, 3, '#bae6fd');
+    R(40, 67, 5, 2, '#7dd3fc');
+    R(11, 62, 3, 1, '#ffffff');
+    R(42, 62, 3, 1, '#ffffff');
+    R(9, 64, 2, 1, '#ffffff');
+    R(45, 64, 2, 1, '#ffffff');
+  };
+  const sh3 = (R) => { // 공룡 발 슬리퍼
+    R(16, 66, 10, 6, '#4ade80');
+    R(30, 66, 10, 6, '#4ade80');
+    R(17, 65, 8, 2, '#86efac');
+    R(31, 65, 8, 2, '#86efac');
+    R(16, 70, 10, 2, '#22c55e');
+    R(30, 70, 10, 2, '#22c55e');
+    // 발톱
+    R(16, 69, 3, 2, '#ffffff');
+    R(20, 69, 3, 2, '#ffffff');
+    R(24, 69, 2, 2, '#ffffff');
+    R(30, 69, 3, 2, '#ffffff');
+    R(34, 69, 3, 2, '#ffffff');
+    R(38, 69, 2, 2, '#ffffff');
+    // 공룡 눈
+    R(19, 66, 2, 2, '#16a34a');
+    R(33, 66, 2, 2, '#16a34a');
+    R(19, 66, 1, 1, '#1f2937');
+    R(33, 66, 1, 1, '#1f2937');
+    // 등 가시
+    R(17, 63, 2, 2, '#f59e0b');
+    R(21, 62, 2, 3, '#f59e0b');
+    R(25, 63, 2, 2, '#fbbf24');
+    R(31, 63, 2, 2, '#f59e0b');
+    R(35, 62, 2, 3, '#f59e0b');
+    R(39, 63, 2, 2, '#fbbf24');
+  };
+  const sh4 = (R) => { // 무지개 하이힐
+    const cols = ['#f472b6', '#fb923c', '#fde047', '#4ade80', '#38bdf8'];
+    // 왼쪽
+    R(17, 66, 9, 4, '#f472b6');
+    R(16, 69, 10, 2, '#ec4899');
+    R(18, 65, 6, 2, '#f9a8d4');
+    R(18, 66, 2, 2, '#ffffff');
+    // 오른쪽
+    R(30, 66, 9, 4, '#f472b6');
+    R(30, 69, 10, 2, '#ec4899');
+    R(31, 65, 6, 2, '#f9a8d4');
+    R(32, 66, 2, 2, '#ffffff');
+    // 무지개 밑창 + 굽
+    for (let i = 0; i < 5; i++) {
+      R(16 + i * 2, 70, 2, 1, cols[i]);
+      R(30 + i * 2, 70, 2, 1, cols[i]);
+    }
+    R(22, 70, 2, 2, '#fde047');
+    R(36, 70, 2, 2, '#fde047');
+    R(27, 66, 1, 1, '#fbcfe8');
+    R(43, 67, 1, 1, '#fbcfe8');
+  };
 
   function ac0(R) { // 빨간 스카프 (front)
-    R(10, 20, 8, 2, '#ef4444');
-    R(9, 21, 10, 1, '#dc2626');
-    R(16, 22, 3, 4, '#dc2626');
-    R(17, 25, 2, 1, '#b91c1c');
+    // 목 둘레
+    R(18, 40, 20, 4, '#ef4444');
+    R(18, 40, 20, 1, '#fca5a5');
+    R(18, 43, 20, 2, '#dc2626');
+    R(22, 42, 4, 1, '#b91c1c');
+    R(30, 42, 4, 1, '#b91c1c');
+    // 매듭 + 늘어뜨린 끝
+    R(28, 44, 6, 4, '#dc2626');
+    R(30, 48, 5, 9, '#ef4444');
+    R(32, 54, 3, 3, '#dc2626');
+    R(31, 49, 1, 6, '#fca5a5');
+    R(32, 57, 1, 2, '#b91c1c');
+    R(33, 50, 1, 2, '#b91c1c');
+    R(29, 45, 1, 2, '#f87171');
   }
   function ac1Back(R) { // 천사 날개
-    R(4, 19, 4, 3, '#ffffff');
-    R(2, 21, 5, 3, '#f1f5f9');
-    R(1, 24, 5, 4, '#e2e8f0');
-    R(3, 28, 3, 2, '#cbd5e1');
-    R(20, 19, 4, 3, '#ffffff');
-    R(21, 21, 5, 3, '#f1f5f9');
-    R(22, 24, 5, 4, '#e2e8f0');
-    R(22, 28, 3, 2, '#cbd5e1');
+    // 왼쪽 날개
+    R(10, 36, 8, 4, '#ffffff');
+    R(6, 38, 10, 5, '#ffffff');
+    R(3, 42, 12, 6, '#f8fafc');
+    R(1, 46, 12, 7, '#eef4fb');
+    R(2, 52, 9, 5, '#e2eaf4');
+    R(4, 56, 6, 4, '#d5e0ee');
+    R(6, 59, 3, 3, '#c3d2e4');
+    // 깃털 층
+    R(10, 36, 8, 1, '#ffffff');
+    R(5, 40, 3, 1, '#dbeafe');
+    R(3, 45, 4, 1, '#dbeafe');
+    R(2, 49, 4, 1, '#d3e0f0');
+    R(4, 54, 4, 1, '#c9d8ea');
+    R(6, 58, 3, 1, '#bccde2');
+    R(12, 42, 3, 6, '#e3edf8');
+    R(9, 48, 3, 6, '#dbe7f4');
+    R(7, 54, 3, 4, '#cfdcec');
+    // 오른쪽 날개
+    R(38, 36, 8, 4, '#ffffff');
+    R(40, 38, 10, 5, '#ffffff');
+    R(41, 42, 12, 6, '#f8fafc');
+    R(43, 46, 12, 7, '#eef4fb');
+    R(45, 52, 9, 5, '#e2eaf4');
+    R(46, 56, 6, 4, '#d5e0ee');
+    R(47, 59, 3, 3, '#c3d2e4');
+    R(38, 36, 8, 1, '#ffffff');
+    R(48, 40, 3, 1, '#dbeafe');
+    R(49, 45, 4, 1, '#dbeafe');
+    R(50, 49, 4, 1, '#d3e0f0');
+    R(48, 54, 4, 1, '#c9d8ea');
+    R(47, 58, 3, 1, '#bccde2');
+    R(41, 42, 3, 6, '#e3edf8');
+    R(44, 48, 3, 6, '#dbe7f4');
+    R(46, 54, 3, 4, '#cfdcec');
+    // 반짝이
+    R(2, 44, 1, 1, '#fef9c3');
+    R(53, 50, 1, 1, '#fef9c3');
+    R(5, 63, 1, 1, '#fef9c3');
+    R(51, 62, 1, 1, '#fef9c3');
   }
   function ac2Back(R) { // 요정 날개
-    R(4, 21, 4, 3, 'rgba(186,230,253,0.85)');
-    R(2, 23, 4, 4, 'rgba(125,211,252,0.8)');
-    R(4, 27, 3, 2, 'rgba(186,230,253,0.7)');
-    R(20, 21, 4, 3, 'rgba(186,230,253,0.85)');
-    R(22, 23, 4, 4, 'rgba(125,211,252,0.8)');
-    R(21, 27, 3, 2, 'rgba(186,230,253,0.7)');
+    // 왼쪽 위 날개
+    R(10, 36, 8, 4, 'rgba(186,230,253,0.9)');
+    R(6, 38, 8, 5, 'rgba(125,211,252,0.85)');
+    R(3, 41, 9, 6, 'rgba(96,165,250,0.8)');
+    R(2, 46, 7, 5, 'rgba(59,130,246,0.65)');
+    // 왼쪽 아래 날개
+    R(6, 50, 8, 4, 'rgba(165,243,252,0.8)');
+    R(4, 53, 8, 5, 'rgba(103,232,249,0.7)');
+    R(6, 57, 5, 4, 'rgba(186,230,253,0.6)');
+    // 날개 혈관
+    R(14, 38, 1, 13, 'rgba(255,255,255,0.75)');
+    R(10, 42, 5, 1, 'rgba(255,255,255,0.7)');
+    R(6, 46, 7, 1, 'rgba(255,255,255,0.65)');
+    R(10, 54, 5, 1, 'rgba(255,255,255,0.65)');
+    // 오른쪽 위 날개
+    R(38, 36, 8, 4, 'rgba(186,230,253,0.9)');
+    R(42, 38, 8, 5, 'rgba(125,211,252,0.85)');
+    R(44, 41, 9, 6, 'rgba(96,165,250,0.8)');
+    R(47, 46, 7, 5, 'rgba(59,130,246,0.65)');
+    // 오른쪽 아래 날개
+    R(42, 50, 8, 4, 'rgba(165,243,252,0.8)');
+    R(44, 53, 8, 5, 'rgba(103,232,250,0.7)');
+    R(45, 57, 5, 4, 'rgba(186,230,253,0.6)');
+    R(41, 38, 1, 13, 'rgba(255,255,255,0.75)');
+    R(41, 42, 5, 1, 'rgba(255,255,255,0.7)');
+    R(43, 46, 7, 1, 'rgba(255,255,255,0.65)');
+    R(41, 54, 5, 1, 'rgba(255,255,255,0.65)');
+    // 반짝이
+    R(8, 40, 2, 2, '#ffffff');
+    R(47, 43, 2, 2, '#ffffff');
+    R(8, 55, 1, 1, '#fef9c3');
+    R(46, 56, 1, 1, '#fef9c3');
   }
   function ac3Back(R) { // 용사 망토
-    R(6, 22, 16, 11, '#dc2626');
-    R(5, 31, 18, 4, '#b91c1c');
-    R(9, 34, 2, 2, '#b91c1c');
-    R(17, 34, 2, 2, '#b91c1c');
-    R(13, 22, 2, 11, '#ef4444');
+    // 망토 실루엣
+    R(12, 42, 32, 6, '#dc2626');
+    R(9, 48, 38, 10, '#dc2626');
+    R(7, 58, 42, 10, '#b91c1c');
+    R(10, 68, 36, 4, '#991b1b');
+    // 가운데 그라데이션
+    R(24, 44, 8, 26, '#ef4444');
+    R(26, 46, 4, 22, '#f87171');
+    // 주름
+    R(16, 48, 2, 20, '#b91c1c');
+    R(38, 48, 2, 20, '#b91c1c');
+    R(21, 52, 1, 16, '#991b1b');
+    R(34, 52, 1, 16, '#991b1b');
+    // 밑단
+    R(10, 70, 36, 2, '#7f1d1d');
+    R(10, 68, 36, 1, '#fca5a5');
+    // 깃 + 금장 걸쇠
+    R(18, 40, 20, 4, '#b91c1c');
+    R(18, 40, 20, 1, '#f87171');
+    R(25, 40, 6, 4, '#fbbf24');
+    R(27, 41, 2, 2, '#fde047');
+    // 반짝이
+    R(28, 60, 1, 1, '#fecaca');
   }
   function ac4Back(R) { // 반짝이 별 오라
-    const star = (x, y) => { R(x, y, 1, 1, '#fef08a'); R(x - 1, y, 1, 1, '#fde047'); R(x + 1, y, 1, 1, '#fde047'); R(x, y - 1, 1, 1, '#fde047'); R(x, y + 1, 1, 1, '#fde047'); };
-    star(3, 14); star(24, 17); star(2, 27); star(25, 29); star(14, 4); star(6, 35); star(21, 35);
-    R(4, 20, 1, 2, 'rgba(253,224,71,0.35)');
-    R(22, 22, 1, 2, 'rgba(253,224,71,0.35)');
+    const star5 = (cx, cy, c1, c2) => {
+      R(cx - 1, cy - 3, 2, 7, c1);
+      R(cx - 3, cy - 1, 7, 2, c1);
+      R(cx - 1, cy - 1, 2, 2, c2);
+      R(cx - 2, cy - 2, 1, 1, c2); R(cx + 1, cy - 2, 1, 1, c2);
+      R(cx - 2, cy + 1, 1, 1, c2); R(cx + 1, cy + 1, 1, 1, c2);
+    };
+    // 은은한 후광
+    R(6, 26, 2, 18, 'rgba(253,224,71,0.22)');
+    R(48, 26, 2, 18, 'rgba(253,224,71,0.22)');
+    R(27, 5, 2, 9, 'rgba(253,224,71,0.25)');
+    R(8, 36, 2, 2, 'rgba(253,224,71,0.3)');
+    R(46, 48, 2, 2, 'rgba(253,224,71,0.3)');
+    // 별
+    star5(6, 28, '#fde047', '#fef9c3');
+    star5(49, 34, '#fde047', '#fef9c3');
+    star5(4, 54, '#fbbf24', '#fef08a');
+    star5(51, 58, '#fbbf24', '#fef08a');
+    star5(28, 8, '#fde047', '#fffbeb');
+    star5(10, 70, '#fde047', '#fef9c3');
+    star5(45, 70, '#fde047', '#fef9c3');
+    // 작은 반짝이
+    R(16, 18, 1, 1, '#ffffff'); R(40, 22, 1, 1, '#ffffff');
+    R(14, 44, 1, 1, '#fff7cc'); R(42, 46, 1, 1, '#fff7cc');
   }
 
   const COSTUMES = {
@@ -900,55 +1509,92 @@
   const TOTAL_COSTUMES = ALL_COSTUMES.length;
 
   function drawWeapon(R, id) {
-    if (id === 'w1') {
-      R(22, 16, 2, 12, '#d97706');
-      R(22, 11, 2, 5, '#fde047');
-      R(20, 13, 6, 1, '#fde047');
-      R(21, 12, 1, 1, '#fef9c3');
-      R(24, 12, 1, 1, '#fef9c3');
+    if (id === 'w1') { // 반짝 별봉
+      R(45, 36, 3, 26, '#d97706');
+      R(45, 36, 1, 26, '#fbbf24');
+      R(47, 36, 1, 26, '#92400e');
+      // 별 머리
+      R(46, 22, 2, 16, '#fde047');
+      R(42, 27, 10, 6, '#fde047');
+      R(44, 24, 2, 12, '#fef9c3');
+      R(48, 26, 3, 5, '#fbbf24');
+      R(41, 29, 2, 2, '#fbbf24'); R(51, 29, 2, 2, '#fbbf24');
+      R(45, 25, 2, 2, '#ffffff');
+      R(40, 22, 1, 1, '#fef08a'); R(53, 24, 1, 1, '#fef08a'); R(52, 35, 1, 1, '#fef08a');
       return;
     }
-    if (id === 'w2') {
-      R(22, 13, 2, 15, '#38bdf8');
-      R(23, 13, 1, 15, '#bae6fd');
-      R(20, 27, 6, 1, '#0369a1');
-      R(22, 28, 2, 3, '#0f172a');
-      R(23, 15, 1, 3, '#ffffff');
+    if (id === 'w2') { // 번개 검
+      R(44, 26, 4, 28, '#38bdf8');
+      R(44, 26, 1, 28, '#bae6fd');
+      R(47, 26, 1, 28, '#0284c7');
+      R(44, 24, 2, 2, '#e0f2fe'); R(46, 25, 2, 1, '#7dd3fc');
+      // 번개 무늬
+      R(46, 30, 2, 2, '#ffffff'); R(44, 34, 2, 2, '#ffffff');
+      R(46, 38, 2, 2, '#fef9c3'); R(44, 42, 2, 2, '#ffffff');
+      R(40, 52, 12, 2, '#0369a1'); R(40, 52, 12, 1, '#38bdf8');
+      R(44, 54, 4, 7, '#0f172a'); R(45, 55, 1, 5, '#334155');
+      R(43, 61, 6, 2, '#020617');
       return;
     }
-    if (id === 'w3') {
-      R(22, 13, 2, 15, '#f97316');
-      R(23, 13, 1, 15, '#fde047');
-      R(20, 27, 6, 1, '#9a3412');
-      R(22, 28, 2, 3, '#7c2d12');
-      R(21, 10, 2, 3, '#fbbf24');
-      R(24, 11, 1, 2, '#fbbf24');
+    if (id === 'w3') { // 불꽃 검
+      R(44, 26, 4, 28, '#f97316');
+      R(44, 26, 1, 28, '#fde047');
+      R(47, 26, 1, 28, '#c2410c');
+      R(46, 28, 1, 20, '#fbbf24');
+      // 불꽃
+      R(44, 20, 4, 6, '#fbbf24');
+      R(45, 16, 2, 4, '#fde047');
+      R(42, 18, 2, 3, '#f97316'); R(48, 17, 2, 4, '#f97316');
+      R(45, 18, 1, 2, '#fff7cc');
+      R(42, 28, 2, 3, '#fde047'); R(48, 32, 2, 3, '#fde047');
+      R(40, 52, 12, 2, '#9a3412'); R(40, 52, 12, 1, '#fb923c');
+      R(44, 54, 4, 7, '#7c2d12'); R(45, 55, 1, 5, '#a16207');
+      R(43, 61, 6, 2, '#431407');
       return;
     }
-    if (id === 'w4') {
-      R(22, 13, 1, 15, '#f472b6');
-      R(23, 13, 1, 15, '#fde047');
-      R(24, 13, 1, 15, '#38bdf8');
-      R(20, 27, 6, 1, '#a855f7');
-      R(22, 28, 2, 3, '#7c3aed');
+    if (id === 'w4') { // 무지개 검
+      R(44, 26, 1, 28, '#f472b6');
+      R(45, 26, 1, 28, '#fde047');
+      R(46, 26, 1, 28, '#4ade80');
+      R(47, 26, 1, 28, '#38bdf8');
+      R(44, 24, 1, 2, '#f472b6'); R(47, 24, 1, 2, '#38bdf8');
+      R(40, 52, 12, 2, '#a855f7'); R(40, 52, 12, 1, '#d8b4fe');
+      R(44, 54, 4, 7, '#7c3aed'); R(45, 55, 1, 5, '#a78bfa');
+      R(43, 61, 6, 2, '#4c1d95');
+      R(46, 34, 1, 1, '#ffffff'); R(45, 42, 1, 1, '#ffffff');
       return;
     }
-    if (id === 'w5') {
-      R(22, 14, 2, 14, '#fbbf24');
-      R(23, 14, 1, 14, '#fef08a');
-      R(20, 27, 6, 1, '#b45309');
-      R(22, 28, 2, 3, '#78350f');
-      R(21, 9, 6, 3, '#fbbf24');
-      R(22, 7, 2, 2, '#fde047');
-      R(25, 7, 2, 2, '#fde047');
-      R(22, 10, 1, 1, '#ef4444');
-      R(25, 10, 1, 1, '#3b82f6');
+    if (id === 'w5') { // 전설의 왕관검
+      R(44, 28, 4, 26, '#fbbf24');
+      R(45, 28, 1, 26, '#fef08a');
+      R(47, 28, 1, 26, '#b45309');
+      R(46, 32, 1, 18, '#fde047');
+      // 왕관 장식
+      R(41, 16, 10, 5, '#fbbf24');
+      R(41, 16, 10, 1, '#fef08a');
+      R(41, 12, 2, 4, '#fde047'); R(45, 11, 2, 5, '#fde047'); R(49, 12, 2, 4, '#fde047');
+      R(44, 21, 4, 7, '#fbbf24'); R(45, 21, 2, 7, '#fde047');
+      R(43, 18, 1, 2, '#ef4444'); R(46, 18, 1, 2, '#3b82f6'); R(48, 18, 1, 1, '#22c55e');
+      // 왕관 가드 + 손잡이
+      R(40, 52, 12, 3, '#fbbf24'); R(40, 52, 12, 1, '#fef08a');
+      R(40, 50, 2, 3, '#fde047'); R(45, 51, 2, 2, '#fde047'); R(50, 50, 2, 3, '#fde047');
+      R(42, 53, 2, 1, '#ef4444'); R(46, 53, 2, 1, '#3b82f6');
+      R(44, 55, 4, 6, '#78350f'); R(45, 55, 1, 5, '#b45309');
+      R(43, 61, 6, 2, '#451a03');
+      // 반짝이
+      R(39, 30, 1, 1, '#fef9c3'); R(52, 36, 1, 1, '#fef9c3'); R(46, 24, 1, 1, '#ffffff');
       return;
     }
-    R(22, 14, 2, 14, '#a1662f');
-    R(23, 14, 1, 14, '#c98a4b');
-    R(20, 27, 6, 1, '#7c4a1e');
-    R(22, 28, 2, 3, '#6b4423');
+    // w0: 나무 검
+    R(44, 28, 4, 24, '#a1662f');
+    R(45, 28, 1, 24, '#c98a4b');
+    R(47, 28, 1, 24, '#7c4a1e');
+    R(44, 26, 2, 2, '#c98a4b'); R(46, 26, 2, 1, '#7c4a1e');
+    R(40, 52, 12, 2, '#7c4a1e');
+    R(40, 52, 12, 1, '#c98a4b');
+    R(44, 54, 4, 8, '#6b4423');
+    R(45, 55, 1, 5, '#8b5a2b');
+    R(43, 61, 6, 2, '#4a2c12');
   }
 
   /* ---------- pixel outline ---------- */
@@ -999,9 +1645,10 @@
     if (sprCache.size > 90) sprCache.clear();
 
     const cv = document.createElement('canvas');
-    cv.width = 28; cv.height = 40;
+    cv.width = 56; cv.height = 80;
     const g = cv.getContext('2d');
-    const R = (u, v, w, h, c) => { g.fillStyle = c; g.fillRect(u | 0, v | 0, w, h); };
+    g.imageSmoothingEnabled = false;
+    const R = (u, v, w, h, c) => { g.fillStyle = c; g.fillRect(u | 0, v | 0, w | 0, h | 0); };
     const eq = p.equippedCostumes || {};
     const acc = COSTUME_BY_ID[eq.acc];
     const hat = COSTUME_BY_ID[eq.hat];
@@ -1010,73 +1657,142 @@
     const gv = COSTUME_BY_ID[eq.gloves];
     const sh = COSTUME_BY_ID[eq.shoes];
     const hair = idx === 0 ? HAIR_G : HAIR_B;
-    const hairHi = idx === 0 ? '#9a6440' : '#5a4230';
+    const hairHi = idx === 0 ? HAIR_GL : HAIR_BL;
+    const hairLo = idx === 0 ? '#4f2c14' : '#261a0f';
 
     // ---- behind ----
     if (acc && acc.drawBack) acc.drawBack(R);
 
     // ---- legs / feet ----
-    const liftL = legFrame === 1 ? 1 : 0;
-    const liftR = legFrame === 2 ? 1 : 0;
-    R(10, 29, 3, 4 - liftL, SKIN_D);
-    R(15, 29, 3, 4 - liftR, SKIN_D);
-    if (!sh) {
-      R(9, 33 - liftL, 4, 3, SKIN);
-      R(15, 33 - liftR, 4, 3, SKIN);
-    }
+    const liftL = legFrame === 1 ? 2 : 0;
+    const liftR = legFrame === 2 ? 2 : 0;
+    R(20, 58, 6, 10 - liftL, SKIN_D);
+    R(30, 58, 6, 10 - liftR, SKIN_D);
+    R(21, 59, 2, 7 - liftL, '#f7cba4');
+    R(31, 59, 2, 7 - liftR, '#f7cba4');
+    R(24, 58, 2, 8 - liftL, '#e0a878');
+    R(34, 58, 2, 8 - liftR, '#e0a878');
 
     // ---- torso under-layer ----
-    R(9, 22, 10, 7, '#eef2f7');
-    R(9, 27, 10, 2, '#94a3b8');
+    R(18, 44, 20, 14, '#eef2f7');
+    R(18, 54, 20, 4, '#94a3b8');
+    R(20, 46, 2, 8, '#ffffff');
+    R(34, 46, 2, 8, '#dbe2ec');
 
     // ---- arms / hands ----
-    R(5, 23, 4, 6, SKIN);
-    R(19, 23, 4, 6, SKIN);
+    R(10, 46, 8, 10, SKIN);
+    R(38, 46, 8, 10, SKIN);
+    R(10, 46, 2, 10, SKIN_L);
+    R(38, 46, 2, 10, SKIN_L);
+    R(16, 46, 2, 10, SKIN_D);
+    R(44, 46, 2, 10, SKIN_D);
+    R(10, 56, 8, 4, SKIN);
+    R(38, 56, 8, 4, SKIN);
     if (!gv) {
-      R(5, 28, 4, 2, SKIN);
-      R(19, 28, 4, 2, SKIN);
+      R(10, 58, 8, 2, SKIN_D);
+      R(38, 58, 8, 2, SKIN_D);
+      R(13, 56, 1, 2, SKIN_D);
+      R(41, 56, 1, 2, SKIN_D);
     }
 
     // ---- neck / head ----
-    R(12, 19, 4, 3, SKIN_D);
-    R(8, 8, 12, 12, SKIN);
-    R(7, 15, 1, 3, SKIN_D);
-    R(20, 15, 1, 3, SKIN_D);
+    R(24, 38, 8, 6, SKIN_D);
+    R(25, 39, 6, 3, SKIN);
+    R(16, 16, 24, 24, SKIN);
+    // 얼굴 명암 / 광
+    R(16, 16, 2, 20, SKIN_D);
+    R(38, 20, 2, 16, SKIN_D);
+    R(20, 37, 16, 3, SKIN_D);
+    R(20, 24, 14, 3, SKIN_L);
+    R(18, 32, 3, 4, SKIN_L);
+    R(35, 32, 3, 4, SKIN_L);
+    // 귀
+    R(14, 30, 2, 6, SKIN_D);
+    R(40, 30, 2, 6, SKIN_D);
+    R(15, 31, 1, 2, SKIN);
+    R(40, 31, 1, 2, SKIN);
 
     // ---- hair ----
-    R(8, 7, 12, 4, hair);
-    R(8, 11, 12, 2, hair);
-    R(10, 13, 2, 1, hair);
-    R(13, 13, 2, 1, hair);
-    R(16, 13, 2, 1, hair);
-    R(7, 12, 2, 6, hair);
-    R(19, 12, 2, 6, hair);
-    R(9, 8, 4, 1, hairHi);
+    R(16, 14, 24, 8, hair);
+    R(16, 22, 24, 4, hair);
+    // 앞머리
+    R(20, 26, 4, 2, hair);
+    R(26, 26, 4, 2, hair);
+    R(32, 26, 4, 2, hair);
+    R(24, 26, 2, 1, hair);
+    R(36, 25, 4, 3, hair);
+    // 옆머리
+    R(14, 24, 4, 12, hair);
+    R(38, 24, 4, 12, hair);
+    // 머리카락 광
+    R(18, 16, 8, 2, hairHi);
+    R(28, 15, 6, 1, hairHi);
+    R(36, 17, 2, 2, hairHi);
+    R(20, 22, 3, 1, hairHi);
+    R(29, 19, 2, 2, hairHi);
+    // 머리카락 그림자
+    R(16, 21, 24, 1, hairLo);
+    R(14, 33, 4, 3, hairLo);
+    R(38, 33, 4, 3, hairLo);
     if (idx === 0) {
-      R(3, 14, 4, 10, hair);
-      R(21, 14, 4, 10, hair);
-      R(4, 13, 2, 2, HAIR_TIE);
-      R(22, 13, 2, 2, HAIR_TIE);
-      R(4, 16, 2, 6, hairHi);
-      R(22, 16, 2, 6, hairHi);
+      // 누나: 긴 머리
+      R(6, 28, 8, 20, hair);
+      R(42, 28, 8, 20, hair);
+      R(8, 46, 6, 4, hair);
+      R(42, 46, 6, 4, hair);
+      R(8, 32, 4, 12, hairHi);
+      R(44, 32, 4, 12, hairHi);
+      R(6, 44, 8, 4, hairLo);
+      R(42, 44, 8, 4, hairLo);
+      R(6, 28, 8, 2, hair);
+      R(42, 28, 8, 2, hair);
+      // 머리끈
+      R(8, 25, 4, 5, HAIR_TIE);
+      R(44, 25, 4, 5, HAIR_TIE);
+      R(9, 25, 2, 1, '#fbcfe8');
+      R(45, 25, 2, 1, '#fbcfe8');
+      R(9, 29, 2, 1, '#db2777');
+      R(45, 29, 2, 1, '#db2777');
     } else {
-      R(4, 12, 3, 5, hair);
-      R(21, 12, 3, 5, hair);
-      R(9, 6, 2, 1, hair);
-      R(13, 6, 2, 1, hair);
-      R(17, 6, 2, 1, hair);
+      // 동생: 짧은 머리
+      R(8, 24, 6, 10, hair);
+      R(42, 24, 6, 10, hair);
+      R(8, 24, 2, 8, hairHi);
+      R(46, 24, 2, 6, hairHi);
+      R(8, 32, 6, 2, hairLo);
+      R(42, 32, 6, 2, hairLo);
+      // 삐죽 머리
+      R(18, 12, 4, 2, hair);
+      R(26, 12, 4, 2, hair);
+      R(34, 12, 4, 2, hair);
+      R(18, 12, 2, 1, hairHi);
+      R(34, 12, 2, 1, hairHi);
+      R(26, 12, 2, 1, hairHi);
     }
 
     // ---- face ----
-    R(10, 15, 3, 3, '#ffffff');
-    R(15, 15, 3, 3, '#ffffff');
-    R(11, 16, 2, 2, '#27303f');
-    R(16, 16, 2, 2, '#27303f');
-    R(11, 16, 1, 1, '#8fd4ff');
-    R(16, 16, 1, 1, '#8fd4ff');
-    R(9, 18, 2, 1, '#ffb0c0');
-    R(17, 18, 2, 1, '#ffb0c0');
-    R(13, 19, 2, 1, '#e0705f');
+    // 눈
+    R(20, 30, 6, 6, '#ffffff');
+    R(30, 30, 6, 6, '#ffffff');
+    R(20, 35, 6, 1, '#d7e0ea');
+    R(30, 35, 6, 1, '#d7e0ea');
+    R(22, 32, 4, 4, '#27303f');
+    R(32, 32, 4, 4, '#27303f');
+    R(22, 32, 2, 2, '#8fd4ff');
+    R(32, 32, 2, 2, '#8fd4ff');
+    R(24, 34, 1, 1, '#e2f4ff');
+    R(34, 34, 1, 1, '#e2f4ff');
+    // 눈썹
+    R(20, 28, 5, 1, hairLo);
+    R(31, 28, 5, 1, hairLo);
+    // 볼터치
+    R(18, 36, 4, 2, '#ffb0c0');
+    R(34, 36, 4, 2, '#ffb0c0');
+    R(19, 36, 1, 1, '#ffd1da');
+    R(35, 36, 1, 1, '#ffd1da');
+    // 입
+    R(26, 38, 4, 2, '#e0705f');
+    R(27, 39, 2, 1, '#c95a4a');
 
     // ---- clothes ----
     if (cl) cl.draw(R);
@@ -1085,10 +1801,7 @@
     if (gv) gv.draw(R);
 
     // ---- shoes ----
-    if (sh) {
-      if (legFrame === 1) R(10, 32, 4, 3, '#00000000');
-      sh.draw(R);
-    }
+    if (sh) sh.draw(R);
 
     // ---- glasses ----
     if (gl) gl.draw(R);
@@ -1114,9 +1827,9 @@
     g.clearRect(0, 0, W, H);
     const spr = getSpr(p, idx, opts.legFrame || 0);
     const u = Math.min(W / 30, H / 42);
-    const dw = 28 * u, dh = 40 * u;
-    const x = (W - dw) / 2;
-    const y = H - dh - (H - 40 * u) / 2 + (opts.dy || 0);
+    const dw = Math.round(28 * u), dh = Math.round(40 * u);
+    const x = Math.round((W - dw) / 2);
+    const y = Math.round(H - dh - (H - 40 * u) / 2 + (opts.dy || 0));
     g.imageSmoothingEnabled = false;
     g.fillStyle = 'rgba(0,0,0,0.13)';
     g.beginPath();
@@ -1290,7 +2003,9 @@
       quest: makeQuest(),
       counters: { kills: 0, correct: 0, boss: 0 },
       zone: 'village',
-      lastZone: 'field'
+      lastZone: 'field',
+      hp: 50,
+      maxHp: 50
     };
   }
 
@@ -1321,8 +2036,23 @@
     if (p.ownedWeapons.indexOf(p.equippedWeapon) < 0) p.equippedWeapon = 'w0';
     if (p.equippedPet && p.ownedPets.indexOf(p.equippedPet) < 0) p.equippedPet = '';
     if (!ZONES.some(z => z.id === p.zone)) p.zone = 'village';
+    p.lv = Math.max(1, parseInt(p.lv, 10) || 1);
+    p.maxHp = 50 + (p.lv - 1) * 10;
+    if (typeof p.hp !== 'number' || !isFinite(p.hp) || p.hp <= 0) p.hp = p.maxHp;
+    p.hp = Math.min(Math.round(p.hp), p.maxHp);
     return p;
   }
+
+  // v3: 기존 레벨·돈·장비 1회 초기화 마이그레이션 (기기 localStorage)
+  try {
+    if (!localStorage.getItem('kids_rpg_reset_v3')) {
+      try {
+        localStorage.removeItem('kids_rpg_profile_0');
+        localStorage.removeItem('kids_rpg_profile_1');
+      } catch (e) {}
+      localStorage.setItem('kids_rpg_reset_v3', '1');
+    }
+  } catch (e) {}
 
   function loadProfile(idx) {
     try {
@@ -1335,6 +2065,19 @@
 
   function saveProfile(idx, data) {
     try { localStorage.setItem('kids_rpg_profile_' + idx, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function getDPR() {
+    return Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  }
+  // CSS 크기 기준으로 devicePixelRatio를 반영한 고해상도 캔버스 설정
+  function hiDPI(cv, cssW, cssH) {
+    const d = getDPR();
+    const w = Math.max(1, Math.round(cssW * d));
+    const h = Math.max(1, Math.round(cssH * d));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    cv.style.width = cssW + 'px';
+    cv.style.height = cssH + 'px';
   }
 
   let activeSlot = parseInt(localStorage.getItem('kids_rpg_active_slot') || '0', 10);
@@ -1419,6 +2162,14 @@
     [523, 659, 784, 1046, 1319].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle'), i * 90));
   }
   function sfxStep() { playTone(180, 0.04, 'sine', 0.03); }
+  function sfxHurt() {
+    playTone(196, 0.1, 'sawtooth', 0.07);
+    setTimeout(() => playTone(147, 0.12, 'sawtooth', 0.07), 70);
+    setTimeout(() => playTone(98, 0.22, 'square', 0.06), 150);
+  }
+  function sfxFaint() {
+    [392, 330, 262, 196, 131].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.07), i * 130));
+  }
 
   function speakText(text) {
     if (!soundOn || !('speechSynthesis' in window)) return;
@@ -1498,25 +2249,14 @@
 
   function makeMathQuestion() {
     if (activeSlot === 1) {
-      // 6살: 쉬운 한 자리 덧셈·뺄셈 + 구슬 힌트
-      if (Math.random() < 0.55) {
-        const a = rnd(1, 7);
-        const b = rnd(1, 8 - a);
-        const ans = a + b;
-        return {
-          pill: '➕ 더하기', prompt: a + ' + ' + b + ' = ?',
-          visual: '🔵'.repeat(a) + ' + ' + '🟡'.repeat(b),
-          speak: a + ' 더하기 ' + b + '은 얼마일까요?',
-          answer: String(ans), choices: numberChoices(ans, 3)
-        };
-      }
-      const a = rnd(2, 8);
-      const b = rnd(1, a - 1);
-      const ans = a - b;
+      // 6살 동생: 뺄셈 없이 쉬운 한 자리 덧셈만 + 구슬 힌트
+      const a = rnd(1, 5);
+      const b = rnd(1, 10 - a);
+      const ans = a + b;
       return {
-        pill: '➖ 빼기', prompt: a + ' - ' + b + ' = ?',
-        visual: '🔵'.repeat(a) + ' 에서 ' + b + '개 빼면?',
-        speak: a + ' 빼기 ' + b + '은 얼마일까요?',
+        pill: '➕ 더하기', prompt: a + ' + ' + b + ' = ?',
+        visual: '🔵'.repeat(a) + ' + ' + '🟡'.repeat(b),
+        speak: a + ' 더하기 ' + b + '은 얼마일까요?',
         answer: String(ans), choices: numberChoices(ans, 3)
       };
     }
@@ -1789,7 +2529,8 @@
 
   const fieldCv = document.getElementById('field');
   const fieldCtx = fieldCv.getContext('2d');
-  let dpr = Math.min(2, window.devicePixelRatio || 1);
+  let dpr = getDPR();
+  let dprRaw = window.devicePixelRatio || 1;
   let fieldScale = 1;
 
   const field = {
@@ -1810,10 +2551,24 @@
     const cssW = Math.max(1, rect.width || 360);
     const cssH = cssW * WORLD.h / WORLD.w;
     fieldScale = cssW / WORLD.w;
-    fieldCv.width = Math.round(cssW * dpr);
-    fieldCv.height = Math.round(cssH * dpr);
-    fieldCtx.setTransform(fieldScale * dpr, 0, 0, fieldScale * dpr, 0, 0);
+    const d = getDPR();
+    fieldCv.width = Math.round(cssW * d);
+    fieldCv.height = Math.round(cssH * d);
+    fieldCtx.setTransform(fieldScale * d, 0, 0, fieldScale * d, 0, 0);
     fieldCtx.imageSmoothingEnabled = false;
+  }
+
+  // 열려 있는 꾸미기/상점/전투 캔버스도 DPR에 맞춰 다시 그리기
+  function refreshCanvasDPR() {
+    resizeField();
+    if (battle && el.veilBattle.classList.contains('open')) {
+      hiDPI(el.battleHeroCv, 96, 128);
+      hiDPI(el.battleMonCv, 106, 128);
+      paintAvatar(el.battleHeroCv, getProfile(), activeSlot, {});
+      paintMonsterCanvas(el.battleMonCv, battle.mon.id);
+    }
+    if (el.veilDress.classList.contains('open')) renderDress();
+    if (el.veilShop.classList.contains('open')) renderShop();
   }
 
   function clampBounds(x, y) {
@@ -1871,11 +2626,14 @@
     field.hero.tx = start.x; field.hero.ty = start.y;
     field.hero.moving = false;
 
+    let healed = false;
     if (zoneId === 'village') {
       field.npcs = [
         { key: 'shop', kind: 'shop', name: '상점', x: 112, y: 258 },
         { key: 'quest', kind: 'quest', name: '퀘스트', x: 250, y: 258 }
       ];
+      // 시작 마을에 들어오면 자동 휴식으로 HP 풀회복
+      if (p.hp < p.maxHp) { p.hp = p.maxHp; save(); healed = true; }
     } else {
       const z = ZONES.find(x => x.id === zoneId);
       z.monsters.forEach(def => field.monsters.push(makeMonster(def, false)));
@@ -1886,8 +2644,9 @@
     renderZoneRow();
     if (!silent) {
       const z = ZONES.find(x => x.id === zoneId);
-      toast(z.emoji + ' ' + z.name + ' 도착!');
+      toast(z.emoji + ' ' + z.name + ' 도착!' + (healed ? ' ❤️ 체력을 가득 채웠어요!' : ''));
     }
+    if (healed) renderStatus();
   }
 
   function spawnRespawn() {
@@ -2178,6 +2937,13 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
+    // 화면 배율(devicePixelRatio)이 바뀌면 캔버스를 다시 맞춘다
+    const rawDpr = window.devicePixelRatio || 1;
+    if (rawDpr !== dprRaw) {
+      dprRaw = rawDpr;
+      dpr = getDPR();
+      refreshCanvasDPR();
+    }
     updateField(dt);
     renderField();
     // 전투창 몬스터 둥실둥실
@@ -2202,12 +2968,15 @@
     editName: $('editName'), soundBtn: $('soundBtn'),
     lvChip: $('lvChip'), expFill: $('expFill'), expText: $('expText'),
     goldChip: $('goldChip'), collectChip: $('collectChip'),
+    hpChip: $('hpChip'), topHpFill: $('topHpFill'),
     zoneRow: $('zoneRow'), fieldToast: $('fieldToast'), banner: $('banner'),
     openDress: $('openDress'), openShop: $('openShop'), openQuest: $('openQuest'), questBadge: $('questBadge'),
 
     veilBattle: $('veilBattle'), battleTitle: $('battleTitle'), battleFlee: $('battleFlee'),
     battleMonName: $('battleMonName'), battleHpFill: $('battleHpFill'), battleHpText: $('battleHpText'),
     battleHeroCv: $('battleHeroCv'), battleMonCv: $('battleMonCv'), battleDmg: $('battleDmg'),
+    battleHeroDmg: $('battleHeroDmg'), battleHeroHpFill: $('battleHeroHpFill'), battleHeroHpText: $('battleHeroHpText'),
+    faintBox: $('faintBox'), faintBtn: $('faintBtn'), faintHpText: $('faintHpText'),
     modeRow: $('modeRow'), questionArea: $('questionArea'),
     qPill: $('qPill'), qEmoji: $('qEmoji'), qPrompt: $('qPrompt'), qVisual: $('qVisual'), qSpeak: $('qSpeak'),
     choices: $('choices'), battleFb: $('battleFb'),
@@ -2252,6 +3021,11 @@
     el.expText.textContent = p.exp + '/' + need;
     el.goldChip.textContent = '🪙 ' + p.gold;
     el.collectChip.textContent = '👗 ' + ownedCount(p) + '/' + TOTAL_COSTUMES;
+    // 상단 내 HP 바
+    const hpPct = Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100));
+    el.topHpFill.style.width = hpPct + '%';
+    el.topHpFill.classList.toggle('low', p.hp <= p.maxHp * 0.3);
+    el.hpChip.textContent = p.hp + '/' + p.maxHp;
 
     const q = p.quest;
     const def = QUEST_POOL.find(x => x.id === q.id);
@@ -2304,6 +3078,11 @@
       need = getExpNeed(p.lv);
       ups++;
     }
+    if (ups > 0) {
+      // 레벨업 시 최대 HP 증가 + 풀회복
+      p.maxHp = 50 + (p.lv - 1) * 10;
+      p.hp = p.maxHp;
+    }
     return ups;
   }
 
@@ -2318,19 +3097,36 @@
     g.clearRect(0, 0, cv.width, cv.height);
     const spr = getMonSprite(id);
     const u = Math.min(cv.width / 30, cv.height / 31);
-    const dw = 26 * u, dh = 26 * u;
+    const dw = Math.round(26 * u), dh = Math.round(26 * u);
     g.imageSmoothingEnabled = false;
     g.fillStyle = 'rgba(20,30,20,0.16)';
     g.beginPath();
     g.ellipse(cv.width / 2, cv.height - 14, dw * 0.34, dw * 0.11, 0, 0, Math.PI * 2);
     g.fill();
-    g.drawImage(spr, (cv.width - dw) / 2, cv.height - dh - 12, dw, dh);
+    g.drawImage(spr, Math.round((cv.width - dw) / 2), cv.height - dh - 12, dw, dh);
   }
 
   function updateBattleHp() {
     const pct = Math.max(0, battle.hp / battle.maxHp) * 100;
     el.battleHpFill.style.width = pct + '%';
     el.battleHpText.textContent = Math.max(0, battle.hp) + ' / ' + battle.maxHp;
+  }
+
+  // 전투 화면 내 캐릭터 HP 바
+  function updateHeroHpBar() {
+    const p = getProfile();
+    const pct = Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100));
+    el.battleHeroHpFill.style.width = pct + '%';
+    el.battleHeroHpFill.classList.toggle('low', p.hp <= p.maxHp * 0.3);
+    el.battleHeroHpText.textContent = '❤️ HP ' + p.hp + ' / ' + p.maxHp;
+  }
+
+  // 몬스터 반격 데미지: 존·보스에 따라 10~20
+  function enemyHitDamage() {
+    const z = ZONES.find(x => x.id === field.zone) || ZONES[0];
+    const base = z.hit || 10;
+    const bossAdd = (battle && battle.mon && battle.mon.isBoss) ? 3 : 0;
+    return Math.max(10, Math.min(20, base + bossAdd + rnd(0, 2)));
   }
 
   function openBattle(mon) {
@@ -2341,17 +3137,24 @@
       q: null,
       locked: true,
       wrong: 0,
-      ended: false
+      ended: false,
+      fainting: false
     };
     field.frozen = true;
     el.battleMonName.textContent = mon.name;
     el.battleTitle.textContent = (mon.isBoss ? '👑 보스 전투' : '⚔️ 퀴즈 전투');
     el.victoryBox.classList.add('hidden');
+    el.faintBox.classList.add('hidden');
     el.questionArea.classList.remove('hidden');
     el.modeRow.classList.remove('hidden');
     el.battleFb.textContent = '정답을 눌러 몬스터를 물리치자!';
     el.battleDmg.classList.remove('show');
+    el.battleHeroDmg.classList.remove('show');
+    el.battleHeroCv.classList.remove('hurt', 'lunge');
+    hiDPI(el.battleHeroCv, 96, 128);
+    hiDPI(el.battleMonCv, 106, 128);
     updateBattleHp();
+    updateHeroHpBar();
     paintAvatar(el.battleHeroCv, getProfile(), activeSlot, {});
     paintMonsterCanvas(el.battleMonCv, mon.id);
     el.veilBattle.classList.add('open');
@@ -2421,14 +3224,35 @@
       return;
     }
 
+    // 오답: 몬스터가 반격해서 내 HP가 줄어든다
     battle.wrong += 1;
     p.streak = 0;
+    const hitDmg = enemyHitDamage();
+    p.hp = Math.max(0, p.hp - hitDmg);
     save();
     renderStatus();
+    updateHeroHpBar();
     btn.classList.add('wrong');
     btn.disabled = true;
     setTimeout(() => { btn.classList.remove('wrong'); btn.disabled = false; }, 420);
     sfxWrong();
+    // 피격 연출: 빨간 플래시 + 흔들림 + -데미지 팝업 + 피격 효과음
+    setTimeout(sfxHurt, 110);
+    el.battleHeroCv.classList.remove('hurt');
+    void el.battleHeroCv.offsetWidth;
+    el.battleHeroCv.classList.add('hurt');
+    setTimeout(() => el.battleHeroCv.classList.remove('hurt'), 520);
+    el.battleHeroDmg.textContent = '-' + hitDmg + '!';
+    el.battleHeroDmg.classList.remove('show');
+    void el.battleHeroDmg.offsetWidth;
+    el.battleHeroDmg.classList.add('show');
+
+    if (p.hp <= 0) {
+      el.battleFb.textContent = '💔 HP가 모두 달아났어요...';
+      battle.locked = true;
+      setTimeout(() => { if (battle && !battle.ended) faintHero(); }, 480);
+      return;
+    }
 
     if (battle.wrong === 2) {
       const others = Array.prototype.slice.call(el.choices.querySelectorAll('.choice')).filter(b => b.dataset.val !== q.answer && b.style.opacity !== '0.28');
@@ -2437,10 +3261,42 @@
         pick.style.opacity = '0.28';
         pick.disabled = true;
       }
-      el.battleFb.textContent = '💡 하나 지워 줬어요! 이제 골라 보세요';
+      el.battleFb.textContent = '💔 반격! HP -' + hitDmg + ' · 💡 하나 지워 줬어요! 이제 골라 보세요';
     } else {
-      el.battleFb.textContent = '아쉬워요! 천천히 다시 골라 볼까요? 💪';
+      el.battleFb.textContent = '💔 몬스터의 반격! HP -' + hitDmg + ' · 천천히 다시 골라 볼까요?';
     }
+  }
+
+  // HP 0: 쓰러짐 모달
+  function faintHero() {
+    if (!battle || battle.ended) return;
+    battle.ended = true;
+    battle.fainting = true;
+    const p = getProfile();
+    p.hp = 0;
+    save();
+    renderStatus();
+    updateHeroHpBar();
+    sfxFaint();
+    el.battleTitle.textContent = '💫 기절!';
+    el.questionArea.classList.add('hidden');
+    el.modeRow.classList.add('hidden');
+    el.victoryBox.classList.add('hidden');
+    el.faintHpText.textContent = '❤️ HP 0 / ' + p.maxHp;
+    el.faintBox.classList.remove('hidden');
+  }
+
+  // 쓰러졌지만 골드·레벨 손실 없이 시작 마을로 귀환 + HP 풀회복
+  function returnToVillage() {
+    const p = getProfile();
+    p.hp = p.maxHp;
+    p.zone = 'village';
+    save();
+    closeBattle(false);
+    enterZone('village', true);
+    renderStatus();
+    banner('🏡 시작 마을로 귀환! ❤️ 체력이 가득 찼어요');
+    toast('🏡 시작 마을에서 체력을 회복했어요!', 2400);
   }
 
   function winBattle() {
@@ -2517,6 +3373,7 @@
     addChip('🪙 +' + gold);
     addChip('⭐ +' + exp);
     if (ups > 0) addChip('🎉 Lv.' + p.lv + ' 레벨 업!');
+    if (ups > 0) addChip('❤️ HP ' + p.maxHp + ' 풀회복!');
     if (unlockMsg) addChip(unlockMsg);
 
     el.vDrop.innerHTML = '';
@@ -2525,7 +3382,7 @@
       const card = document.createElement('div');
       card.className = 'dropcard';
       const cv = document.createElement('canvas');
-      cv.width = 112; cv.height = 140;
+      hiDPI(cv, 56, 70);
       const tmp = Object.assign({}, p, { equippedCostumes: Object.assign({}, p.equippedCostumes, { [dropItem.slot]: dropItem.id }) });
       paintAvatar(cv, tmp, activeSlot, {});
       card.appendChild(cv);
@@ -2564,8 +3421,11 @@
     battle = null;
     el.veilBattle.classList.remove('open');
     field.frozen = false;
-    el.battleHeroCv.classList.remove('lunge');
+    el.battleHeroCv.classList.remove('lunge', 'hurt');
     el.battleMonCv.classList.remove('hit');
+    el.battleHeroDmg.classList.remove('show');
+    el.battleDmg.classList.remove('show');
+    el.faintBox.classList.add('hidden');
     if (fled) toast('도망왔어요! 다시 도전해 봐요 💪');
   }
 
@@ -2582,7 +3442,7 @@
     card.className = 'ccard' + (owned ? ' own' : '') + (isEq ? ' eq' : '');
 
     const cv = document.createElement('canvas');
-    cv.width = 120; cv.height = 148;
+    hiDPI(cv, 60, 74);
     const tmp = Object.assign({}, p, {
       equippedCostumes: Object.assign({}, p.equippedCostumes, { [item.slot]: item.id })
     });
@@ -2649,6 +3509,7 @@
     const p = getProfile();
     el.dressCollect.textContent = '수집 ' + ownedCount(p) + '/' + TOTAL_COSTUMES;
     el.avatarName.textContent = p.name;
+    hiDPI(el.avatarCv, 176, 216);
     paintAvatar(el.avatarCv, p, activeSlot, {});
 
     el.slotTabs.innerHTML = '';
@@ -2883,6 +3744,8 @@
     el.veilShop.classList.remove('open');
     el.veilQuest.classList.remove('open');
     el.veilName.classList.remove('open');
+    el.faintBox.classList.add('hidden');
+    el.battleHeroCv.classList.remove('lunge', 'hurt');
     battle = null;
     field.frozen = false;
   }
@@ -2936,7 +3799,11 @@
     el.nameSave.addEventListener('click', saveName);
     el.nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveName(); });
 
-    el.battleFlee.addEventListener('click', () => closeBattle(true));
+    el.battleFlee.addEventListener('click', () => {
+      if (battle && battle.fainting) returnToVillage();
+      else closeBattle(true);
+    });
+    el.faintBtn.addEventListener('click', returnToVillage);
     el.vContinue.addEventListener('click', () => closeBattle(false));
     el.qSpeak.addEventListener('click', () => { if (battle && battle.q) speakText(battle.q.speak); });
 
@@ -2953,7 +3820,11 @@
       t.addEventListener('click', () => { shopTab = t.dataset.tab; renderShop(); });
     });
 
-    el.veilBattle.addEventListener('click', (e) => { if (e.target === el.veilBattle) closeBattle(true); });
+    el.veilBattle.addEventListener('click', (e) => {
+      if (e.target !== el.veilBattle) return;
+      if (battle && battle.fainting) returnToVillage();
+      else closeBattle(true);
+    });
     el.veilDress.addEventListener('click', (e) => { if (e.target === el.veilDress) closeDress(); });
     el.veilShop.addEventListener('click', (e) => { if (e.target === el.veilShop) closeShop(); });
     el.veilQuest.addEventListener('click', (e) => { if (e.target === el.veilQuest) closeQuest(); });
@@ -2967,8 +3838,13 @@
       handleTap(wx, wy);
     });
 
-    window.addEventListener('resize', () => setTimeout(resizeField, 60));
-    window.addEventListener('orientationchange', () => setTimeout(resizeField, 200));
+    const onViewportChange = (delay) => setTimeout(() => {
+      const raw = window.devicePixelRatio || 1;
+      if (raw !== dprRaw) { dprRaw = raw; dpr = getDPR(); refreshCanvasDPR(); }
+      else resizeField();
+    }, delay);
+    window.addEventListener('resize', () => onViewportChange(60));
+    window.addEventListener('orientationchange', () => onViewportChange(200));
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) { lastFrame = performance.now(); }
     });
@@ -2984,7 +3860,7 @@
     enterZone(p.zone || 'village', true);
     field.hintT = 4.5;
     requestAnimationFrame(loop);
-    requestAnimationFrame(resizeField);
+    requestAnimationFrame(() => resizeField());
   }
 
   boot();
