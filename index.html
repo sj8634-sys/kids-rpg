@@ -8836,12 +8836,12 @@
     if (petF.wt <= 0) {
       petF.wt = 1.4 + Math.random() * 1.9;
       const amp = 1 - sn * 0.72;
-      petF.wx = (Math.random() * 2 - 1) * (12 + Math.random() * 6) * amp;
-      petF.wy = (Math.random() * 2 - 1) * 7 * amp;
+      petF.wx = (Math.random() * 2 - 1) * (14 + Math.random() * 7) * amp;
+      petF.wy = (Math.random() * 2 - 1) * 8 * amp;
     }
     const petHalf = 15;
     const bodyHalf = mounted ? (p.mountType === 'dino' ? 68 : 64) : 0;
-    const closeDist = mounted ? bodyHalf + petHalf + 4 : 28;
+    const closeDist = mounted ? bodyHalf + petHalf + 4 : 30;
     const spread = mounted ? 16 * sn : 18 * sn;
     let tx = h.x + side * (closeDist + spread) + petF.wx;
     const ty = h.y + 2 + petF.wy - (h.vy || 0) * 0.16;
@@ -11482,6 +11482,7 @@
       preview: function (partId, cv) { if (cv) paintDinoPartPreview(cv, partId); return typeof DINO_PART_ART[partId] === 'function'; }
     },
     mount: function (type) { setMount(type); return getProfile().mountType; },
+    walkTo: function (x, y) { setTarget(x, y); return { x: field.hero.tx, y: field.hero.ty }; },
     petState: function () {
       const p = getProfile();
       const h = field.hero;
