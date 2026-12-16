@@ -2933,16 +2933,34 @@
     const W = cv.width, H = cv.height;
     g.clearRect(0, 0, W, H);
     const spr = getSpr(p, idx, opts.legFrame || 0);
-    const u = Math.min(W / 30, H / 42);
+    // v7: 전투 화면에서는 펫을 용사 바로 옆에 나란히 세워 가려지지 않게 한다.
+    const petId = (opts.withPet && p.equippedPet) ? p.equippedPet : '';
+    const base = Math.min(W / 30, H / 42);
+    const u = petId ? base * 0.78 : base;
     const dw = Math.round(28 * u), dh = Math.round(40 * u);
-    const x = Math.round((W - dw) / 2);
+    const ps = petId ? getPetSprite(petId) : null;
+    const pu = u * 0.95;
+    const pw = ps ? Math.round(ps.width * pu) : 0;
+    const ph = ps ? Math.round(ps.height * pu) : 0;
+    const gap = ps ? Math.round(u * 1.4) : 0;
+    const startX = Math.round((W - (dw + (ps ? gap + pw : 0))) / 2);
+    const x = startX;
     const y = Math.round(H - dh - (H - 40 * u) / 2 + (opts.dy || 0));
     g.imageSmoothingEnabled = false;
     g.fillStyle = 'rgba(0,0,0,0.13)';
     g.beginPath();
-    g.ellipse(W / 2, y + 35.5 * u, 9 * u, 2.6 * u, 0, 0, Math.PI * 2);
+    g.ellipse(x + dw / 2, y + 35.5 * u, 9 * u, 2.6 * u, 0, 0, Math.PI * 2);
     g.fill();
     g.drawImage(spr, x, y, dw, dh);
+    if (ps) {
+      const px = x + dw + gap;
+      const py = y + dh - ph;
+      g.fillStyle = 'rgba(0,0,0,0.13)';
+      g.beginPath();
+      g.ellipse(px + pw / 2, py + ph - 2, pw * 0.36, ph * 0.10, 0, 0, Math.PI * 2);
+      g.fill();
+      g.drawImage(ps, px, py, pw, ph);
+    }
   }
 
   /* ---------- pets (12x12 픽셀 스프라이트, 36 + 36종) ---------- */
@@ -5798,7 +5816,7 @@
     if (battle && el.veilBattle.classList.contains('open')) {
       hiDPI(el.battleHeroCv, 96, 128);
       hiDPI(el.battleMonCv, 106, 128);
-      paintAvatar(el.battleHeroCv, getProfile(), activeSlot, {});
+      paintAvatar(el.battleHeroCv, getProfile(), activeSlot, { withPet: true });
       paintMonsterCanvas(el.battleMonCv, battle.mon.id);
     }
     if (el.veilDress.classList.contains('open')) renderDress();
@@ -6019,17 +6037,6 @@
 
     drawShadow(g, h.x, h.y + 1, 12);
 
-    // 펫 (12×12 픽셀 스프라이트)
-    if (p.equippedPet) {
-      const ps = getPetSprite(p.equippedPet);
-      const pu = 2.0;
-      const pw = ps.width * pu, ph = ps.height * pu;
-      const side = h.face >= 0 ? -1 : 1;
-      const px = h.x + side * 26 - pw / 2;
-      const py = h.y - 36 + Math.sin(h.anim * 1.6) * 3;
-      g.drawImage(ps, px, py, pw, ph);
-    }
-
     g.save();
     if (h.face < 0) {
       g.translate(h.x * 2, 0);
@@ -6037,6 +6044,25 @@
     }
     g.drawImage(spr, h.x - dw / 2, h.y - 36 * u + bob, dw, dh);
     g.restore();
+
+    // v7: 펫(12×12 픽셀 스프라이트)은 용사 몸 뒤가 아니라 옆에, 용사 위 레이어로 그린다.
+    if (p.equippedPet) {
+      const ps = getPetSprite(p.equippedPet);
+      const pu = 2.4;
+      const pw = Math.round(ps.width * pu), ph = Math.round(ps.height * pu);
+      const side = h.face >= 0 ? -1 : 1;
+      const pcx = h.x + side * 40;
+      const pbot = h.y + 2;
+      const py = pbot - ph + Math.sin(h.anim * 1.6) * 2;
+      drawShadow(g, pcx, pbot, 8);
+      g.save();
+      if (h.face < 0) {
+        g.translate(pcx * 2, 0);
+        g.scale(-1, 1);
+      }
+      g.drawImage(ps, pcx - pw / 2, py, pw, ph);
+      g.restore();
+    }
   }
 
   function drawMonsterEntity(g, m) {
@@ -6455,7 +6481,7 @@
     hiDPI(el.battleMonCv, 106, 128);
     updateBattleHp();
     updateHeroHpBar();
-    paintAvatar(el.battleHeroCv, getProfile(), activeSlot, {});
+    paintAvatar(el.battleHeroCv, getProfile(), activeSlot, { withPet: true });
     paintMonsterCanvas(el.battleMonCv, mon.id);
     el.veilBattle.classList.add('open');
     nextBattleQuestion(true);
@@ -6732,7 +6758,7 @@
       wear.addEventListener('click', () => {
         p.equippedCostumes[dropItem.slot] = dropItem.id;
         save();
-        paintAvatar(el.battleHeroCv, p, activeSlot, {});
+        paintAvatar(el.battleHeroCv, p, activeSlot, { withPet: true });
         wear.textContent = '입었어요! ✨';
         wear.disabled = true;
         sfxCorrect();
@@ -8691,7 +8717,7 @@
       hiDPI(el.battleHeroCv, 96, 128);
       hiDPI(el.battleMonCv, 106, 128);
       updateBattleHp(); updateHeroHpBar();
-      paintAvatar(el.battleHeroCv, getProfile(), activeSlot, {});
+      paintAvatar(el.battleHeroCv, getProfile(), activeSlot, { withPet: true });
       paintMonsterCanvas(el.battleMonCv, 'slime_g');
       el.veilBattle.classList.add('open');
       showQuestion(fn(getProfile(), true));
