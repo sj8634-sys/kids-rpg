@@ -527,7 +527,15 @@
       .abtn.car.riding .badge { color: #86efac; }
     }
     #battleHeroCv.car-mode { image-rendering: auto; }
-    .car-ride-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mount-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mtab {
+      background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: 9px 4px;
+      font-family: 'Jua', sans-serif; font-size: 14px; color: var(--muted); cursor: pointer; line-height: 1.2;
+    }
+    .mtab.on { background: linear-gradient(180deg, #fff7d6, #ffe7a8); border-color: #f5c04a; color: #7c4a03; box-shadow: 0 0 0 2px rgba(245,192,74,.2); }
+    @media (prefers-color-scheme: dark) { .mtab.on { background: linear-gradient(180deg, #3a2f1a, #2c2414); border-color: #a16207; color: #fcd34d; } }
+    .car-ride-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+    .car-ride-row .ridebtn { font-size: 12px; padding: 8px 2px; }
     .ridebtn {
       background: var(--card2); border: 2px solid var(--line); border-radius: 12px; padding: 9px 4px;
       font-family: 'Jua', sans-serif; font-size: 13.5px; color: var(--muted); cursor: pointer; line-height: 1.2;
@@ -647,7 +655,7 @@
       <button class="abtn" id="openShop" type="button">🛍️ 상점</button>
       <button class="abtn" id="openQuest" type="button">📜 퀘스트 <span class="badge" id="questBadge"></span></button>
       <button class="abtn" id="openPuzzle" type="button">🧩 퍼즐 <span class="badge" id="puzzleBadge">Lv.2</span></button>
-      <button class="abtn car" id="openCar" type="button">🚗 자동차 <span class="badge" id="carBadge">꾸미기</span></button>
+      <button class="abtn car" id="openCar" type="button">🚙 탈것 <span class="badge" id="carBadge">꾸미기</span></button>
     </div>
   </div>
 
@@ -792,17 +800,22 @@
   </div>
 
 
-  <!-- ============ CAR (v8) ============ -->
+  <!-- ============ MOUNT: CAR / DINO (v9) ============ -->
   <div class="veil" id="veilCar">
     <div class="sheet car-sheet">
       <div class="sheet-head">
-        <div class="sheet-title">🚗 자동차 꾸미기</div>
+        <div class="sheet-title" id="mountTitle">🚙 탈것 꾸미기</div>
         <span class="chip gold" id="carGold">🪙 0</span>
         <button class="xbtn" id="carClose" type="button">✕</button>
       </div>
+      <div class="mount-tabs" id="mountTabs">
+        <button class="mtab on" data-mount="car" type="button">🚗 자동차 꾸미기</button>
+        <button class="mtab" data-mount="dino" type="button">🦕 공룡 꾸미기</button>
+      </div>
       <div class="car-ride-row">
-        <button class="ridebtn" id="carRideOn" type="button">🚗 자동차 타고 다니기</button>
         <button class="ridebtn" id="carRideOff" type="button">🚶 걸어 다니기</button>
+        <button class="ridebtn" id="carRideOn" type="button">🚗 자동차 타기</button>
+        <button class="ridebtn" id="dinoRideOn" type="button">🦕 공룡 타기</button>
       </div>
       <div class="car-stage" id="carStage">
         <canvas id="carBack" aria-hidden="true"></canvas>
@@ -822,7 +835,7 @@
           <button class="sizebtn" data-size="thin" type="button">가는</button>
           <button class="sizebtn on" data-size="mid" type="button">보통</button>
           <button class="sizebtn" data-size="thick" type="button">굵은</button>
-          <span class="carhint">윤곽선을 따라 색칠하거나 자유롭게 그려 보세요!</span>
+          <span class="carhint" id="carHint">윤곽선을 따라 색칠하거나 자유롭게 그려 보세요!</span>
         </div>
       </div>
       <div class="car-tabs" id="carTabs"></div>
@@ -3056,9 +3069,12 @@
 
   function paintAvatar(cv, p, idx, opts) {
     opts = opts || {};
-    const carMode = !!(opts.withPet && p.carRiding && p.carOwned);
-    if (cv.classList) cv.classList.toggle('car-mode', carMode);
+    const carMode = !!(opts.withPet && p.mountType === 'car' && p.carOwned);
+    const dinoMode = !!(opts.withPet && p.mountType === 'dino' && p.dinoOwned);
+    const mountMode = carMode || dinoMode;
+    if (cv.classList) cv.classList.toggle('car-mode', mountMode);
     if (carMode) { paintCarBattleAvatar(cv, p, idx); return; }
+    if (dinoMode) { paintDinoBattleAvatar(cv, p, idx); return; }
     const g = cv.getContext('2d');
     const W = cv.width, H = cv.height;
     g.clearRect(0, 0, W, H);
@@ -4740,12 +4756,15 @@
   }
 
 
-  /* ---------- car UI state ---------- */
+  /* ---------- mount UI state (car / dino) ---------- */
   let carTab = 'roof';
+  let dinoTab = 'head';
+  let mountTab = 'car';       // 'car' | 'dino' — 꾸미기 화면에서 지금 편집 중인 탈것
   let carTool = 'pencil';
   let carColor = CAR_COLORS[0].c;
   let carSize = 'mid';
   let carPadSlot = -1;
+  let carPadKind = '';
   let carPadReady = false;
   let carDrawingNow = false;
   let carLastPos = null;
@@ -4757,7 +4776,8 @@
     const base = carSize === 'thin' ? 5 : (carSize === 'thick' ? 16 : 10);
     return base * (carTool === 'eraser' ? 2.1 : 1);
   }
-  function paintPartPreview(cv, partId) {
+  function paintPartPreview(cv, partId, kind) {
+    if (kind === 'dino') { paintDinoPartPreview(cv, partId); return; }
     const g = cv.getContext('2d');
     const W = cv.width, H = cv.height;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -4784,7 +4804,8 @@
     if (!isBack) drawCarPartArt(g, partId, 1.1, {});
     g.restore();
   }
-  function drawCarOverlays(t) {
+  function drawMountOverlays(t) {
+    if (carPadKind === 'dino') { drawDinoOverlays(t); return; }
     if (!el.carBack || !el.carOverlay) return;
     const p = getProfile();
     const eq = p.carPartsEquipped || {};
@@ -4801,16 +4822,19 @@
     drawCarEquippedLayer(go, eq, 'front', t, {});
     go.restore();
   }
-  function makeCarPartCard(p, item) {
-    const owned = p.carPartsOwned.indexOf(item.id) >= 0;
-    const isEq = p.carPartsEquipped[item.slot] === item.id;
+  function makeCarPartCard(p, item, kind) {
+    const isDino = kind === 'dino';
+    const ownedList = isDino ? p.dinoPartsOwned : p.carPartsOwned;
+    const eqMap = isDino ? p.dinoPartsEquipped : p.carPartsEquipped;
+    const owned = ownedList.indexOf(item.id) >= 0;
+    const isEq = eqMap[item.slot] === item.id;
     const card = document.createElement('div');
     card.className = 'pcard' + (owned ? ' own' : '') + (isEq ? ' eq' : '');
     card.dataset.part = item.id;
     const cv = document.createElement('canvas');
     cv.width = 150; cv.height = 120;
     card.appendChild(cv);
-    paintPartPreview(cv, item.id);
+    paintPartPreview(cv, item.id, kind);
     const nm = document.createElement('div');
     nm.className = 'pname';
     nm.textContent = item.name;
@@ -4825,26 +4849,26 @@
     btn.textContent = isEq ? '떼기' : (owned ? '장착하기' : (item.price === 0 ? '공짜로 받기' : '🪙 ' + item.price + ' 구매'));
     btn.addEventListener('click', function () {
       const pp = getProfile();
-      if (pp.carPartsEquipped[item.slot] === item.id) {
-        pp.carPartsEquipped[item.slot] = '';
+      if (eqMap[item.slot] === item.id) {
+        eqMap[item.slot] = '';
         save();
         toast(item.name + ' 파츠를 뗐어요');
         renderCar();
         return;
       }
-      if (pp.carPartsOwned.indexOf(item.id) < 0) {
+      if (ownedList.indexOf(item.id) < 0) {
         if (pp.gold < item.price) {
           toast('🪙 골드가 부족해요! 몬스터를 물리쳐 모아요');
           sfxWrong();
           return;
         }
         pp.gold -= item.price;
-        pp.carPartsOwned.push(item.id);
+        ownedList.push(item.id);
         sfxChest();
       } else {
         playTone(660, 0.07, 'triangle', 0.07);
       }
-      pp.carPartsEquipped[item.slot] = item.id;
+      eqMap[item.slot] = item.id;
       save();
       renderStatus();
       renderCar();
@@ -4856,9 +4880,20 @@
   function renderCar() {
     if (!el.veilCar) return;
     const p = getProfile();
+    const isDino = mountTab === 'dino';
     el.carGold.textContent = '🪙 ' + p.gold;
-    el.carRideOn.classList.toggle('on', !!p.carRiding);
-    el.carRideOff.classList.toggle('on', !p.carRiding);
+    if (el.mountTabs) {
+      Array.prototype.forEach.call(el.mountTabs.querySelectorAll('.mtab'), function (b) {
+        b.classList.toggle('on', b.dataset.mount === mountTab);
+      });
+    }
+    if (el.carRideOn) el.carRideOn.classList.toggle('on', p.mountType === 'car');
+    if (el.dinoRideOn) el.dinoRideOn.classList.toggle('on', p.mountType === 'dino');
+    if (el.carRideOff) el.carRideOff.classList.toggle('on', p.mountType === 'none');
+    if (el.carPad) el.carPad.setAttribute('aria-label', isDino ? '공룡 색연필 그리기 캔버스' : '자동차 색연필 그리기 캔버스');
+    if (el.carHint) el.carHint.textContent = isDino
+      ? '공룡 윤곽선을 따라 색칠하거나 무늬를 자유롭게 그려 보세요!'
+      : '윤곽선을 따라 색칠하거나 자유롭게 그려 보세요!';
     el.carPencil.classList.toggle('on', carTool === 'pencil');
     el.carEraser.classList.toggle('on', carTool === 'eraser');
     el.carUndoBtn.disabled = carUndoStack.length === 0;
@@ -4879,36 +4914,45 @@
       b.classList.toggle('on', b.dataset.size === carSize);
     });
     // 카테고리 탭
+    const slots = isDino ? DINO_SLOTS : CAR_SLOTS;
+    const parts = isDino ? DINO_PARTS : CAR_PARTS;
+    const curTab = isDino ? dinoTab : carTab;
     el.carTabs.innerHTML = '';
-    CAR_SLOTS.forEach(function (s) {
+    slots.forEach(function (s) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'ctab' + (carTab === s.key ? ' on' : '');
+      b.className = 'ctab' + (curTab === s.key ? ' on' : '');
       b.dataset.slot = s.key;
       b.textContent = s.icon + ' ' + s.label;
-      b.addEventListener('click', function () { carTab = s.key; renderCar(); });
+      b.addEventListener('click', function () {
+        if (isDino) dinoTab = s.key; else carTab = s.key;
+        renderCar();
+      });
       el.carTabs.appendChild(b);
     });
     // 파츠 카드
     el.carPartsGrid.innerHTML = '';
-    CAR_PARTS.filter(function (it) { return it.slot === carTab; }).forEach(function (item) {
-      el.carPartsGrid.appendChild(makeCarPartCard(p, item));
+    parts.filter(function (it) { return it.slot === curTab; }).forEach(function (item) {
+      el.carPartsGrid.appendChild(makeCarPartCard(p, item, mountTab));
     });
-    drawCarOverlays(performance.now() / 1000);
+    drawMountOverlays(performance.now() / 1000);
   }
-  function drawDefaultCarOnPad() {
+  function drawDefaultOnPad() {
     const pad = el.carPad;
     const g = pad.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, CAR_PAD_W, CAR_PAD_H);
     g.save();
     g.scale(1.6, 1.6);
-    paintCarTemplate(g);
+    if (carPadKind === 'dino') paintDinoTemplate(g);
+    else paintCarTemplate(g);
     g.restore();
   }
   function loadCarPadForProfile() {
     const p = getProfile();
+    const kind = mountTab === 'dino' ? 'dino' : 'car';
     carPadSlot = activeSlot;
+    carPadKind = kind;
     carUndoStack = [];
     carPadReady = true;
     carDrawingNow = false;
@@ -4920,7 +4964,7 @@
     const g = pad.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, CAR_PAD_W, CAR_PAD_H);
-    const src = p.carDrawing || '';
+    const src = (kind === 'dino' ? p.dinoDrawing : p.carDrawing) || '';
     if (src) {
       const im = new Image();
       im.onload = function () {
@@ -4928,10 +4972,10 @@
         g.clearRect(0, 0, CAR_PAD_W, CAR_PAD_H);
         g.drawImage(im, 0, 0, CAR_PAD_W, CAR_PAD_H);
       };
-      im.onerror = function () { if (token === carPadToken) drawDefaultCarOnPad(); };
+      im.onerror = function () { if (token === carPadToken) drawDefaultOnPad(); };
       im.src = src;
     } else {
-      drawDefaultCarOnPad();
+      drawDefaultOnPad();
     }
   }
   function pushCarUndo() {
@@ -4942,9 +4986,13 @@
   }
   function commitCarDrawing() {
     const p = getProfile();
-    try { p.carDrawing = el.carPad.toDataURL('image/png'); } catch (e) {}
+    const kind = carPadKind === 'dino' ? 'dino' : 'car';
+    try {
+      if (kind === 'dino') p.dinoDrawing = el.carPad.toDataURL('image/png');
+      else p.carDrawing = el.carPad.toDataURL('image/png');
+    } catch (e) {}
     save();
-    getCarDrawingImage(p.carDrawing);
+    if (kind === 'dino') getDinoDrawingImage(p.dinoDrawing); else getCarDrawingImage(p.carDrawing);
     if (el.carUndoBtn) el.carUndoBtn.disabled = carUndoStack.length === 0;
   }
   function restorePadSnapshot(url, after) {
@@ -4965,19 +5013,22 @@
     const url = carUndoStack.pop();
     restorePadSnapshot(url, function () {
       const p = getProfile();
-      try { p.carDrawing = el.carPad.toDataURL('image/png'); } catch (e) {}
+      try {
+        if (carPadKind === 'dino') p.dinoDrawing = el.carPad.toDataURL('image/png');
+        else p.carDrawing = el.carPad.toDataURL('image/png');
+      } catch (e) {}
       save();
-      getCarDrawingImage(p.carDrawing);
+      if (carPadKind === 'dino') getDinoDrawingImage(p.dinoDrawing); else getCarDrawingImage(p.carDrawing);
       if (el.carUndoBtn) el.carUndoBtn.disabled = carUndoStack.length === 0;
       toast('↩️ 한 번 되돌렸어요');
     });
   }
   function carReset() {
     pushCarUndo();
-    drawDefaultCarOnPad();
+    drawDefaultOnPad();
     commitCarDrawing();
     renderCar();
-    toast('🖼️ 새 자동차 도화지로 바꿨어요 (되돌리기 가능)');
+    toast(carPadKind === 'dino' ? '🖼️ 새 공룡 도화지로 바꿨어요 (되돌리기 가능)' : '🖼️ 새 자동차 도화지로 바꿨어요 (되돌리기 가능)');
   }
   function drawCarStrokeSegment(a, b) {
     const g = el.carPad.getContext('2d');
@@ -5051,11 +5102,19 @@
     carDrawingNow = false;
     commitCarDrawing();
   }
+  function setMountTab(kind) {
+    const next = kind === 'dino' ? 'dino' : 'car';
+    if (mountTab === next && carPadReady && carPadSlot === activeSlot) { renderCar(); return; }
+    mountTab = next;
+    loadCarPadForProfile();
+    renderCar();
+  }
   function openCar() {
     field.frozen = true;
-    if (!carTab) carTab = 'roof';
+    const p = getProfile();
+    if (p.mountType === 'dino' || p.mountType === 'car') mountTab = p.mountType;
+    if (carPadSlot !== activeSlot || !carPadReady || carPadKind !== mountTab) loadCarPadForProfile();
     el.veilCar.classList.add('open');
-    if (carPadSlot !== activeSlot || !carPadReady) loadCarPadForProfile();
     carTool = 'pencil';
     renderCar();
   }
@@ -5065,46 +5124,37 @@
     field.frozen = false;
     renderStatus();
   }
-  function setCarRiding(on) {
+  function setMount(type) {
     const p = getProfile();
-    if (on && !p.carOwned) { toast('자동차가 아직 없어요'); return; }
-    p.carRiding = !!on;
+    const next = (type === 'car' || type === 'dino') ? type : 'none';
+    if (next === 'car' && !p.carOwned) { toast('자동차가 아직 없어요'); return; }
+    if (next === 'dino' && !p.dinoOwned) { toast('공룡 탈것이 아직 없어요'); return; }
+    p.mountType = next;
+    p.carRiding = next === 'car';
+    if (typeof resetPetFollower === 'function') resetPetFollower();
     save();
     closeCar();
-    if (on) toast('🚗 자동차를 타고 펫과 함께 출발!', 1600);
+    if (next === 'car') toast('🚗 자동차를 타고 펫과 함께 출발!', 1600);
+    else if (next === 'dino') toast('🦕 공룡을 타고 펫과 함께 출발!', 1600);
     else toast('🚶 걸어서 모험해요!', 1400);
   }
+  function setCarRiding(on) { setMount(on ? 'car' : 'none'); }
 
-  /* ---------- 필드: 자동차 타고 이동 ---------- */
+  /* ---------- 필드: 탈것 타고 이동 ---------- */
   function drawRidingHeroOnField(g, p, h) {
     const t = performance.now() / 1000;
     const moving = !!h.moving;
     const anim = h.anim || 0;
-    const CW = 120;
+    const isDino = p.mountType === 'dino' && p.dinoOwned;
+    const CW = isDino ? 128 : 120;
     const bob = moving ? Math.abs(Math.sin(anim * 1.5)) * 1.6 : Math.sin(anim) * 0.9;
     const groundY = h.y + 4 + bob;
-    drawShadow(g, h.x, h.y + 2, 46);
+    drawShadow(g, h.x, h.y + 2, isDino ? 50 : 46);
     g.save();
     if (h.face < 0) { g.translate(h.x * 2, 0); g.scale(-1, 1); }
-    drawCarScene(g, p, h.x, groundY, CW, t, { hero: true, idx: activeSlot, moving: moving, anim: anim });
+    if (isDino) drawDinoScene(g, p, h.x, groundY, CW, t, { hero: true, idx: activeSlot, moving: moving, anim: anim });
+    else drawCarScene(g, p, h.x, groundY, CW, t, { hero: true, idx: activeSlot, moving: moving, anim: anim });
     g.restore();
-    // 펫은 자동차 옆에 나란히 함께 따라온다
-    if (p.equippedPet) {
-      const ps = getPetSprite(p.equippedPet);
-      const pu = 2.4;
-      const pw = Math.round(ps.width * pu), ph = Math.round(ps.height * pu);
-      const side = h.face >= 0 ? -1 : 1;
-      let pcx = h.x + side * (CW / 2 + 16);
-      pcx = Math.max(14 + pw / 2, Math.min(WORLD.w - 14 - pw / 2, pcx));
-      const pbot = h.y + 3;
-      const py = pbot - ph + Math.sin(anim * 1.6 + 1) * 2;
-      drawShadow(g, pcx, pbot, 8);
-      g.save();
-      if (h.face < 0) { g.translate(pcx * 2, 0); g.scale(-1, 1); }
-      g.imageSmoothingEnabled = false;
-      g.drawImage(ps, Math.round(pcx - pw / 2), py, pw, ph);
-      g.restore();
-    }
   }
 
   /* ---------- 전투 화면: 자동차 탄 용사 + 펫 ---------- */
@@ -5121,6 +5171,1045 @@
     g.fillStyle = 'rgba(0,0,0,0.14)';
     g.beginPath(); g.ellipse(cx, groundY - H * 0.008, carW * 0.38, H * 0.022, 0, 0, Math.PI * 2); g.fill();
     drawCarScene(g, p, cx, groundY, carW, t, { hero: true, idx: idx, moving: false, anim: 0 });
+    if (hasPet) {
+      const ps = getPetSprite(p.equippedPet);
+      const ph = H * 0.22;
+      const pw = ps.width / ps.height * ph;
+      const px = W - pw - W * 0.02;
+      const py = groundY - ph;
+      g.fillStyle = 'rgba(0,0,0,0.14)';
+      g.beginPath(); g.ellipse(px + pw / 2, groundY - 2, pw * 0.36, ph * 0.10, 0, 0, Math.PI * 2); g.fill();
+      g.imageSmoothingEnabled = false;
+      g.drawImage(ps, px, py, pw, ph);
+      g.imageSmoothingEnabled = true;
+    }
+  }
+
+  /* =========================================================
+     DINO MOUNT (v9): 색연필 공룡 · 꾸미기 파츠 50종 · 공룡 타고 사냥
+     ========================================================= */
+  const DINO_W = 300, DINO_H = 240;
+  const DINO_GROUND = 220;
+  const DINO_SLOTS = [
+    { key: 'head', label: '머리/뿔', icon: '👑' },
+    { key: 'saddle', label: '등/안장', icon: '🐴' },
+    { key: 'wing', label: '날개', icon: '🪽' },
+    { key: 'tail', label: '꼬리', icon: '✨' },
+    { key: 'neck', label: '목걸이', icon: '📿' }
+  ];
+  const DINO_PARTS = [
+    // 👑 머리/뿔 (10)
+    { id: 'dino_flower_crown', name: '꽃 화관', slot: 'head', price: 0 },
+    { id: 'dino_crown_gold', name: '황금 왕관', slot: 'head', price: 30 },
+    { id: 'dino_horn_unicorn', name: '유니콘 뿔', slot: 'head', price: 25 },
+    { id: 'dino_helmet_viking', name: '바이킹 투구', slot: 'head', price: 35 },
+    { id: 'dino_hat_wizard', name: '마법사 모자', slot: 'head', price: 30 },
+    { id: 'dino_hat_party', name: '파티 고깔모자', slot: 'head', price: 15 },
+    { id: 'dino_bow_head', name: '리본 머리핀', slot: 'head', price: 10 },
+    { id: 'dino_helmet_knight', name: '기사 투구', slot: 'head', price: 40 },
+    { id: 'dino_cap_pilot', name: '조종사 모자', slot: 'head', price: 20 },
+    { id: 'dino_halo', name: '천사 고리', slot: 'head', price: 45 },
+    // 🐴 등/안장 (10)
+    { id: 'dino_saddle_simple', name: '하늘빛 안장', slot: 'saddle', price: 0 },
+    { id: 'dino_saddle_rainbow', name: '무지개 안장', slot: 'saddle', price: 30 },
+    { id: 'dino_saddle_knight', name: '기사 안장', slot: 'saddle', price: 40 },
+    { id: 'dino_saddle_star', name: '별빛 안장', slot: 'saddle', price: 20 },
+    { id: 'dino_saddle_royal', name: '왕실 쿠션', slot: 'saddle', price: 45 },
+    { id: 'dino_saddle_cloud', name: '구름 안장', slot: 'saddle', price: 25 },
+    { id: 'dino_saddle_flower', name: '꽃밭 안장', slot: 'saddle', price: 20 },
+    { id: 'dino_saddle_rocket', name: '로켓 안장', slot: 'saddle', price: 35 },
+    { id: 'dino_saddle_candy', name: '사탕 안장', slot: 'saddle', price: 15 },
+    { id: 'dino_saddle_flag', name: '무지개 깃발 안장', slot: 'saddle', price: 25 },
+    // 🪽 날개 (10)
+    { id: 'dino_wing_dragon', name: '드래곤 날개', slot: 'wing', price: 0 },
+    { id: 'dino_wing_angel', name: '천사 날개', slot: 'wing', price: 20 },
+    { id: 'dino_wing_butterfly', name: '나비 날개', slot: 'wing', price: 20 },
+    { id: 'dino_rocket_pack', name: '로켓 팩', slot: 'wing', price: 35 },
+    { id: 'dino_wing_bat', name: '박쥐 날개', slot: 'wing', price: 30 },
+    { id: 'dino_wing_fairy', name: '요정 날개', slot: 'wing', price: 15 },
+    { id: 'dino_wing_ice', name: '얼음 날개', slot: 'wing', price: 35 },
+    { id: 'dino_wing_flame', name: '불꽃 날개', slot: 'wing', price: 40 },
+    { id: 'dino_wing_metal', name: '기계 날개', slot: 'wing', price: 45 },
+    { id: 'dino_wing_rainbow', name: '무지개 날개', slot: 'wing', price: 50 },
+    // ✨ 꼬리/이펙트 (10)
+    { id: 'dino_tail_ribbon', name: '리본 꼬리', slot: 'tail', price: 0 },
+    { id: 'dino_tail_flame', name: '불꽃 꼬리', slot: 'tail', price: 35 },
+    { id: 'dino_tail_star', name: '별빛 꼬리', slot: 'tail', price: 25 },
+    { id: 'dino_tail_rainbow', name: '무지개 꼬리', slot: 'tail', price: 30 },
+    { id: 'dino_tail_sparkle', name: '반짝이 꼬리', slot: 'tail', price: 20 },
+    { id: 'dino_tail_bubble', name: '비눗방울 꼬리', slot: 'tail', price: 20 },
+    { id: 'dino_tail_lightning', name: '번개 꼬리', slot: 'tail', price: 40 },
+    { id: 'dino_tail_blossom', name: '벚꽃 꼬리', slot: 'tail', price: 25 },
+    { id: 'dino_tail_rocket', name: '로켓 꼬리', slot: 'tail', price: 40 },
+    { id: 'dino_tail_heart', name: '하트 꼬리', slot: 'tail', price: 15 },
+    // 📿 앞/목걸이 (10)
+    { id: 'dino_neck_bell', name: '방울 목걸이', slot: 'neck', price: 0 },
+    { id: 'dino_neck_scarf', name: '빨간 목도리', slot: 'neck', price: 15 },
+    { id: 'dino_neck_ribbon', name: '리본 넥타이', slot: 'neck', price: 10 },
+    { id: 'dino_neck_shades', name: '선글라스', slot: 'neck', price: 20 },
+    { id: 'dino_neck_medal', name: '용사 훈장', slot: 'neck', price: 25 },
+    { id: 'dino_neck_lei', name: '꽃 목걸이', slot: 'neck', price: 20 },
+    { id: 'dino_neck_bowtie', name: '나비넥타이', slot: 'neck', price: 15 },
+    { id: 'dino_neck_scarf_star', name: '별무늬 스카프', slot: 'neck', price: 30 },
+    { id: 'dino_neck_gold', name: '황금 목걸이', slot: 'neck', price: 45 },
+    { id: 'dino_neck_bandana', name: '두건', slot: 'neck', price: 15 }
+  ];
+  const DINO_PART_BY_ID = {};
+  DINO_PARTS.forEach(function (it) { DINO_PART_BY_ID[it.id] = it; });
+  const DINO_TOTAL_PARTS = DINO_PARTS.length;
+
+  /* ---------- dino drawing helpers (canonical 300×240) ---------- */
+  function dinoTailSubpath(g) {
+    g.moveTo(94, 122);
+    g.bezierCurveTo(62, 118, 32, 104, 12, 78);
+    g.bezierCurveTo(24, 108, 52, 150, 80, 178);
+    g.closePath();
+  }
+  function dinoTailPath(g) {
+    g.beginPath();
+    dinoTailSubpath(g);
+  }
+  function dinoSpike(g, x, y, w, h, fill, stroke) {
+    g.beginPath();
+    g.moveTo(x - w / 2, y);
+    g.quadraticCurveTo(x - w * 0.12, y - h * 1.15, x + w * 0.05, y - h);
+    g.quadraticCurveTo(x + w * 0.18, y - h * 0.5, x + w / 2, y);
+    g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke(); }
+  }
+  function paintDinoTemplate(g) {
+    const body = '#7ed957', bodyHi = '#a8ef7e', bodyLo = '#4fb34a';
+    const belly = '#dcf7c4', outline = '#2f6b3a', dark = '#3f9a48', spike = '#3fa860';
+    // 등 가시 (몸 뒤)
+    [[98, 112, 18, 12], [122, 104, 20, 14], [148, 100, 22, 15], [174, 104, 20, 13]].forEach(function (s) {
+      dinoSpike(g, s[0], s[1], s[2], s[3], spike, outline);
+    });
+    // 먼 다리
+    carRR(g, 86, 186, 22, 30, 10, dark, outline, 3);
+    carEll(g, 97, 214, 15, 7, 0, dark, outline, 2.6);
+    carRR(g, 156, 186, 22, 30, 10, dark, outline, 3);
+    carEll(g, 167, 214, 15, 7, 0, dark, outline, 2.6);
+    // 꼬리
+    dinoTailPath(g);
+    g.fillStyle = body; g.fill();
+    g.save(); dinoTailPath(g); g.clip();
+    const r1 = mulberry32(21); g.lineCap = 'round';
+    for (let i = 0; i < 16; i++) {
+      const x = 12 + r1() * 84, y = 78 + r1() * 96;
+      g.globalAlpha = 0.12 + r1() * 0.10; g.strokeStyle = r1() < 0.5 ? bodyHi : bodyLo; g.lineWidth = 4 + r1() * 4;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 12 + r1() * 12, y - 7 - r1() * 6); g.stroke();
+    }
+    g.restore();
+    dinoTailPath(g);
+    g.strokeStyle = outline; g.lineWidth = 3.4; g.lineJoin = 'round'; g.stroke();
+    // 꼬리 가시
+    dinoSpike(g, 46, 108, 13, 9, spike, outline);
+    dinoSpike(g, 28, 94, 11, 8, spike, outline);
+    // 가까운 다리
+    carRR(g, 108, 182, 28, 34, 12, body, outline, 3.4);
+    carEll(g, 122, 214, 17, 8, 0, body, outline, 3);
+    carLine(g, 118, 215, 118, 210, outline, 2);
+    carLine(g, 126, 215, 126, 210, outline, 2);
+    carRR(g, 180, 184, 28, 32, 12, body, outline, 3.4);
+    carEll(g, 194, 214, 17, 8, 0, body, outline, 3);
+    carLine(g, 190, 215, 190, 210, outline, 2);
+    carLine(g, 198, 215, 198, 210, outline, 2);
+    // 몸통
+    g.beginPath(); g.ellipse(138, 150, 74, 50, 0, 0, Math.PI * 2);
+    g.fillStyle = body; g.fill();
+    g.save();
+    g.beginPath(); g.ellipse(138, 150, 74, 50, 0, 0, Math.PI * 2); g.clip();
+    const r2 = mulberry32(37); g.lineCap = 'round';
+    for (let i = 0; i < 26; i++) {
+      const x = 64 + r2() * 148, y = 100 + r2() * 100;
+      g.globalAlpha = 0.10 + r2() * 0.10; g.strokeStyle = r2() < 0.5 ? bodyHi : bodyLo; g.lineWidth = 4 + r2() * 5;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14 + r2() * 14, y - 8 - r2() * 7); g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.beginPath(); g.ellipse(170, 172, 42, 28, -0.18, 0, Math.PI * 2);
+    g.fillStyle = belly; g.fill();
+    g.restore();
+    g.beginPath(); g.ellipse(138, 150, 74, 50, 0, 0, Math.PI * 2);
+    g.strokeStyle = outline; g.lineWidth = 3.6; g.lineJoin = 'round'; g.stroke();
+    // 목
+    g.beginPath();
+    g.moveTo(168, 122);
+    g.quadraticCurveTo(190, 102, 208, 66);
+    g.lineTo(250, 80);
+    g.quadraticCurveTo(226, 122, 208, 164);
+    g.closePath();
+    g.fillStyle = body; g.fill();
+    g.strokeStyle = outline; g.lineWidth = 3.4; g.lineJoin = 'round'; g.stroke();
+    // 머리
+    carEll(g, 274, 82, 22, 17, 0.08, body, outline, 3.4);
+    carEll(g, 240, 70, 38, 31, -0.06, body, outline, 3.6);
+    // 얼굴: 눈
+    carCirc(g, 222, 64, 5.5, '#ffffff', outline, 2);
+    carCirc(g, 223, 65, 3, '#1f2937');
+    carCirc(g, 250, 64, 9, '#ffffff', outline, 2.4);
+    carCirc(g, 252, 65, 5, '#1f2937');
+    carCirc(g, 253.6, 63.2, 2, '#ffffff');
+    carEll(g, 258, 84, 6.5, 3.5, 0, 'rgba(244,114,182,0.42)');
+    carEll(g, 220, 76, 4.5, 2.6, 0, 'rgba(244,114,182,0.35)');
+    // 콧구멍 & 미소
+    carCirc(g, 287, 76, 2.2, outline);
+    g.beginPath(); g.moveTo(262, 92); g.quadraticCurveTo(276, 99, 292, 88);
+    g.strokeStyle = outline; g.lineWidth = 3; g.lineCap = 'round'; g.stroke();
+    // 눈썹
+    g.beginPath(); g.moveTo(244, 51); g.quadraticCurveTo(252, 47, 259, 51);
+    g.strokeStyle = outline; g.lineWidth = 2.2; g.lineCap = 'round'; g.stroke();
+    // 안장 자리 · 배 점선 가이드
+    g.save();
+    g.setLineDash([7, 6]);
+    g.strokeStyle = 'rgba(47,107,58,0.42)'; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(134, 106, 40, 12, 0, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.ellipse(170, 172, 40, 26, -0.18, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+  let defaultDinoCv = null;
+  function getDefaultDinoCanvas() {
+    if (defaultDinoCv) return defaultDinoCv;
+    const cv = document.createElement('canvas');
+    cv.width = 480; cv.height = 384;
+    const g = cv.getContext('2d');
+    g.scale(1.6, 1.6);
+    paintDinoTemplate(g);
+    defaultDinoCv = cv;
+    return cv;
+  }
+  const dinoImgState = { src: '', img: null, ready: false };
+  function getDinoDrawingImage(src) {
+    if (!src) return null;
+    if (dinoImgState.src !== src) {
+      dinoImgState.src = src; dinoImgState.img = null; dinoImgState.ready = false;
+      const im = new Image();
+      im.onload = function () {
+        if (dinoImgState.src !== src) return;
+        dinoImgState.img = im; dinoImgState.ready = true;
+        if (typeof el !== 'undefined' && el && el.veilBattle && el.veilBattle.classList.contains('open') && battle) {
+          paintAvatar(el.battleHeroCv, getProfile(), activeSlot, { withPet: true });
+        }
+      };
+      im.onerror = function () { if (dinoImgState.src === src) dinoImgState.ready = false; };
+      im.src = src;
+      return null;
+    }
+    return dinoImgState.ready ? dinoImgState.img : null;
+  }
+  function drawDinoBodyImage(g, src) {
+    const im = getDinoDrawingImage(src || '');
+    if (im) g.drawImage(im, 0, 0, DINO_W, DINO_H);
+    else g.drawImage(getDefaultDinoCanvas(), 0, 0, DINO_W, DINO_H);
+  }
+  // 꼬리 흔들림 + 걷는 다리 애니메이션 (그린 그림을 그대로 조각내어 움직인다)
+  function drawDinoBodyAnimated(g, p, t, st) {
+    const im = getDinoDrawingImage((p && p.dinoDrawing) || '') || getDefaultDinoCanvas();
+    const moving = !!(st && st.moving);
+    const anim = (st && st.anim) || 0;
+    const step = moving ? Math.sin(anim * 2) : 0;
+    const tailWag = Math.sin((t || 0) * 2.6 + anim * 0.5) * 0.11 + (moving ? Math.sin(anim) * 0.05 : 0);
+    // 몸통 + 머리 (꼬리·다리 영역은 비워 둔다)
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, DINO_W, DINO_H);
+    dinoTailSubpath(g);
+    g.rect(80, 180, 62, 60);
+    g.rect(154, 180, 62, 60);
+    g.clip('evenodd');
+    g.drawImage(im, 0, 0, DINO_W, DINO_H);
+    g.restore();
+    // 꼬리 (뿌리를 축으로 살랑살랑)
+    g.save();
+    g.beginPath(); dinoTailPath(g); g.clip();
+    g.translate(88, 156); g.rotate(tailWag); g.translate(-88, -156);
+    g.drawImage(im, 0, 0, DINO_W, DINO_H);
+    g.restore();
+    // 다리 (앞뒤 번갈아 걷기)
+    const legs = [
+      { x: 80, y: 180, w: 62, h: 60, px: 122, py: 192, a: step * 0.11, up: Math.max(0, step) * 3 },
+      { x: 154, y: 180, w: 62, h: 60, px: 194, py: 192, a: -step * 0.11, up: Math.max(0, -step) * 3 }
+    ];
+    for (let i = 0; i < legs.length; i++) {
+      const L = legs[i];
+      g.save();
+      g.beginPath(); g.rect(L.x, L.y, L.w, L.h); g.clip();
+      g.translate(L.px, L.py); g.rotate(L.a); g.translate(-L.px, -L.py);
+      g.translate(0, -L.up);
+      g.drawImage(im, 0, 0, DINO_W, DINO_H);
+      g.restore();
+    }
+  }
+
+  /* ---------- 공룡 꾸미기 파츠 공용 헬퍼 ---------- */
+  function dinoFeatherWing(g, baseX, baseY, colors, outline) {
+    for (let i = 5; i >= 0; i--) {
+      const ang = (-165 + i * 13) * Math.PI / 180;
+      const len = 92 - i * 7;
+      const cx = baseX + Math.cos(ang) * len * 0.5;
+      const cy = baseY + Math.sin(ang) * len * 0.5;
+      g.save(); g.translate(cx, cy); g.rotate(ang);
+      g.beginPath(); g.ellipse(0, 0, len * 0.5, 10, 0, 0, Math.PI * 2);
+      g.fillStyle = Array.isArray(colors) ? colors[i % colors.length] : colors; g.fill();
+      if (outline) { g.strokeStyle = outline; g.lineWidth = 2.2; g.stroke(); }
+      g.restore();
+    }
+    const tipA = (-150) * Math.PI / 180;
+    const tx = baseX + Math.cos(tipA) * 70, ty = baseY + Math.sin(tipA) * 70;
+    g.save(); g.translate(tx, ty); g.rotate(tipA);
+    g.beginPath(); g.ellipse(0, 0, 34, 8, 0, 0, Math.PI * 2);
+    g.fillStyle = '#ffffff'; g.fill();
+    if (outline) { g.strokeStyle = outline; g.lineWidth = 2; g.stroke(); }
+    g.restore();
+  }
+  function dinoFeatherPair(g, colors, colorsFar, outline) {
+    g.save(); g.translate(168, 116); g.scale(0.76, 0.76); g.translate(-152, -106);
+    dinoFeatherWing(g, 152, 106, colorsFar || colors, outline || '#64748b');
+    g.restore();
+    dinoFeatherWing(g, 152, 106, colors, outline || '#64748b');
+  }
+  function dinoSaddlePath(g) {
+    g.beginPath();
+    g.moveTo(94, 104);
+    g.quadraticCurveTo(134, 86, 174, 104);
+    g.quadraticCurveTo(180, 128, 166, 134);
+    g.quadraticCurveTo(134, 124, 102, 134);
+    g.quadraticCurveTo(88, 128, 94, 104);
+    g.closePath();
+  }
+  function dinoSaddleFill(g, fill, trim, lw) {
+    dinoSaddlePath(g);
+    g.fillStyle = fill; g.fill();
+    if (trim) { g.strokeStyle = trim; g.lineWidth = lw || 3.2; g.lineJoin = 'round'; g.stroke(); }
+  }
+  function dinoStrap(g, color) {
+    g.save();
+    g.strokeStyle = color; g.lineWidth = 7; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(136, 124); g.quadraticCurveTo(146, 158, 134, 192); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(135, 126); g.quadraticCurveTo(145, 158, 133, 190); g.stroke();
+    carRR(g, 128, 156, 14, 10, 3, '#fde047', '#92400e', 2);
+    g.restore();
+  }
+  function dinoCollar(g, color, stroke, dots) {
+    g.save();
+    g.translate(207, 115); g.rotate(0.57);
+    carRR(g, -27, -6, 54, 12, 6, color, stroke, 2.6);
+    if (dots) {
+      for (let i = -2; i <= 2; i++) carCirc(g, i * 9, 0, 2.4, dots);
+    }
+    g.restore();
+  }
+
+  /* ---------- 50종 공룡 파츠 아트 ---------- */
+  const DINO_PART_ART = {
+    /* ===== 👑 머리/뿔 ===== */
+    dino_flower_crown: function (g, t) {
+      const cols = ['#f472b6', '#facc15', '#ffffff', '#fb923c', '#a78bfa'];
+      const pos = [[202, 46], [216, 34], [233, 28], [250, 29], [266, 38]];
+      g.save(); g.strokeStyle = '#15803d'; g.lineWidth = 3; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(198, 52); g.quadraticCurveTo(234, 16, 270, 44); g.stroke(); g.restore();
+      pos.forEach(function (p, i) {
+        const c = cols[i % cols.length];
+        g.save(); g.translate(p[0], p[1]);
+        for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; carEll(g, Math.cos(a) * 6, Math.sin(a) * 6, 5, 4, a, c, 'rgba(120,60,20,.35)', 1.4); }
+        carCirc(g, 0, 0, 4, '#fde047', '#b45309', 1.5); g.restore();
+      });
+      carSpark(g, 274, 24, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+    },
+    dino_crown_gold: function (g, t) {
+      g.save();
+      carPoly(g, [[206, 44], [202, 14], [220, 28], [234, 8], [248, 28], [266, 14], [262, 44]], '#fbbf24', '#92400e', 3);
+      carRR(g, 206, 40, 56, 10, 4, '#f59e0b', '#92400e', 2.5);
+      carCirc(g, 234, 26, 4.5, '#ef4444', '#7f1d1d', 1.6);
+      carCirc(g, 216, 34, 3.2, '#38bdf8', '#0369a1', 1.4);
+      carCirc(g, 252, 34, 3.2, '#22c55e', '#15803d', 1.4);
+      carSpark(g, 234, 6, 5, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+      g.restore();
+    },
+    dino_horn_unicorn: function (g, t) {
+      g.save();
+      carPoly(g, [[248, 46], [262, 42], [276, 4]], '#fef3c7', '#b45309', 3);
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 2.2; g.lineCap = 'round';
+      for (let i = 0; i < 4; i++) { const y = 38 - i * 8; g.beginPath(); g.moveTo(252 + i * 1.5, y); g.lineTo(266 + i * 2.2, y - 5); g.stroke(); }
+      carSpark(g, 278, 2, 5, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+      carSpark(g, 268, 16, 3.5, '#fde68a', 0.7);
+      g.restore();
+    },
+    dino_helmet_viking: function (g, t) {
+      g.save();
+      g.beginPath(); g.moveTo(208, 44); g.quadraticCurveTo(184, 38, 180, 12); g.quadraticCurveTo(198, 26, 214, 34); g.closePath();
+      g.fillStyle = '#fef3c7'; g.fill(); g.strokeStyle = '#92400e'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
+      g.beginPath(); g.moveTo(268, 44); g.quadraticCurveTo(292, 36, 296, 12); g.quadraticCurveTo(278, 26, 262, 34); g.closePath();
+      g.fillStyle = '#fef3c7'; g.fill(); g.strokeStyle = '#92400e'; g.stroke();
+      g.beginPath(); g.arc(240, 66, 38, Math.PI, Math.PI * 2); g.closePath();
+      g.fillStyle = '#94a3b8'; g.fill(); g.strokeStyle = '#334155'; g.lineWidth = 3; g.stroke();
+      carRR(g, 202, 60, 76, 10, 4, '#cbd5e1', '#334155', 2.5);
+      carCirc(g, 240, 38, 5, '#fbbf24', '#92400e', 1.8);
+      g.restore();
+    },
+    dino_hat_wizard: function (g, t) {
+      const sway = Math.sin(t * 2) * 2;
+      g.save();
+      carEll(g, 238, 42, 46, 10, 0, '#6d28d9', '#3b0764', 3);
+      g.beginPath();
+      g.moveTo(206, 42); g.quadraticCurveTo(226, 10, 250 + sway, 2); g.quadraticCurveTo(258, 18, 272, 42); g.closePath();
+      g.fillStyle = '#7c3aed'; g.fill(); g.strokeStyle = '#3b0764'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+      carStar(g, 234, 26, 6, 2.6, 5, 0, '#fde047', '#b45309', 1.4);
+      carStar(g, 254, 34, 4.5, 2, 5, 0.3, '#f9a8d4', '#9d174d', 1.2);
+      carCirc(g, 250 + sway, 3, 4, '#fde047', '#b45309', 1.5);
+      g.restore();
+    },
+    dino_hat_party: function (g, t) {
+      const sway = Math.sin(t * 2) * 1.5;
+      g.save();
+      g.beginPath(); g.moveTo(210, 42); g.lineTo(240 + sway, 2); g.lineTo(270, 42); g.closePath();
+      g.fillStyle = '#f472b6'; g.fill(); g.strokeStyle = '#9d174d'; g.lineWidth = 2.8; g.stroke();
+      g.save(); g.beginPath(); g.moveTo(210, 42); g.lineTo(240 + sway, 2); g.lineTo(270, 42); g.closePath(); g.clip();
+      g.strokeStyle = '#fde047'; g.lineWidth = 6;
+      for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(208 + i * 16, 44); g.lineTo(228 + i * 16, 10); g.stroke(); }
+      g.restore();
+      carCirc(g, 240 + sway, 2, 5, '#fde047', '#b45309', 1.8);
+      g.restore();
+    },
+    dino_bow_head: function (g, t) {
+      g.save(); g.translate(214, 36);
+      carPoly(g, [[0, 0], [-22, -12], [-22, 12]], '#f472b6', '#9d174d', 2.6);
+      carPoly(g, [[0, 0], [22, -12], [22, 12]], '#f472b6', '#9d174d', 2.6);
+      carCirc(g, 0, 0, 7, '#fb7185', '#9d174d', 2.4);
+      carEll(g, -12, -3, 5, 2, -0.4, 'rgba(255,255,255,.6)');
+      carEll(g, 12, -3, 5, 2, 0.4, 'rgba(255,255,255,.6)');
+      carSpark(g, 26, -14, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+      g.restore();
+    },
+    dino_helmet_knight: function (g, t) {
+      g.save();
+      g.beginPath(); g.moveTo(238, 22); g.quadraticCurveTo(214, 4, 196, 18); g.quadraticCurveTo(214, 20, 228, 34); g.closePath();
+      g.fillStyle = '#ef4444'; g.fill(); g.strokeStyle = '#7f1d1d'; g.lineWidth = 2.4; g.stroke();
+      g.beginPath(); g.arc(240, 66, 40, Math.PI, Math.PI * 2); g.closePath();
+      g.fillStyle = '#cbd5e1'; g.fill(); g.strokeStyle = '#475569'; g.lineWidth = 3; g.stroke();
+      carRR(g, 210, 54, 58, 12, 5, '#334155', '#1e293b', 2.2);
+      carLine(g, 222, 60, 232, 60, '#94a3b8', 2);
+      carLine(g, 240, 60, 250, 60, '#94a3b8', 2);
+      carSpark(g, 256, 44, 5, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+      g.restore();
+    },
+    dino_cap_pilot: function (g, t) {
+      g.save();
+      g.beginPath(); g.arc(238, 62, 40, Math.PI, Math.PI * 2); g.closePath();
+      g.fillStyle = '#a16207'; g.fill(); g.strokeStyle = '#713f12'; g.lineWidth = 3; g.stroke();
+      carEll(g, 238, 40, 42, 14, 0, '#b45309', '#713f12', 2.5);
+      carCirc(g, 228, 42, 9, '#7dd3fc', '#1e3a8a', 3);
+      carCirc(g, 252, 42, 9, '#7dd3fc', '#1e3a8a', 3);
+      carLine(g, 237, 42, 243, 42, '#1e3a8a', 3);
+      carEll(g, 225, 39, 3, 2, -0.4, 'rgba(255,255,255,.7)');
+      carEll(g, 249, 39, 3, 2, -0.4, 'rgba(255,255,255,.7)');
+      g.restore();
+    },
+    dino_halo: function (g, t) {
+      const y = Math.sin(t * 2.4) * 2;
+      g.save();
+      carEll(g, 238, 22 + y, 30, 9, 0, null, '#fbbf24', 5);
+      carEll(g, 238, 22 + y, 30, 9, 0, null, '#fef3c7', 2);
+      carSpark(g, 210, 14 + y, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+      carSpark(g, 266, 28 + y, 4, '#fde68a', 0.6);
+      g.restore();
+    },
+
+    /* ===== 🐴 등/안장 ===== */
+    dino_saddle_simple: function (g, t) {
+      dinoSaddleFill(g, '#7dd3fc', '#0369a1');
+      dinoStrap(g, '#0369a1');
+      carRR(g, 118, 100, 32, 10, 5, '#fbbf24', '#92400e', 2.2);
+      carSpark(g, 152, 104, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+    },
+    dino_saddle_rainbow: function (g, t) {
+      const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a78bfa'];
+      g.save();
+      dinoSaddleFill(g, '#ffffff', null);
+      g.save(); dinoSaddlePath(g); g.clip();
+      for (let i = 0; i < 6; i++) { g.fillStyle = cols[i]; g.fillRect(88 + i * 15.5, 84, 14, 60); }
+      g.restore();
+      dinoSaddlePath(g); g.strokeStyle = '#7c3aed'; g.lineWidth = 3.2; g.lineJoin = 'round'; g.stroke();
+      dinoStrap(g, '#7c3aed');
+      for (let i = 0; i < 6; i++) carCirc(g, 98 + i * 14.5, 135, 3.2, cols[i], '#fff', 1);
+      g.restore();
+    },
+    dino_saddle_knight: function (g, t) {
+      g.save();
+      dinoSaddleFill(g, '#dc2626', '#7f1d1d');
+      dinoStrap(g, '#7f1d1d');
+      carPoly(g, [[134, 92], [148, 100], [144, 116], [134, 124], [124, 116], [120, 100]], '#fbbf24', '#92400e', 2.4);
+      carStar(g, 134, 108, 7, 3, 5, 0, '#fff7cc', '#b45309', 1.4);
+      carEll(g, 114, 110, 6, 3, -0.3, 'rgba(255,255,255,.35)');
+      g.restore();
+    },
+    dino_saddle_star: function (g, t) {
+      g.save();
+      dinoSaddleFill(g, '#1e3a8a', '#0f172a');
+      dinoStrap(g, '#1e3a8a');
+      const tw = 0.5 + 0.5 * Math.sin(t * 4);
+      carStar(g, 134, 104, 10, 4.4, 5, 0.2, '#fde047', '#b45309', 1.4);
+      carStar(g, 112, 108, 5, 2.2, 5, 0, '#fef08a');
+      carStar(g, 154, 112, 5, 2.2, 5, 1, '#fef08a');
+      carStar(g, 140, 122, 4, 1.8, 5, 0.5, '#ffffff');
+      carSpark(g, 120, 96, 4, '#fff7cc', 0.4 + tw * 0.6);
+      g.restore();
+    },
+    dino_saddle_royal: function (g, t) {
+      g.save();
+      dinoSaddleFill(g, '#7e22ce', '#3b0764');
+      dinoStrap(g, '#581c87');
+      carRR(g, 104, 96, 60, 26, 12, '#9333ea', '#3b0764', 2.4);
+      carStar(g, 134, 106, 7, 3, 5, 0, '#fde047', '#92400e', 1.4);
+      // 금 뚯술
+      carCirc(g, 100, 128, 3.5, '#fbbf24', '#92400e', 1.2);
+      carCirc(g, 168, 128, 3.5, '#fbbf24', '#92400e', 1.2);
+      const tw = 0.5 + 0.5 * Math.sin(t * 4);
+      carSpark(g, 168, 98, 4, '#fff7cc', 0.4 + tw * 0.6);
+      g.restore();
+    },
+    dino_saddle_cloud: function (g, t) {
+      const bob = Math.sin(t * 2.5) * 1.5;
+      g.save(); g.translate(0, bob);
+      dinoSaddleFill(g, '#e0f2fe', '#60a5fa');
+      dinoStrap(g, '#60a5fa');
+      carCirc(g, 110, 100, 13, '#ffffff', '#93c5fd', 2);
+      carCirc(g, 130, 92, 16, '#ffffff', '#93c5fd', 2);
+      carCirc(g, 152, 98, 14, '#ffffff', '#93c5fd', 2);
+      carCirc(g, 166, 108, 9, '#ffffff', '#93c5fd', 1.8);
+      carCirc(g, 122, 104, 9, '#bae6fd');
+      g.restore();
+    },
+    dino_saddle_flower: function (g, t) {
+      g.save();
+      dinoSaddleFill(g, '#86efac', '#15803d');
+      dinoStrap(g, '#15803d');
+      const pts = [[108, 106, '#f472b6'], [126, 98, '#fde047'], [146, 102, '#ffffff'], [160, 110, '#fb923c'], [132, 114, '#f472b6']];
+      pts.forEach(function (p) {
+        for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; carCirc(g, p[0] + Math.cos(a) * 3.5, p[1] + Math.sin(a) * 3.5, 2.6, p[2], 'rgba(120,60,20,.3)', 0.8); }
+        carCirc(g, p[0], p[1], 2.2, '#fde047');
+      });
+      g.restore();
+    },
+    dino_saddle_rocket: function (g, t) {
+      const f = 0.8 + 0.2 * Math.sin(t * 16);
+      g.save();
+      dinoSaddleFill(g, '#cbd5e1', '#475569');
+      dinoStrap(g, '#475569');
+      carRR(g, 100, 98, 22, 34, 10, '#94a3b8', '#334155', 2.6);
+      carRR(g, 146, 98, 22, 34, 10, '#94a3b8', '#334155', 2.6);
+      carPoly(g, [[100, 102], [111, 86], [122, 102]], '#ef4444', '#7f1d1d', 2);
+      carPoly(g, [[146, 102], [157, 86], [168, 102]], '#ef4444', '#7f1d1d', 2);
+      carCirc(g, 111, 112, 5, '#38bdf8', '#1e3a8a', 1.8);
+      carCirc(g, 157, 112, 5, '#38bdf8', '#1e3a8a', 1.8);
+      carFlameJet(g, 106, 138, 26 * f, 8, t, 1.2);
+      carFlameJet(g, 150, 138, 26 * f, 8, t, 3.1);
+      g.restore();
+    },
+    dino_saddle_candy: function (g, t) {
+      g.save();
+      dinoSaddleFill(g, '#fbcfe8', '#be185d');
+      g.save(); dinoSaddlePath(g); g.clip();
+      g.strokeStyle = '#f472b6'; g.lineWidth = 6;
+      for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(88 + i * 14, 86); g.lineTo(100 + i * 14, 136); g.stroke(); }
+      g.restore();
+      dinoStrap(g, '#ec4899');
+      // 사탕 막대
+      carLine(g, 158, 100, 176, 78, '#ffffff', 4);
+      carCirc(g, 178, 76, 12, '#f472b6', '#9d174d', 2.4);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 2.4; g.beginPath(); g.arc(178, 76, 7, 0.3, 4.8); g.stroke();
+      carCirc(g, 122, 106, 8, '#ef4444', '#7f1d1d', 2);
+      g.restore();
+    },
+    dino_saddle_flag: function (g, t) {
+      g.save();
+      dinoSaddleFill(g, '#a7f3d0', '#047857');
+      dinoStrap(g, '#047857');
+      const sw = Math.sin(t * 5) * 3;
+      carLine(g, 166, 112, 166, 58, '#78350f', 3.5);
+      const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a78bfa'];
+      for (let i = 0; i < 6; i++) {
+        g.beginPath(); g.moveTo(166, 60 + i * 4.5);
+        g.quadraticCurveTo(180, 60 + i * 4.5 + sw, 194, 64 + i * 4.5);
+        g.lineTo(194, 68.5 + i * 4.5);
+        g.quadraticCurveTo(180, 64.5 + i * 4.5 + sw, 166, 64.5 + i * 4.5);
+        g.closePath(); g.fillStyle = cols[i]; g.fill();
+      }
+      g.restore();
+    },
+
+    /* ===== 🪽 날개 ===== */
+    dino_wing_dragon: function (g, t) {
+      const flap = Math.sin(t * 5) * 0.05;
+      g.save(); g.translate(152, 106); g.rotate(flap);
+      g.beginPath(); g.moveTo(14, -2); g.quadraticCurveTo(10, -60, -28, -96); g.quadraticCurveTo(-6, -52, -14, -22); g.quadraticCurveTo(0, -40, 14, -2); g.closePath();
+      g.fillStyle = '#10b981'; g.fill(); g.strokeStyle = '#047857'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
+      g.beginPath();
+      g.moveTo(4, 6); g.quadraticCurveTo(-30, -62, -96, -84); g.quadraticCurveTo(-74, -46, -78, -10);
+      g.quadraticCurveTo(-52, -30, -34, 4); g.quadraticCurveTo(-18, -18, 4, 6); g.closePath();
+      g.fillStyle = '#34d399'; g.fill(); g.strokeStyle = '#047857'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+      g.strokeStyle = '#065f46'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(2, 2); g.lineTo(-52, -56); g.moveTo(0, 0); g.lineTo(-48, -14); g.moveTo(-2, 2); g.lineTo(-70, -6); g.stroke();
+      g.restore();
+    },
+    dino_wing_angel: function (g, t) {
+      const flap = Math.sin(t * 4) * 0.05;
+      g.save(); g.translate(152, 108); g.rotate(flap); g.translate(-152, -108);
+      g.save(); g.translate(10, 8); g.scale(0.9, 0.9); g.translate(-152, -108);
+      dinoFeatherWing(g, 152, 108, ['#f1f5f9', '#e2e8f0', '#cbd5e1'], '#94a3b8');
+      g.restore();
+      dinoFeatherWing(g, 152, 108, ['#ffffff', '#f8fafc', '#e2e8f0'], '#94a3b8');
+      g.restore();
+      const tw = 0.5 + 0.5 * Math.sin(t * 4);
+      carSpark(g, 80, 30, 6, '#fff7cc', 0.4 + tw * 0.6);
+      carSpark(g, 122, 8, 4, '#fde68a', 0.8);
+    },
+    dino_wing_butterfly: function (g, t) {
+      const flap = Math.sin(t * 5) * 0.08;
+      g.save(); g.translate(156, 106); g.rotate(flap);
+      g.save(); g.rotate(-0.35);
+      carEll(g, -36, -42, 46, 30, -0.5, '#fb923c', '#9a3412', 3);
+      carEll(g, -46, -56, 14, 9, -0.5, '#fde047');
+      carCirc(g, -52, -34, 6, '#f472b6');
+      g.restore();
+      g.save(); g.rotate(0.25);
+      carEll(g, -30, 4, 32, 20, -0.2, '#f472b6', '#9d174d', 3);
+      carCirc(g, -42, 4, 5, '#fde047');
+      carEll(g, -24, 0, 8, 4, -0.2, 'rgba(255,255,255,.45)');
+      g.restore();
+      g.restore();
+    },
+    dino_rocket_pack: function (g, t) {
+      const f = 0.85 + 0.15 * Math.sin(t * 16);
+      g.save();
+      carFlameJet(g, 125, 142, 40 * f, 12, t, 1);
+      carFlameJet(g, 157, 148, 44 * f, 13, t, 2.5);
+      carRR(g, 112, 84, 26, 56, 13, '#cbd5e1', '#475569', 3);
+      carRR(g, 144, 90, 26, 56, 13, '#e2e8f0', '#475569', 3);
+      carPoly(g, [[112, 90], [125, 66], [138, 90]], '#ef4444', '#7f1d1d', 2.6);
+      carPoly(g, [[144, 96], [157, 72], [170, 96]], '#ef4444', '#7f1d1d', 2.6);
+      carCirc(g, 125, 106, 6, '#38bdf8', '#1e3a8a', 2);
+      carCirc(g, 157, 112, 6, '#38bdf8', '#1e3a8a', 2);
+      carRR(g, 108, 134, 34, 8, 3, '#64748b', '#334155', 2);
+      carRR(g, 140, 140, 34, 8, 3, '#64748b', '#334155', 2);
+      const tw = 0.5 + 0.5 * Math.sin(t * 6);
+      carSpark(g, 100, 88, 5, '#fff7cc', 0.4 + tw * 0.6);
+      g.restore();
+    },
+    dino_wing_bat: function (g, t) {
+      const flap = Math.sin(t * 5.5) * 0.06;
+      g.save(); g.translate(150, 108); g.rotate(flap);
+      g.beginPath();
+      g.moveTo(6, 4); g.quadraticCurveTo(-22, -66, -92, -78);
+      g.quadraticCurveTo(-70, -48, -80, -22); g.quadraticCurveTo(-54, -40, -40, -6);
+      g.quadraticCurveTo(-22, -26, 6, 4); g.closePath();
+      g.fillStyle = '#6d28d9'; g.fill(); g.strokeStyle = '#2e1065'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+      g.beginPath(); g.moveTo(14, 0); g.quadraticCurveTo(18, -58, -12, -92); g.quadraticCurveTo(0, -50, -8, -22); g.quadraticCurveTo(4, -42, 14, 0); g.closePath();
+      g.fillStyle = '#7c3aed'; g.fill(); g.strokeStyle = '#2e1065'; g.lineWidth = 2.4; g.stroke();
+      g.fillStyle = '#4c1d95';
+      carPoly(g, [[-92, -78], [-84, -66], [-78, -78]], '#a78bfa', '#2e1065', 1.6);
+      g.restore();
+    },
+    dino_wing_fairy: function (g, t) {
+      const flap = Math.sin(t * 7) * 0.1;
+      g.save(); g.translate(152, 106); g.rotate(flap);
+      g.globalAlpha = 0.82;
+      carEll(g, -34, -40, 36, 24, -0.5, '#bae6fd', '#38bdf8', 2.4);
+      carEll(g, -26, -4, 26, 18, -0.2, '#fbcfe8', '#f472b6', 2.4);
+      g.globalAlpha = 1;
+      carCirc(g, -42, -48, 5, 'rgba(255,255,255,.8)');
+      carCirc(g, -50, -32, 3, 'rgba(255,255,255,.8)');
+      carCirc(g, -34, 2, 4, 'rgba(255,255,255,.8)');
+      g.restore();
+      const tw = 0.5 + 0.5 * Math.sin(t * 5);
+      carSpark(g, 74, 40, 5, '#fff7cc', 0.4 + tw * 0.6);
+      carSpark(g, 100, 14, 3.5, '#fbcfe8', 0.7);
+    },
+    dino_wing_ice: function (g, t) {
+      const flap = Math.sin(t * 4) * 0.04;
+      g.save(); g.translate(150, 108); g.rotate(flap);
+      carPoly(g, [[4, 4], [-30, -70], [-46, -16], [-76, -44], [-68, 2], [-92, -8], [-58, 18], [-22, 8]], '#bae6fd', '#0284c7', 2.6);
+      carPoly(g, [[-6, 0], [-34, -50], [-42, -14]], '#e0f2fe', 'rgba(255,255,255,.8)', 1.6);
+      carPoly(g, [[-20, 2], [-58, -28], [-62, -2]], '#7dd3fc', 'rgba(255,255,255,.7)', 1.4);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(0, 2); g.lineTo(-34, -50); g.moveTo(-6, 0); g.lineTo(-76, -40); g.stroke();
+      g.restore();
+      const tw = 0.5 + 0.5 * Math.sin(t * 4);
+      carSpark(g, 66, 30, 5, '#ffffff', 0.4 + tw * 0.6);
+    },
+    dino_wing_flame: function (g, t) {
+      const flap = Math.sin(t * 6) * 0.05;
+      g.save(); g.translate(152, 108); g.rotate(flap);
+      const angs = [200, 225, 250, 275, 300];
+      angs.forEach(function (deg, i) {
+        const a = deg * Math.PI / 180;
+        const len = 78 - Math.abs(i - 2) * 12 + Math.sin(t * 14 + i) * 3;
+        g.save(); g.rotate(a);
+        g.beginPath(); g.moveTo(0, -9); g.quadraticCurveTo(-len * 0.5, -12, -len, 0); g.quadraticCurveTo(-len * 0.5, 12, 0, 9); g.closePath();
+        g.fillStyle = i % 2 ? '#f97316' : '#fb923c'; g.fill(); g.strokeStyle = '#c2410c'; g.lineWidth = 2; g.stroke();
+        g.beginPath(); g.moveTo(0, -4.5); g.quadraticCurveTo(-len * 0.4, -5, -len * 0.62, 0); g.quadraticCurveTo(-len * 0.4, 5, 0, 4.5); g.closePath();
+        g.fillStyle = '#fde047'; g.fill();
+        g.restore();
+      });
+      g.restore();
+      carSpark(g, 70, 28, 5, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 6));
+    },
+    dino_wing_metal: function (g, t) {
+      const flap = Math.sin(t * 4.5) * 0.04;
+      g.save(); g.translate(152, 106); g.rotate(flap);
+      carPoly(g, [[4, 0], [-20, -72], [-50, -84], [-58, -48], [-84, -52], [-78, -14], [-56, 2], [-24, 6]], '#cbd5e1', '#475569', 3);
+      carPoly(g, [[-16, -45], [-44, -64], [-48, -40], [-30, -24]], '#38bdf8', '#0369a1', 2);
+      carPoly(g, [[-34, -22], [-64, -36], [-66, -10], [-46, 0]], '#7dd3fc', '#0369a1', 2);
+      g.save(); g.translate(-22, -26); g.rotate(0.3);
+      carEll(g, 0, 0, 26, 9, 0, '#e2e8f0', '#475569', 2.2);
+      g.restore();
+      carCirc(g, -16, -45, 3.4, '#fbbf24', '#92400e', 1.2);
+      carCirc(g, -34, -22, 3, '#fbbf24', '#92400e', 1.2);
+      const tw = 0.5 + 0.5 * Math.sin(t * 6);
+      carCirc(g, -42, -56, 4, '#38bdf8', '#0369a1', 1.4);
+      carSpark(g, -42, -56, 7, '#bae6fd', 0.4 + tw * 0.6);
+      g.restore();
+    },
+    dino_wing_rainbow: function (g, t) {
+      const flap = Math.sin(t * 4) * 0.05;
+      const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a78bfa'];
+      g.save(); g.translate(152, 108); g.rotate(flap); g.translate(-152, -108);
+      g.save(); g.translate(10, 8); g.scale(0.88, 0.88); g.translate(-152, -108);
+      dinoFeatherWing(g, 152, 108, cols.slice(1), '#7c3aed');
+      g.restore();
+      dinoFeatherWing(g, 152, 108, cols, '#7c3aed');
+      g.restore();
+      const tw = 0.5 + 0.5 * Math.sin(t * 5);
+      carSpark(g, 68, 34, 6, '#fff7cc', 0.4 + tw * 0.6);
+      carSpark(g, 118, 6, 4, '#fde68a', 0.8);
+    },
+
+    /* ===== ✨ 꼬리/이펙트 ===== */
+    dino_tail_ribbon: function (g, t) {
+      const w = Math.sin(t * 3) * 3;
+      g.save();
+      g.lineCap = 'round';
+      g.strokeStyle = '#ef4444'; g.lineWidth = 8;
+      g.beginPath(); g.moveTo(58, 118); g.quadraticCurveTo(28, 102, 8, 118 + w); g.stroke();
+      g.strokeStyle = '#f87171'; g.lineWidth = 8;
+      g.beginPath(); g.moveTo(58, 118); g.quadraticCurveTo(34, 132, 18, 150 - w); g.stroke();
+      carPoly(g, [[58, 116], [34, 98], [36, 122]], '#ef4444', '#7f1d1d', 2.6);
+      carPoly(g, [[58, 116], [76, 96], [82, 120]], '#ef4444', '#7f1d1d', 2.6);
+      carCirc(g, 58, 117, 8, '#f87171', '#7f1d1d', 2.4);
+      carSpark(g, 78, 92, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+      g.restore();
+    },
+    dino_tail_flame: function (g, t) {
+      g.save(); g.translate(14, 80);
+      for (let i = 0; i < 3; i++) {
+        g.save(); g.rotate(0.42 + i * 0.26 + Math.sin(t * 9 + i) * 0.08); g.translate(-4, 0);
+        const L = 56 - i * 13, w = 12 - i * 2;
+        g.beginPath(); g.moveTo(0, -w); g.quadraticCurveTo(-L * 0.5, -w * 1.2, -L, Math.sin(t * 12 + i) * 3); g.quadraticCurveTo(-L * 0.5, w * 0.1, 0, w); g.closePath();
+        g.fillStyle = i === 0 ? '#f97316' : (i === 1 ? '#fbbf24' : '#fef08a'); g.fill();
+        if (i === 0) { g.strokeStyle = '#c2410c'; g.lineWidth = 2.5; g.stroke(); }
+        g.restore();
+      }
+      g.restore();
+    },
+    dino_tail_star: function (g, t) {
+      const tw = 0.5 + 0.5 * Math.sin(t * 5);
+      carStar(g, 12, 74, 16, 7, 5, t * 0.4, '#fde047', '#b45309', 2.6);
+      carStar(g, 40, 104, 8, 3.5, 5, -t * 0.5, '#fef08a', '#b45309', 2);
+      carStar(g, 64, 136, 6, 2.6, 5, t * 0.6, '#fbcfe8', '#9d174d', 1.8);
+      carSpark(g, 26, 56, 5, '#fff7cc', 0.4 + tw * 0.6);
+      carSpark(g, 54, 88, 4, '#fff7cc', 0.7);
+    },
+    dino_tail_rainbow: function (g, t) {
+      const cols = ['#ef4444', '#fb923c', '#facc15', '#22c55e', '#3b82f6', '#a78bfa'];
+      g.save(); g.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const off = (i - 2.5) * 5;
+        g.beginPath(); g.moveTo(8, 70 + off);
+        g.bezierCurveTo(20, 100 + off + Math.sin(t * 3 + i) * 4, 52, 116 + off, 76, 162 + off);
+        g.strokeStyle = cols[i]; g.lineWidth = 4.5; g.stroke();
+      }
+      g.restore();
+    },
+    dino_tail_sparkle: function (g, t) {
+      const pts = [[14, 74, 6], [34, 92, 5], [52, 112, 7], [70, 134, 5], [42, 124, 4], [62, 150, 4]];
+      pts.forEach(function (p, i) {
+        const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 5 + i * 1.4));
+        carSpark(g, p[0], p[1], p[2], i % 2 ? '#fde68a' : '#fff7cc', a);
+        carCirc(g, p[0] + 7, p[1] - 6, 1.6, '#f9a8d4');
+      });
+    },
+    dino_tail_bubble: function (g, t) {
+      const bubs = [[10, 76, 7], [26, 62, 9], [42, 86, 6], [30, 102, 8], [56, 72, 5], [16, 48, 5]];
+      bubs.forEach(function (b, i) {
+        const y = b[1] - ((t * 14 + i * 9) % 26);
+        const r = b[2] * (0.7 + 0.3 * Math.sin(t * 2 + i));
+        g.save(); g.globalAlpha = 0.75;
+        carCirc(g, b[0] + Math.sin(t * 2 + i) * 2, y, r, 'rgba(186,230,253,0.55)', '#38bdf8', 2);
+        carCirc(g, b[0] + Math.sin(t * 2 + i) * 2 - r * 0.3, y - r * 0.3, r * 0.25, '#ffffff');
+        g.restore();
+      });
+    },
+    dino_tail_lightning: function (g, t) {
+      const flick = Math.sin(t * 18) * 3;
+      g.save();
+      g.globalAlpha = 0.45;
+      carPoly(g, [[12, 78], [2, 56], [20, 54], [8 + flick, 26], [30, 50], [14, 52], [24, 74]], '#fde047', null, 0);
+      g.globalAlpha = 1;
+      carPoly(g, [[12, 78], [2, 56], [20, 54], [8 + flick, 26], [30, 50], [14, 52], [24, 74]], '#facc15', '#a16207', 2.6);
+      carSpark(g, 26, 34, 5, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 8));
+      carSpark(g, 40, 70, 3.5, '#bae6fd', 0.8);
+      g.restore();
+    },
+    dino_tail_blossom: function (g, t) {
+      g.save();
+      g.strokeStyle = '#92400e'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(74, 154); g.quadraticCurveTo(48, 122, 10, 78); g.stroke();
+      g.strokeStyle = '#78350f'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(40, 110); g.lineTo(26, 98); g.moveTo(56, 128); g.lineTo(44, 118); g.stroke();
+      [[12, 74, 9], [30, 92, 8], [22, 108, 6], [48, 110, 7], [58, 136, 6], [38, 126, 5]].forEach(function (p, i) {
+        const c = i % 2 ? '#fbcfe8' : '#f9a8d4';
+        for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 + i; carCirc(g, p[0] + Math.cos(a) * p[2] * 0.55, p[1] + Math.sin(a) * p[2] * 0.55, p[2] * 0.5, c, '#be185d', 1.2); }
+        carCirc(g, p[0], p[1], p[2] * 0.26, '#fde047');
+      });
+      g.restore();
+    },
+    dino_tail_rocket: function (g, t) {
+      const f = 0.8 + 0.2 * Math.sin(t * 16);
+      g.save(); g.translate(16, 80); g.rotate(0.55);
+      // flame out the back
+      carFlameJet(g, -26, 0, 40 * f, 10, t, 2);
+      carRR(g, -28, -12, 52, 24, 12, '#e2e8f0', '#475569', 2.8);
+      carPoly(g, [[24, -12], [40, 0], [24, 12]], '#ef4444', '#7f1d1d', 2.4);
+      carCirc(g, 2, 0, 6, '#38bdf8', '#1e3a8a', 2);
+      carRR(g, -14, -17, 14, 6, 2, '#ef4444', '#7f1d1d', 1.6);
+      g.restore();
+      const tw = 0.5 + 0.5 * Math.sin(t * 6);
+      carSpark(g, 44, 30, 5, '#fff7cc', 0.4 + tw * 0.6);
+    },
+    dino_tail_heart: function (g, t) {
+      const sw = Math.sin(t * 3) * 2;
+      carHeart(g, 12, 72, 10, '#f472b6', '#9d174d', 2.4, -0.3);
+      carHeart(g, 36 + sw * 0.4, 96, 7, '#fb7185', '#9d174d', 2, 0.2);
+      carHeart(g, 58 + sw * 0.6, 130, 6, '#f9a8d4', '#be185d', 1.8, -0.2);
+      carHeart(g, 24 + sw * 0.5, 118, 4.5, '#fbcfe8', '#be185d', 1.6, 0.3);
+      const tw = 0.5 + 0.5 * Math.sin(t * 4);
+      carSpark(g, 28, 60, 4, '#fff7cc', 0.4 + tw * 0.6);
+    },
+
+    /* ===== 📿 앞/목걸이 ===== */
+    dino_neck_bell: function (g, t) {
+      dinoCollar(g, '#ef4444', '#7f1d1d');
+      const sw = Math.sin(t * 3) * 1.5;
+      g.save(); g.translate(224, 127); g.rotate(sw * 0.03);
+      carLine(g, 0, 0, 0, 7, '#7f1d1d', 2.5);
+      carCirc(g, 0, 14, 9, '#fbbf24', '#92400e', 2.6);
+      carLine(g, -6, 13, 6, 13, '#92400e', 2);
+      carCirc(g, 0, 18, 2.6, '#92400e');
+      carCirc(g, -3, 10, 2, 'rgba(255,255,255,.7)');
+      g.restore();
+      carSpark(g, 238, 118, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+    },
+    dino_neck_scarf: function (g, t) {
+      dinoCollar(g, '#dc2626', '#7f1d1d');
+      const sw = Math.sin(t * 2.5) * 2;
+      g.save();
+      g.beginPath(); g.moveTo(220, 120); g.quadraticCurveTo(240 + sw, 138, 232 + sw, 164); g.lineTo(248 + sw, 168); g.quadraticCurveTo(258 + sw, 138, 236, 114); g.closePath();
+      g.fillStyle = '#ef4444'; g.fill(); g.strokeStyle = '#7f1d1d'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
+      g.strokeStyle = '#b91c1c'; g.lineWidth = 2;
+      for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(234 + i * 3.6 + sw, 164); g.lineTo(232 + i * 3.6 + sw, 172); g.stroke(); }
+      g.restore();
+    },
+    dino_neck_ribbon: function (g, t) {
+      const sw = Math.sin(t * 3) * 2;
+      g.save(); g.translate(216, 124); g.rotate(0.57);
+      carPoly(g, [[0, 0], [-24, -12], [-24, 12]], '#3b82f6', '#1e3a8a', 2.6);
+      carPoly(g, [[0, 0], [24, -12], [24, 12]], '#60a5fa', '#1e3a8a', 2.6);
+      carCirc(g, 0, 0, 7, '#2563eb', '#1e3a8a', 2.4);
+      carLine(g, -14, 2, -18 + sw * 0.4, 22, '#3b82f6', 5);
+      carLine(g, -8, 4, -10 + sw * 0.3, 24, '#60a5fa', 4);
+      g.restore();
+      carSpark(g, 240, 108, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+    },
+    dino_neck_shades: function (g, t) {
+      g.save();
+      carLine(g, 234, 62, 274, 66, '#111827', 4);
+      carRR(g, 238, 54, 22, 16, 6, '#1f2937', '#0f172a', 2.6);
+      carRR(g, 262, 57, 22, 16, 6, '#1f2937', '#0f172a', 2.6);
+      g.strokeStyle = '#e5e7eb'; g.lineWidth = 2.4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(243, 58); g.lineTo(251, 58); g.stroke();
+      g.beginPath(); g.moveTo(267, 61); g.lineTo(275, 61); g.stroke();
+      carSpark(g, 286, 52, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+      g.restore();
+    },
+    dino_neck_medal: function (g, t) {
+      dinoCollar(g, '#facc15', '#92400e');
+      const sw = Math.sin(t * 2.5) * 1.5;
+      g.save(); g.translate(223, 128); g.rotate(sw * 0.03);
+      carPoly(g, [[-8, 0], [8, 0], [0, 15]], '#ef4444', '#7f1d1d', 2);
+      carStar(g, 0, 24, 15, 6.5, 8, 0, '#fbbf24', '#92400e', 2.6);
+      carCirc(g, 0, 24, 5, '#fff7cc', '#b45309', 1.4);
+      g.restore();
+      carSpark(g, 242, 154, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+    },
+    dino_neck_lei: function (g, t) {
+      const cols = ['#f472b6', '#fde047', '#ffffff', '#fb923c', '#a78bfa'];
+      const pts = [[184, 102], [194, 110], [205, 116], [216, 122], [228, 127], [211, 132], [200, 126]];
+      pts.forEach(function (p, i) {
+        const c = cols[i % cols.length];
+        for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 + i; carCirc(g, p[0] + Math.cos(a) * 4, p[1] + Math.sin(a) * 4, 3.2, c, 'rgba(120,60,20,.3)', 1); }
+        carCirc(g, p[0], p[1], 2.2, '#fde047');
+      });
+      const tw = 0.5 + 0.5 * Math.sin(t * 4);
+      carSpark(g, 236, 118, 4, '#fff7cc', 0.4 + tw * 0.6);
+    },
+    dino_neck_bowtie: function (g, t) {
+      g.save(); g.translate(216, 124); g.rotate(0.57);
+      carPoly(g, [[0, 0], [-24, -14], [-24, 14]], '#9333ea', '#581c87', 2.6);
+      carPoly(g, [[0, 0], [24, -14], [24, 14]], '#a855f7', '#581c87', 2.6);
+      carCirc(g, 0, 0, 7, '#c084fc', '#581c87', 2.4);
+      carCirc(g, -14, -4, 2.4, '#fde047'); carCirc(g, -12, 5, 2, '#fde047');
+      carCirc(g, 14, -4, 2.4, '#fde047'); carCirc(g, 12, 5, 2, '#fde047');
+      g.restore();
+      carSpark(g, 238, 106, 4, '#fff7cc', 0.5 + 0.5 * Math.sin(t * 4));
+    },
+    dino_neck_scarf_star: function (g, t) {
+      dinoCollar(g, '#2563eb', '#1e3a8a');
+      const sw = Math.sin(t * 2.5) * 2;
+      g.save();
+      g.beginPath(); g.moveTo(220, 120); g.quadraticCurveTo(240 + sw, 138, 232 + sw, 164); g.lineTo(248 + sw, 168); g.quadraticCurveTo(258 + sw, 138, 236, 114); g.closePath();
+      g.fillStyle = '#3b82f6'; g.fill(); g.strokeStyle = '#1e3a8a'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
+      carStar(g, 240 + sw * 0.6, 140, 6, 2.6, 5, 0.3, '#fde047');
+      carStar(g, 240 + sw * 0.8, 156, 4.5, 2, 5, -0.2, '#fef08a');
+      g.restore();
+    },
+    dino_neck_gold: function (g, t) {
+      g.save();
+      g.translate(207, 115); g.rotate(0.57);
+      for (let i = -3; i <= 3; i++) carCirc(g, i * 8, 0, 4.4, '#fbbf24', '#92400e', 1.6);
+      g.restore();
+      const tw = 0.5 + 0.5 * Math.sin(t * 4);
+      carPoly(g, [[222, 126], [232, 132], [226, 144], [216, 136]], '#38bdf8', '#0369a1', 2.4);
+      carPoly(g, [[222, 126], [232, 132], [222, 138]], '#bae6fd');
+      carSpark(g, 236, 148, 5, '#fff7cc', 0.4 + tw * 0.6);
+      carSpark(g, 214, 142, 3.5, '#fff7cc', 0.7);
+      g.restore();
+    },
+    dino_neck_bandana: function (g, t) {
+      dinoCollar(g, '#ef4444', '#7f1d1d');
+      const sw = Math.sin(t * 2.6) * 2;
+      g.save();
+      g.beginPath(); g.moveTo(208, 122); g.quadraticCurveTo(222, 132, 238, 126); g.lineTo(230 + sw, 156); g.closePath();
+      g.fillStyle = '#dc2626'; g.fill(); g.strokeStyle = '#7f1d1d'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke();
+      carCirc(g, 222, 134, 2.2, '#ffffff');
+      carCirc(g, 230, 142, 2.2, '#ffffff');
+      carCirc(g, 218, 144, 1.8, '#ffffff');
+      g.restore();
+    }
+  };
+
+  function drawDinoPartArt(g, id, t, st) {
+    const fn = DINO_PART_ART[id];
+    if (fn) fn(g, t || 0, st || {});
+  }
+  function drawDinoEquippedLayer(g, eq, layer, t, st) {
+    if (!eq) return;
+    if (layer === 'back') {
+      ['wing', 'tail'].forEach(function (k) {
+        const id = eq[k];
+        if (id && DINO_PART_ART[id]) DINO_PART_ART[id](g, t || 0, st || {});
+      });
+    } else if (layer === 'saddle') {
+      const id = eq.saddle;
+      if (id && DINO_PART_ART[id]) DINO_PART_ART[id](g, t || 0, st || {});
+    } else if (layer === 'front') {
+      ['head', 'neck'].forEach(function (k) {
+        const id = eq[k];
+        if (id && DINO_PART_ART[id]) DINO_PART_ART[id](g, t || 0, st || {});
+      });
+    }
+  }
+  // 캐논 좌표(300×240)로 공룡 한 마리를 그림: 뒤 파츠(날개·꼬리) → 몸통 → 안장 → (용사) → 앞 파츠(머리·목)
+  function drawDinoScene(g, p, cx, groundY, dinoW, t, st) {
+    st = st || {};
+    const s = dinoW / DINO_W;
+    const top = groundY - DINO_GROUND * s;
+    g.save();
+    g.translate(cx - DINO_W * s / 2, top);
+    g.scale(s, s);
+    const eq = p.dinoPartsEquipped || {};
+    drawDinoEquippedLayer(g, eq, 'back', t, st);
+    drawDinoBodyAnimated(g, p, t, st);
+    drawDinoEquippedLayer(g, eq, 'saddle', t, st);
+    if (st.hero) {
+      const idx = st.idx == null ? activeSlot : st.idx;
+      const spr = getSpr(p, idx, 0);
+      const bob = st.moving ? Math.abs(Math.sin((st.anim || 0) * 1.5)) * 2.2 : Math.sin(t * 2.4) * 1.2;
+      const hw = 66, hh = 92;
+      g.imageSmoothingEnabled = false;
+      g.drawImage(spr, 134 - hw / 2, 112 - hh + bob, hw, hh);
+      g.imageSmoothingEnabled = true;
+    }
+    drawDinoEquippedLayer(g, eq, 'front', t, st);
+    g.restore();
+  }
+  function paintDinoPartPreview(cv, partId) {
+    const g = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const part = DINO_PART_BY_ID[partId];
+    const slot = part ? part.slot : 'head';
+    const view = {
+      head: { z: 1.5, cx: 238, cy: 58 },
+      saddle: { z: 1.45, cx: 132, cy: 108 },
+      wing: { z: 1.02, cx: 140, cy: 92 },
+      tail: { z: 1.35, cx: 58, cy: 136 },
+      neck: { z: 1.5, cx: 226, cy: 108 }
+    }[slot] || { z: 1, cx: 150, cy: 120 };
+    const k = (H / DINO_H) * view.z;
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.scale(k, k);
+    g.translate(-view.cx, -view.cy);
+    const isBack = slot === 'wing' || slot === 'tail';
+    if (isBack) drawDinoPartArt(g, partId, 1.1, {});
+    g.imageSmoothingEnabled = true;
+    g.drawImage(getDefaultDinoCanvas(), 0, 0, DINO_W, DINO_H);
+    if (!isBack) drawDinoPartArt(g, partId, 1.1, {});
+    g.restore();
+  }
+  function drawDinoOverlays(t) {
+    if (!el.carBack || !el.carOverlay) return;
+    const p = getProfile();
+    const eq = p.dinoPartsEquipped || {};
+    const gb = el.carBack.getContext('2d');
+    gb.setTransform(1, 0, 0, 1, 0, 0);
+    gb.clearRect(0, 0, CAR_PAD_W, CAR_PAD_H);
+    gb.save(); gb.scale(1.6, 1.6);
+    drawDinoEquippedLayer(gb, eq, 'back', t, {});
+    gb.restore();
+    const go = el.carOverlay.getContext('2d');
+    go.setTransform(1, 0, 0, 1, 0, 0);
+    go.clearRect(0, 0, CAR_PAD_W, CAR_PAD_H);
+    go.save(); go.scale(1.6, 1.6);
+    drawDinoEquippedLayer(go, eq, 'saddle', t, {});
+    drawDinoEquippedLayer(go, eq, 'front', t, {});
+    go.restore();
+  }
+  function paintDinoBattleAvatar(cv, p, idx) {
+    const g = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const t = performance.now() / 1000;
+    const hasPet = !!p.equippedPet;
+    const groundY = H * 0.95;
+    const dinoW = W * (hasPet ? 0.68 : 0.94);
+    const cx = hasPet ? W * 0.33 : W * 0.5;
+    g.fillStyle = 'rgba(0,0,0,0.14)';
+    g.beginPath(); g.ellipse(cx, groundY - H * 0.008, dinoW * 0.40, H * 0.022, 0, 0, Math.PI * 2); g.fill();
+    drawDinoScene(g, p, cx, groundY, dinoW, t, { hero: true, idx: idx, moving: false, anim: 0 });
     if (hasPet) {
       const ps = getPetSprite(p.equippedPet);
       const ph = H * 0.22;
@@ -5179,7 +6268,13 @@
       carRiding: false,
       carDrawing: '',
       carPartsOwned: [],
-      carPartsEquipped: { roof: '', wing: '', booster: '', wheel: '', front: '' }
+      carPartsEquipped: { roof: '', wing: '', booster: '', wheel: '', front: '' },
+      // v9: 탈것 선택(걷기/자동차/공룡) · 색연필 공룡 · 꾸미기 파츠 50종
+      mountType: 'none',
+      dinoOwned: true,
+      dinoDrawing: '',
+      dinoPartsOwned: [],
+      dinoPartsEquipped: { head: '', saddle: '', wing: '', tail: '', neck: '' }
     };
   }
 
@@ -5252,7 +6347,6 @@
     p.puzzleLastTheme = (raw && typeof raw.puzzleLastTheme === 'string') ? raw.puzzleLastTheme : '';
     // v8: 자동차 — 기존 저장값은 그대로 두고 자동차 필드만 안전하게 보완한다.
     p.carOwned = !(raw && raw.carOwned === false);
-    p.carRiding = !!(raw && raw.carRiding) && p.carOwned;
     p.carDrawing = (raw && typeof raw.carDrawing === 'string' && raw.carDrawing.indexOf('data:image/') === 0) ? raw.carDrawing : '';
     p.carPartsOwned = [];
     if (raw && Array.isArray(raw.carPartsOwned)) {
@@ -5264,6 +6358,26 @@
     CAR_SLOTS.forEach(function (s) {
       const id = raw && raw.carPartsEquipped ? raw.carPartsEquipped[s.key] : '';
       p.carPartsEquipped[s.key] = (typeof id === 'string' && p.carPartsOwned.indexOf(id) >= 0 && CAR_PART_BY_ID[id] && CAR_PART_BY_ID[id].slot === s.key) ? id : '';
+    });
+    // v9: 탈것 종류 — 기존 carRiding:true는 mountType:'car'로 안전하게 이전한다.
+    p.dinoOwned = !(raw && raw.dinoOwned === false);
+    const rawMount = raw && raw.mountType;
+    if (rawMount === 'none' || rawMount === 'car' || rawMount === 'dino') p.mountType = rawMount;
+    else p.mountType = (raw && raw.carRiding) ? 'car' : 'none';
+    if (p.mountType === 'car' && !p.carOwned) p.mountType = 'none';
+    if (p.mountType === 'dino' && !p.dinoOwned) p.mountType = 'none';
+    p.carRiding = p.mountType === 'car';
+    p.dinoDrawing = (raw && typeof raw.dinoDrawing === 'string' && raw.dinoDrawing.indexOf('data:image/') === 0) ? raw.dinoDrawing : '';
+    p.dinoPartsOwned = [];
+    if (raw && Array.isArray(raw.dinoPartsOwned)) {
+      raw.dinoPartsOwned.forEach(function (id) {
+        if (typeof id === 'string' && DINO_PART_BY_ID[id] && p.dinoPartsOwned.indexOf(id) < 0) p.dinoPartsOwned.push(id);
+      });
+    }
+    p.dinoPartsEquipped = {};
+    DINO_SLOTS.forEach(function (s) {
+      const id = raw && raw.dinoPartsEquipped ? raw.dinoPartsEquipped[s.key] : '';
+      p.dinoPartsEquipped[s.key] = (typeof id === 'string' && p.dinoPartsOwned.indexOf(id) >= 0 && DINO_PART_BY_ID[id] && DINO_PART_BY_ID[id].slot === s.key) ? id : '';
     });
     return p;
   }
@@ -7446,7 +8560,7 @@
 
   const field = {
     zone: 'village',
-    hero: { x: 180, y: 380, tx: 180, ty: 380, moving: false, face: 1, anim: 0, stepT: 0 },
+    hero: { x: 180, y: 380, tx: 180, ty: 380, moving: false, face: 1, anim: 0, stepT: 0, vx: 0, vy: 0, px: 180, py: 380 },
     monsters: [],
     npcs: [],
     pending: null,
@@ -7622,8 +8736,9 @@
   }
 
   function updateField(dt) {
-    if (field.frozen) return;
+    if (field.frozen) { updatePetFollower(dt, true); return; }
     const h = field.hero;
+    const prevX = h.x, prevY = h.y;
     if (h.moving) {
       const dx = h.tx - h.x, dy = h.ty - h.y;
       const d = Math.hypot(dx, dy);
@@ -7643,6 +8758,11 @@
     } else {
       h.anim += dt * 2.2;
     }
+    if (dt > 0) {
+      h.vx = (h.x - prevX) / dt;
+      h.vy = (h.y - prevY) / dt;
+    }
+    updatePetFollower(dt, false);
 
     for (let i = 0; i < field.monsters.length; i++) {
       const m = field.monsters[i];
@@ -7685,10 +8805,97 @@
     g.fill();
   }
 
+  /* ---------- v9: 유동적 펫 추적 (스프링/이징 + 산책 배회) ---------- */
+  const petF = { init: false, x: 0, y: 0, vx: 0, vy: 0, wx: 0, wy: 0, wt: 0, flip: false, slot: -1, petId: '' };
+  function resetPetFollower() {
+    const h = field.hero;
+    const p = getProfile();
+    const side = h.face >= 0 ? -1 : 1;
+    const mounted = p.mountType === 'car' || p.mountType === 'dino';
+    petF.init = true;
+    petF.x = h.x + side * (mounted ? 84 : 32);
+    petF.y = h.y + 2;
+    petF.vx = 0; petF.vy = 0; petF.wx = 0; petF.wy = 0; petF.wt = 0;
+    petF.flip = h.face < 0; petF.slot = activeSlot; petF.petId = p.equippedPet || '';
+  }
+  function updatePetFollower(dt, frozen) {
+    const p = getProfile();
+    const h = field.hero;
+    if (!p.equippedPet) { petF.init = false; return; }
+    if (!petF.init || petF.slot !== activeSlot || petF.petId !== p.equippedPet || Math.hypot(petF.x - h.x, petF.y - h.y) > 240) {
+      resetPetFollower();
+    }
+    if (frozen) { petF.vx = 0; petF.vy = 0; return; }
+    dt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+    const spd = Math.min(96, Math.hypot(h.vx || 0, h.vy || 0));
+    const sn = spd / 96;
+    const side = h.face >= 0 ? -1 : 1;
+    const mounted = p.mountType === 'car' || p.mountType === 'dino';
+    // 멈춰 있을 때 살금살금 주변 산책
+    petF.wt -= dt;
+    if (petF.wt <= 0) {
+      petF.wt = 1.4 + Math.random() * 1.9;
+      const amp = 1 - sn * 0.72;
+      petF.wx = (Math.random() * 2 - 1) * (12 + Math.random() * 6) * amp;
+      petF.wy = (Math.random() * 2 - 1) * 7 * amp;
+    }
+    const petHalf = 15;
+    const bodyHalf = mounted ? (p.mountType === 'dino' ? 68 : 64) : 0;
+    const closeDist = mounted ? bodyHalf + petHalf + 4 : 28;
+    const spread = mounted ? 16 * sn : 18 * sn;
+    let tx = h.x + side * (closeDist + spread) + petF.wx;
+    const ty = h.y + 2 + petF.wy - (h.vy || 0) * 0.16;
+    const minSep = mounted ? bodyHalf + petHalf : 22;
+    const offX = tx - h.x;
+    if (offX * side < minSep) tx = h.x + side * minSep + petF.wx * 0.2;
+    if (mounted) {
+      const maxOff = bodyHalf + petHalf + 34 + sn * 22;
+      if (Math.abs(tx - h.x) > maxOff) tx = h.x + side * maxOff;
+    }
+    const k = mounted ? 26 : 24;
+    const damp = mounted ? 8.5 : 7.2;
+    petF.vx += ((tx - petF.x) * k - petF.vx * damp) * dt;
+    petF.vy += ((ty - petF.y) * k - petF.vy * damp) * dt;
+    petF.x += petF.vx * dt;
+    petF.y += petF.vy * dt;
+    // 최소 측면 분리 유지 (방향 전환 때도 몸통 뒤로 숨지 않게)
+    if ((petF.x - h.x) * side < minSep - 2) {
+      petF.x += (side * minSep - (petF.x - h.x)) * Math.min(1, dt * 10);
+      if (petF.vx * side < 0) petF.vx = 0;
+    }
+    if (Math.abs(petF.vx) > 16) petF.flip = petF.vx < 0;
+    else petF.flip = h.face < 0;
+  }
+  function drawPetOnField(g, p, h) {
+    if (!p.equippedPet) return;
+    const ps = getPetSprite(p.equippedPet);
+    const pu = 2.4;
+    const pw = Math.round(ps.width * pu), ph = Math.round(ps.height * pu);
+    const side = h.face >= 0 ? -1 : 1;
+    const mounted = p.mountType === 'car' || p.mountType === 'dino';
+    let pcx = petF.init ? petF.x : h.x + side * (mounted ? 84 : 32);
+    let pbot = petF.init ? petF.y : h.y + 2;
+    pcx = Math.max(14 + pw / 2, Math.min(WORLD.w - 14 - pw / 2, pcx));
+    pbot = Math.max(BOUNDS.y0 + 8, Math.min(WORLD.h - 6, pbot));
+    const spd = petF.init ? Math.hypot(petF.vx, petF.vy) : 0;
+    const t = performance.now() / 1000;
+    const hop = spd > 24 ? Math.abs(Math.sin(t * 9)) * Math.min(3.2, spd / 28) : Math.sin(t * 2.2) * 1.3;
+    drawShadow(g, pcx, pbot, 8);
+    const flip = petF.init ? petF.flip : (h.face < 0);
+    g.save();
+    if (flip) { g.translate(pcx * 2, 0); g.scale(-1, 1); }
+    g.imageSmoothingEnabled = false;
+    g.drawImage(ps, Math.round(pcx - pw / 2), Math.round(pbot - ph - hop), pw, ph);
+    g.restore();
+  }
   function drawHeroOnField(g) {
     const p = getProfile();
     const h = field.hero;
-    if (p.carRiding && p.carOwned) { drawRidingHeroOnField(g, p, h); return; }
+    if ((p.mountType === 'car' && p.carOwned) || (p.mountType === 'dino' && p.dinoOwned)) {
+      drawRidingHeroOnField(g, p, h);
+      drawPetOnField(g, p, h);
+      return;
+    }
     const u = 2.2;
     const legFrame = h.moving ? (Math.floor(h.anim) % 2 === 0 ? 1 : 2) : 0;
     const spr = getSpr(p, activeSlot, legFrame);
@@ -7705,24 +8912,8 @@
     g.drawImage(spr, h.x - dw / 2, h.y - 36 * u + bob, dw, dh);
     g.restore();
 
-    // v7: 펫(12×12 픽셀 스프라이트)은 용사 몸 뒤가 아니라 옆에, 용사 위 레이어로 그린다.
-    if (p.equippedPet) {
-      const ps = getPetSprite(p.equippedPet);
-      const pu = 2.4;
-      const pw = Math.round(ps.width * pu), ph = Math.round(ps.height * pu);
-      const side = h.face >= 0 ? -1 : 1;
-      const pcx = h.x + side * 40;
-      const pbot = h.y + 2;
-      const py = pbot - ph + Math.sin(h.anim * 1.6) * 2;
-      drawShadow(g, pcx, pbot, 8);
-      g.save();
-      if (h.face < 0) {
-        g.translate(pcx * 2, 0);
-        g.scale(-1, 1);
-      }
-      g.drawImage(ps, pcx - pw / 2, py, pw, ph);
-      g.restore();
-    }
+    // v9: 펫은 용사/탈것 뒤에 숨지 않도록 옆·앞 레이어에 그리고, 유동적으로 따라다닌다.
+    drawPetOnField(g, p, h);
   }
 
   function drawMonsterEntity(g, m) {
@@ -7871,7 +9062,7 @@
     }
     updateField(dt);
     renderField();
-    if (el && el.veilCar && el.veilCar.classList.contains('open') && carPadReady) drawCarOverlays(now / 1000);
+    if (el && el.veilCar && el.veilCar.classList.contains('open') && carPadReady) drawMountOverlays(now / 1000);
     // 전투창 몬스터 둥실둥실
     if (el && el.battleMonCv) {
       const wrap = el.battleMonCv.parentElement;
@@ -7901,8 +9092,9 @@
     openPuzzle: $('openPuzzle'), puzzleBadge: $('puzzleBadge'),
     openCar: $('openCar'), carBadge: $('carBadge'),
     veilCar: $('veilCar'), carClose: $('carClose'), carGold: $('carGold'),
-    carRideOn: $('carRideOn'), carRideOff: $('carRideOff'), carStage: $('carStage'),
-    carPad: $('carPad'), carBack: $('carBack'), carOverlay: $('carOverlay'),
+    mountTitle: $('mountTitle'), mountTabs: $('mountTabs'),
+    carRideOn: $('carRideOn'), carRideOff: $('carRideOff'), dinoRideOn: $('dinoRideOn'), carStage: $('carStage'),
+    carPad: $('carPad'), carBack: $('carBack'), carOverlay: $('carOverlay'), carHint: $('carHint'),
     carPalette: $('carPalette'), carPencil: $('carPencil'), carEraser: $('carEraser'),
     carUndoBtn: $('carUndo'), carReset: $('carReset'), carSizeRow: $('carSizeRow'),
     carTabs: $('carTabs'), carPartsGrid: $('carPartsGrid'),
@@ -7992,8 +9184,8 @@
     el.shopGold.textContent = '🪙 ' + p.gold;
     if (el.puzzleBadge) el.puzzleBadge.textContent = 'Lv.' + Math.max(1, Math.min(7, parseInt(p.puzzleLevel, 10) || 1));
     if (el.openCar) {
-      el.openCar.classList.toggle('riding', !!p.carRiding);
-      if (el.carBadge) el.carBadge.textContent = p.carRiding ? '🚗 타는 중' : '꾸미기';
+      el.openCar.classList.toggle('riding', p.mountType === 'car' || p.mountType === 'dino');
+      if (el.carBadge) el.carBadge.textContent = p.mountType === 'car' ? '🚗 타는 중' : (p.mountType === 'dino' ? '🦕 타는 중' : '꾸미기');
     }
   }
 
@@ -10154,8 +11346,13 @@
     if (el.openCar) el.openCar.addEventListener('click', openCar);
     if (el.carClose) el.carClose.addEventListener('click', closeCar);
     if (el.veilCar) el.veilCar.addEventListener('click', (e) => { if (e.target === el.veilCar) closeCar(); });
-    if (el.carRideOn) el.carRideOn.addEventListener('click', () => setCarRiding(true));
-    if (el.carRideOff) el.carRideOff.addEventListener('click', () => setCarRiding(false));
+    if (el.carRideOn) el.carRideOn.addEventListener('click', () => setMount('car'));
+    if (el.carRideOff) el.carRideOff.addEventListener('click', () => setMount('none'));
+    if (el.dinoRideOn) el.dinoRideOn.addEventListener('click', () => setMount('dino'));
+    if (el.mountTabs) el.mountTabs.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.mtab') : null;
+      if (b && b.dataset.mount) setMountTab(b.dataset.mount);
+    });
     if (el.carPencil) el.carPencil.addEventListener('click', () => { carTool = 'pencil'; renderCar(); });
     if (el.carEraser) el.carEraser.addEventListener('click', () => { carTool = 'eraser'; renderCar(); });
     if (el.carUndoBtn) el.carUndoBtn.addEventListener('click', carUndo);
@@ -10240,7 +11437,7 @@
   }
 
   window.__kidsRpgDebug = {
-    version: 8,
+    version: 9,
     car: {
       count: function () { return CAR_PARTS.length; },
       slots: function () { return CAR_SLOTS.map(function (s) { return s.key; }); },
@@ -10260,7 +11457,43 @@
       open: function () { openCar(); return true; },
       close: function () { closeCar(); return true; },
       ride: function (on) { setCarRiding(!!on); return getProfile().carRiding; },
-      preview: function (partId, cv) { if (cv) paintPartPreview(cv, partId); return typeof CAR_PART_ART[partId] === 'function'; }
+      preview: function (partId, cv) { if (cv) paintPartPreview(cv, partId, 'car'); return typeof CAR_PART_ART[partId] === 'function'; }
+    },
+    dino: {
+      count: function () { return DINO_PARTS.length; },
+      slots: function () { return DINO_SLOTS.map(function (s) { return s.key; }); },
+      parts: function () {
+        return DINO_PARTS.map(function (x) {
+          return { id: x.id, name: x.name, slot: x.slot, price: x.price, art: typeof DINO_PART_ART[x.id] === 'function' };
+        });
+      },
+      state: function () {
+        const p = getProfile();
+        return {
+          dinoOwned: p.dinoOwned, mountType: p.mountType, hasDrawing: !!p.dinoDrawing,
+          drawingLen: (p.dinoDrawing || '').length, partsOwned: p.dinoPartsOwned.slice(),
+          partsEquipped: Object.assign({}, p.dinoPartsEquipped), gold: p.gold
+        };
+      },
+      open: function () { openCar(); setMountTab('dino'); return true; },
+      close: function () { closeCar(); return true; },
+      tab: function (kind) { setMountTab(kind === 'dino' ? 'dino' : 'car'); return mountTab; },
+      ride: function (on) { setMount(on ? 'dino' : 'none'); return getProfile().mountType; },
+      preview: function (partId, cv) { if (cv) paintDinoPartPreview(cv, partId); return typeof DINO_PART_ART[partId] === 'function'; }
+    },
+    mount: function (type) { setMount(type); return getProfile().mountType; },
+    petState: function () {
+      const p = getProfile();
+      const h = field.hero;
+      const px = petF.init ? petF.x : h.x;
+      const py = petF.init ? petF.y : h.y;
+      return {
+        hasPet: !!p.equippedPet, petId: p.equippedPet || '', mounted: p.mountType,
+        hero: { x: +h.x.toFixed(2), y: +h.y.toFixed(2), vx: +(h.vx || 0).toFixed(1), vy: +(h.vy || 0).toFixed(1), face: h.face },
+        pet: { x: +px.toFixed(2), y: +py.toFixed(2), vx: +petF.vx.toFixed(1), vy: +petF.vy.toFixed(1), init: !!petF.init },
+        dist: +Math.hypot(px - h.x, py - h.y).toFixed(2),
+        dx: +(px - h.x).toFixed(2), dy: +(py - h.y).toFixed(2)
+      };
     },
     counts: function () {
       return {
@@ -10488,6 +11721,8 @@
     renderStatus();
     renderZoneRow();
     const p = getProfile();
+    getCarDrawingImage(p.carDrawing || '');
+    getDinoDrawingImage(p.dinoDrawing || '');
     enterZone(p.zone || 'village', true);
     field.hintT = 4.5;
     requestAnimationFrame(loop);
