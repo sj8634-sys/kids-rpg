@@ -4764,13 +4764,14 @@
     g.clearRect(0, 0, W, H);
     const part = CAR_PART_BY_ID[partId];
     // 파츠가 실제로 달리는 부위를 가운데로 당겨 보여 준다
-    const view = {
+    let view = {
       roof: { z: 1.12, cx: 150, cy: 100 },
       wing: { z: 1.06, cx: 104, cy: 92 },
-      booster: { z: 1.55, cx: 88, cy: 152 },
+      booster: { z: 1.45, cx: 78, cy: 152 },
       wheel: { z: 1.28, cx: 148, cy: 182 },
       front: { z: 1.28, cx: 206, cy: 142 }
     }[part ? part.slot : 'roof'] || { z: 1, cx: 150, cy: 120 };
+    if (CAR_BACK_LAYER_PARTS[partId]) view = { z: 1.25, cx: 72, cy: 186 };
     const k = (H / CAR_H) * view.z;
     g.save();
     g.translate(W / 2, H / 2);
