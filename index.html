@@ -412,13 +412,13 @@
     .pz-hint { position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease; pointer-events: none; z-index: 4; }
     .pz-hint canvas { display: block; width: 100%; height: 100%; }
     .pz-piece {
-      position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform;
+      position: absolute; left: 0; top: 0; will-change: transform;
       transition: transform .24s cubic-bezier(.3,1.4,.5,1), width .2s ease, height .2s ease;
       filter: drop-shadow(0 3px 3px rgba(40,30,10,.3));
     }
     .pz-piece.dragging { z-index: 80; transition: none; filter: drop-shadow(0 12px 14px rgba(20,20,40,.45)); }
     .pz-piece.sel { filter: drop-shadow(0 0 7px rgba(250,204,21,1)) drop-shadow(0 4px 5px rgba(20,20,40,.4)); }
-    .pz-piece.placed { filter: none; }
+    .pz-piece.placed { filter: none; pointer-events: none; }
     .pz-piece.snap { animation: pzSnap .42s ease; }
     @keyframes pzSnap {
       0% { filter: brightness(2) drop-shadow(0 0 10px rgba(255,255,255,.95)); }
@@ -7893,6 +7893,8 @@
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
     cv.className = 'pz-piece';
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', '퍼즐 조각 ' + (r + 1) + '-' + (c + 1));
     const g = cv.getContext('2d');
     g.save();
     pzPiecePath(g, ox, oy, PZ.cw, PZ.ch, e);
