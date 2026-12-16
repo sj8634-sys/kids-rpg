@@ -4008,6 +4008,7 @@
     p = p || getProfile();
     const lv = clampDiff(p.diffLevel);
     const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
+    if (slot === 2) return makeParentQuestion(p, remember);
     if (slot === 1) {
       // 6살 동생: 단어 힌트가 있는 쉬운 한글 + 첫 글자/이름 맞히기 + 모양 이름 놀이
       const r = Math.random();
@@ -4461,6 +4462,7 @@
     p = p || getProfile();
     const lv = clampDiff(p.diffLevel);
     const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
+    if (slot === 2) return makeParentQuestion(p, remember);
     if (slot === 1) {
       // 6살 동생: 뺄셈 없이 놀이형 문제(수 세기·크기 비교·모양·그림 규칙)와 덧셈을 고루 섞는다.
       const r = Math.random();
@@ -4801,6 +4803,19 @@
     return pickFromPool(bankPool(HISTORY_Q, lv), p, remember);
   }
 
+  // 부모 모드(슬롯 2) 공통 디스패치: 고른 과목에 따라 초등 수학·과학·역사 문제를 낸다.
+  function makeParentQuestion(p, remember) {
+    p = p || getProfile();
+    const m = activeMode();
+    if (m === 'math') return makeElemMathQuestion(p, remember);
+    if (m === 'science') return makeScienceQuestion(p, remember);
+    if (m === 'history') return makeHistoryQuestion(p, remember);
+    const r = Math.random();
+    if (r < 0.38) return makeElemMathQuestion(p, remember);
+    if (r < 0.70) return makeScienceQuestion(p, remember);
+    return makeHistoryQuestion(p, remember);
+  }
+
   /* ---------- 6살 동생: 놀이형 문제 ---------- */
   const SIX_COUNT_EMOJIS = ['🍎', '🐥', '🚗', '⭐', '🍓', '🐟', '🌸', '🎈', '🍪', '🐻', '🦋', '🍇'];
 
@@ -5031,13 +5046,7 @@
     let q;
     if (slot === 2) {
       // 부모 모드: 초등 수학·과학·역사
-      const r = Math.random();
-      if (m === 'math') q = makeElemMathQuestion(p, true);
-      else if (m === 'science') q = makeScienceQuestion(p, true);
-      else if (m === 'history') q = makeHistoryQuestion(p, true);
-      else if (r < 0.38) q = makeElemMathQuestion(p, true);
-      else if (r < 0.70) q = makeScienceQuestion(p, true);
-      else q = makeHistoryQuestion(p, true);
+      q = makeParentQuestion(p, true);
     } else {
       const useHangul = m === 'hangul' || (m === 'mix' && Math.random() < 0.5);
       q = useHangul ? makeHangulQuestion(p, true) : makeMathQuestion(p, true);
