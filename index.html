@@ -228,12 +228,24 @@
       35% { opacity: 1; transform: translateY(-14px) scale(1.2); }
       100% { opacity: 0; transform: translateY(-32px) scale(1); }
     }
-    .mode-row { display: flex; gap: 5px; }
+    .mode-row { display: flex; gap: 5px; align-items: center; }
     .mchip {
       flex: 1; padding: 5px 2px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card2);
       font-family: 'Jua', sans-serif; font-size: 12px; color: var(--muted); cursor: pointer;
     }
     .mchip.on { background: var(--accent); border-color: var(--accent-d); color: #fff; }
+    .battle-diff {
+      flex: 0 0 auto; font-family: 'Jua', sans-serif; font-size: 11px; line-height: 1.4; white-space: nowrap;
+      color: var(--accent-d); background: var(--accent-soft); border-radius: 999px; padding: 4px 8px; pointer-events: none;
+    }
+    .diffwrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .diffchip {
+      font-family: 'Jua', sans-serif; font-size: 11.5px; line-height: 1.45; white-space: nowrap;
+      color: var(--accent-d); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px;
+    }
+    .difftrack { flex: 1; height: 7px; min-width: 30px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); overflow: hidden; }
+    .difffill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #8b5cf6); transition: width .3s ease; }
+    .difftext { font-size: 10px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .qbox { background: var(--card2); border: 2px solid var(--line); border-radius: 16px; padding: 8px; text-align: center; position: relative; }
     .qpill { display: inline-block; font-size: 11px; font-weight: 800; color: var(--accent-d); background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; }
@@ -436,6 +448,11 @@
         <div class="top-hptrack"><div class="top-hpfill" id="topHpFill"></div></div>
         <span class="top-hptext" id="hpChip">50/50</span>
       </div>
+      <div class="diffwrap">
+        <span class="diffchip" id="diffChip">🎚️ 난이도 Lv.1</span>
+        <div class="difftrack"><div class="difffill" id="diffFill"></div></div>
+        <span class="difftext" id="diffText">0/20</span>
+      </div>
     </div>
 
     <div class="zones" id="zoneRow"></div>
@@ -482,6 +499,7 @@
         <button class="mchip on" data-mode="mix" type="button">🌟 종합</button>
         <button class="mchip" data-mode="hangul" type="button">🔤 한글</button>
         <button class="mchip" data-mode="math" type="button">🔢 숫자</button>
+        <span class="battle-diff" id="battleDiffChip">난이도 Lv.1</span>
       </div>
 
       <div id="questionArea">
@@ -726,7 +744,17 @@
     { emoji: '🍇', word: '포도' }, { emoji: '🐯', word: '호랑이' }, { emoji: '🐧', word: '펭귄' },
     { emoji: '🦖', word: '공룡' }, { emoji: '🌻', word: '해바라기' }, { emoji: '🐷', word: '돼지' },
     { emoji: '🍞', word: '빵' }, { emoji: '🥛', word: '우유' }, { emoji: '⚽', word: '축구공' },
-    { emoji: '🎈', word: '풍선' }, { emoji: '🪁', word: '연' }, { emoji: '🐟', word: '물고기' }
+    { emoji: '🎈', word: '풍선' }, { emoji: '🪁', word: '연' }, { emoji: '🐟', word: '물고기' },
+    { emoji: '🦁', word: '사자' }, { emoji: '🦒', word: '기린' }, { emoji: '🐵', word: '원숭이' },
+    { emoji: '🐼', word: '판다' }, { emoji: '🐔', word: '닭' }, { emoji: '🦆', word: '오리' },
+    { emoji: '🐑', word: '양' }, { emoji: '🐮', word: '소' }, { emoji: '🐴', word: '말' },
+    { emoji: '🐳', word: '고래' }, { emoji: '🐬', word: '돌고래' }, { emoji: '🦈', word: '상어' },
+    { emoji: '🐢', word: '거북이' }, { emoji: '🦌', word: '사슴' }, { emoji: '🦊', word: '여우' },
+    { emoji: '🐺', word: '늑대' }, { emoji: '🐿️', word: '다람쥐' }, { emoji: '🦉', word: '부엉이' },
+    { emoji: '🦜', word: '앵무새' }, { emoji: '🌹', word: '장미' }, { emoji: '🌷', word: '튤립' },
+    { emoji: '🌳', word: '나무' }, { emoji: '🍬', word: '사탕' }, { emoji: '🍫', word: '초콜릿' },
+    { emoji: '🍦', word: '아이스크림' }, { emoji: '🍔', word: '햄버거' }, { emoji: '🍙', word: '김밥' },
+    { emoji: '🍜', word: '라면' }
   ];
 
   const JAMO_ITEMS = [
@@ -3350,7 +3378,12 @@
       zone: 'village',
       lastZone: 'field',
       hp: 50,
-      maxHp: 50
+      maxHp: 50,
+      questionCorrectCounts: {},
+      recentQids: [],
+      diffLevel: 1,
+      diffWindow: [],
+      questionMasteredOrder: []
     };
   }
 
@@ -3387,6 +3420,36 @@
     p.maxHp = maxHpFor(p.lv);
     if (typeof p.hp !== 'number' || !isFinite(p.hp) || p.hp <= 0) p.hp = p.maxHp;
     p.hp = Math.min(Math.round(p.hp), p.maxHp);
+
+    // v5: 학습 기록은 기존 저장값을 유지한 채 새 필드만 안전하게 보완한다.
+    const rawCounts = raw && raw.questionCorrectCounts && typeof raw.questionCorrectCounts === 'object' && !Array.isArray(raw.questionCorrectCounts) ? raw.questionCorrectCounts : {};
+    p.questionCorrectCounts = {};
+    Object.keys(rawCounts).forEach(function (k) {
+      const n = Math.max(0, parseInt(rawCounts[k], 10) || 0);
+      if (n > 0) p.questionCorrectCounts[k] = n;
+    });
+    p.recentQids = [];
+    if (raw && Array.isArray(raw.recentQids)) {
+      raw.recentQids.forEach(function (id) {
+        if (typeof id === 'string' && id && p.recentQids.indexOf(id) < 0) p.recentQids.push(id);
+      });
+    }
+    p.recentQids = p.recentQids.slice(-15);
+    p.diffLevel = Math.max(1, Math.min(5, parseInt(raw && raw.diffLevel, 10) || 1));
+    p.diffWindow = [];
+    if (raw && Array.isArray(raw.diffWindow)) {
+      raw.diffWindow.forEach(function (v) { p.diffWindow.push(!!v); });
+    }
+    p.diffWindow = p.diffWindow.slice(-20);
+    p.questionMasteredOrder = [];
+    if (raw && Array.isArray(raw.questionMasteredOrder)) {
+      raw.questionMasteredOrder.forEach(function (id) {
+        if (typeof id === 'string' && (p.questionCorrectCounts[id] || 0) >= 2 && p.questionMasteredOrder.indexOf(id) < 0) p.questionMasteredOrder.push(id);
+      });
+    }
+    Object.keys(p.questionCorrectCounts).forEach(function (id) {
+      if (p.questionCorrectCounts[id] >= 2 && p.questionMasteredOrder.indexOf(id) < 0) p.questionMasteredOrder.push(id);
+    });
     return p;
   }
 
@@ -3626,184 +3689,414 @@
     { word: '켜다', a: '끄다', w: ['열다', '웃다', '자다'] }
   ];
 
+  // Lv.3+ 심화 어휘·추론·받침 문항 (기본 풀과 합쳐 고정 풀을 넉넉하게 유지)
+  INFERENCE_Q.push(
+    { s: '도서관에서 조용히 ㅇㅇㅇ을 읽었다.', a: '책', w: ['수박', '운동화', '냄비'], minDiff: 3 },
+    { s: '겨울잠을 자던 ㅇㅇㅇ이 봄이 되자 깨어났다.', a: '곰', w: ['나비', '자동차', '연필'], minDiff: 3 },
+    { s: '차가 고장 나서 ㅇㅇㅇ이 늦게 도착했다.', a: '버스', w: ['숟가락', '베개', '우산'], minDiff: 3 },
+    { s: '상처가 나지 않도록 ㅇㅇㅇ을 붙였다.', a: '반창고', w: ['냉장고', '신발끈', '지우개'], minDiff: 3 },
+    { s: '빵을 따뜻하게 데우려고 ㅇㅇㅇ에 넣었다.', a: '토스터', w: ['세탁기', '어항', '화분'], minDiff: 3 },
+    { s: '나침반은 ㅇㅇㅇ을 알려 주는 도구이다.', a: '방향', w: ['높이', '무게', '색깔'], minDiff: 3 },
+    { s: '식물이 잘 자라려면 물과 ㅇㅇㅇ이 필요하다.', a: '햇빛', w: ['텔레비전', '장난감', '빗자루'], minDiff: 3 },
+    { s: '비가 와서 운동화가 젖지 않도록 ㅇㅇㅇ을 챙겼다.', a: '우비', w: ['냄비', '지갑', '연필'], minDiff: 3 },
+    { s: '얼음이 녹으면 ㅇㅇㅇ이 된다.', a: '물', w: ['돌', '종이', '나무'], minDiff: 3 },
+    { s: '약속한 시간을 지키려고 ㅇㅇㅇ을 자주 확인했다.', a: '시계', w: ['신발', '주전자', '베개'], minDiff: 3 }
+  );
+  BATCHIM_Q.push(
+    { emoji: '🍽️', a: '부엌', w: ['부억', '부엉', '부언'], minDiff: 3 },
+    { emoji: '🎣', a: '낚시', w: ['낙시', '낭시', '난시'], minDiff: 3 },
+    { emoji: '🏷️', a: '값', w: ['갑', '갓', '감'], minDiff: 3 },
+    { emoji: '🌱', a: '삶', w: ['삼', '살', '삽'], minDiff: 3 },
+    { emoji: '8️⃣', a: '여덟', w: ['여덜', '여덥', '여덞'], minDiff: 3 },
+    { emoji: '➡️', a: '앞', w: ['압', '암', '안'], minDiff: 3 },
+    { emoji: '🚪', a: '밖', w: ['박', '밤', '반'], minDiff: 3 },
+    { emoji: '📚', a: '책', w: ['채', '챈', '챌'], minDiff: 3 }
+  );
+  OPPOSITE_Q.push(
+    { word: '깊다', a: '얕다', w: ['넓다', '높다', '길다'], minDiff: 3 },
+    { word: '두껍다', a: '얇다', w: ['가볍다', '좁다', '짧다'], minDiff: 3 },
+    { word: '강하다', a: '약하다', w: ['빠르다', '밝다', '높다'], minDiff: 3 },
+    { word: '기쁘다', a: '슬프다', w: ['배고프다', '졸리다', '덥다'], minDiff: 3 },
+    { word: '조용하다', a: '시끄럽다', w: ['어둡다', '차갑다', '무겁다'], minDiff: 3 },
+    { word: '정답', a: '오답', w: ['질문', '숙제', '그림'], minDiff: 3 },
+    { word: '처음', a: '마지막', w: ['가운데', '옆', '위'], minDiff: 3 },
+    { word: '풍부하다', a: '부족하다', w: ['충분하다', '넉넉하다', '많다'], minDiff: 3 }
+  );
+
   const PATTERN_EMOJIS = ['🍎', '🍌', '🍓', '🍇', '⭐', '🌙', '🐱', '🐶', '🚗', '🎈', '🍩', '🌸', '🐟', '🦋', '🍄', '🔵', '🔴', '🟡'];
 
-  function makeInferenceQuestion() {
-    const item = INFERENCE_Q[Math.floor(Math.random() * INFERENCE_Q.length)];
-    const wrong = shuffle(item.w).slice(0, 3);
-    return {
-      pill: '💡 문맥 추론', prompt: item.s,
-      visual: '문장을 읽고 빈칸에 알맞은 낱말을 골라 보세요!',
-      speak: item.s.replace(/ㅇㅇㅇ/g, '무엇') + ' 알맞은 낱말을 골라 보세요.',
-      answer: item.a, choices: shuffle([item.a].concat(wrong))
-    };
+  function clampDiff(v) {
+    v = parseInt(v, 10);
+    if (!isFinite(v)) v = 1;
+    return Math.max(1, Math.min(5, v));
   }
 
-  function makeBatchimQuestion() {
-    const item = BATCHIM_Q[Math.floor(Math.random() * BATCHIM_Q.length)];
-    const wrong = shuffle(item.w).slice(0, 3);
-    return {
-      pill: '📝 받침 글자', emoji: item.emoji, prompt: '그림에 알맞은 낱말은?',
-      visual: '받침 글자를 잘 살펴보고 알맞은 낱말을 골라 보세요!',
-      speak: '그림에 알맞은 낱말은 무엇일까요? 받침 글자를 잘 살펴보세요.',
-      answer: item.a, choices: shuffle([item.a].concat(wrong))
-    };
+  // qid 단위로 문제를 고른다: 2회 이상 정답(마스터) 제외 → 최근 15개 회피 → 미출제 우선.
+  // 모든 후보가 마스터된 경우에만 가장 오래된 기록을 1회로 되돌려 빈 화면·무한 루프 없이 순환한다.
+  function chooseQuestionCandidate(pool, p, remember) {
+    if (!pool || !pool.length) return null;
+    p = p || getProfile();
+    if (!p.questionCorrectCounts) p.questionCorrectCounts = {};
+    if (!Array.isArray(p.recentQids)) p.recentQids = [];
+    if (!Array.isArray(p.questionMasteredOrder)) p.questionMasteredOrder = [];
+
+    const seen = {};
+    const unique = [];
+    pool.forEach(function (c) {
+      if (c && c.qid && !seen[c.qid]) { seen[c.qid] = 1; unique.push(c); }
+    });
+    if (!unique.length) return null;
+
+    const counts = p.questionCorrectCounts;
+    const recent = p.recentQids;
+    const cnt = function (c) { return counts[c.qid] || 0; };
+    const eligible = unique.filter(function (c) { return cnt(c) < 2; });
+    let pick = null;
+
+    if (eligible.length) {
+      const notRecent = eligible.filter(function (c) { return recent.indexOf(c.qid) < 0; });
+      if (notRecent.length) {
+        const fresh = notRecent.filter(function (c) { return cnt(c) === 0; });
+        const list = fresh.length ? fresh : notRecent;
+        pick = list[Math.floor(Math.random() * list.length)];
+      } else {
+        // 후보 전부가 최근 목록에 있을 때는 가장 오래전에 출제된 것을 고른다.
+        let bestIdx = Infinity;
+        let bestCount = Infinity;
+        eligible.forEach(function (c) {
+          const ix = recent.indexOf(c.qid);
+          const n = cnt(c);
+          if (ix < bestIdx || (ix === bestIdx && n < bestCount)) {
+            pick = c; bestIdx = ix; bestCount = n;
+          }
+        });
+      }
+    } else {
+      let bestCount = Infinity;
+      let bestOrder = Infinity;
+      unique.forEach(function (c) {
+        const n = cnt(c);
+        let oi = p.questionMasteredOrder.indexOf(c.qid);
+        if (oi < 0) oi = 1e6;
+        if (n < bestCount || (n === bestCount && oi < bestOrder)) {
+          pick = c; bestCount = n; bestOrder = oi;
+        }
+      });
+      if (pick) {
+        // 가장 오래된 마스터 기록을 순환 출제하며 다시 1회 정답 상태로 연다.
+        counts[pick.qid] = Math.min(counts[pick.qid] || 0, 1);
+        const oi = p.questionMasteredOrder.indexOf(pick.qid);
+        if (oi >= 0) p.questionMasteredOrder.splice(oi, 1);
+      }
+    }
+
+    if (remember && pick) {
+      p.recentQids = p.recentQids.filter(function (id) { return id !== pick.qid; });
+      p.recentQids.push(pick.qid);
+      if (p.recentQids.length > 15) p.recentQids = p.recentQids.slice(-15);
+    }
+    return pick;
   }
 
-  function makeOppositeQuestion() {
-    const item = OPPOSITE_Q[Math.floor(Math.random() * OPPOSITE_Q.length)];
-    const wrong = shuffle(item.w).slice(0, 3);
-    return {
-      pill: '🔄 반대말', prompt: "'" + item.word + "'의 반대말은?",
-      visual: '뜻이 반대인 낱말을 골라 보세요!',
-      speak: item.word + '의 반대말은 무엇일까요?',
-      answer: item.a, choices: shuffle([item.a].concat(wrong))
-    };
+  function registerCorrectAnswer(p, qid) {
+    if (!qid) return;
+    if (!p.questionCorrectCounts) p.questionCorrectCounts = {};
+    if (!Array.isArray(p.questionMasteredOrder)) p.questionMasteredOrder = [];
+    const next = (p.questionCorrectCounts[qid] || 0) + 1;
+    p.questionCorrectCounts[qid] = next;
+    if (next === 2 && p.questionMasteredOrder.indexOf(qid) < 0) p.questionMasteredOrder.push(qid);
   }
 
-  function makeBasicHangulQuestion(easy) {
-    // 자음 문제
-    if (Math.random() < (easy ? 0.32 : 0.25)) {
-      const item = JAMO_ITEMS[Math.floor(Math.random() * JAMO_ITEMS.length)];
+  // 매 문제의 첫 응답(정/오답)을 diffWindow에 1회 기록한다.
+  // 20문제가 모이면 평가 후 새 라운드를 시작한다.
+  //  - 정답률 95% 이상: diffLevel +1 (최대 5), 나머지 구간(오답률 50% 포함): 유지(절대 내리지 않음)
+  function recordQuestionResult(p, isCorrect) {
+    if (!Array.isArray(p.diffWindow)) p.diffWindow = [];
+    p.diffWindow.push(!!isCorrect);
+    if (p.diffWindow.length > 20) p.diffWindow = p.diffWindow.slice(-20);
+    const out = {
+      evaluated: false, promoted: false, before: clampDiff(p.diffLevel), after: clampDiff(p.diffLevel),
+      correctCount: 0, total: p.diffWindow.length, rate: 0, maxed: false
+    };
+    if (p.diffWindow.length >= 20) {
+      const total = p.diffWindow.length;
+      const correct = p.diffWindow.filter(Boolean).length;
+      const rate = correct / total;
+      const before = clampDiff(p.diffLevel);
+      let after = before;
+      if (rate >= 0.95 && before < 5) after = before + 1;
+      p.diffLevel = after;
+      p.diffWindow = [];
+      out.evaluated = true;
+      out.before = before; out.after = after; out.promoted = after > before;
+      out.correctCount = correct; out.total = total; out.rate = rate;
+      out.maxed = rate >= 0.95 && before >= 5;
+    }
+    return out;
+  }
+
+  function announceDifficulty(out) {
+    if (!out || !out.promoted) return;
+    const msg = '📈 대단해요! 정답률 95% 이상으로 난이도 Lv.' + out.after + '가 됐어요!';
+    toast(msg, 3800);
+    banner(msg);
+  }
+
+  function pickFromPool(pool, p, remember) {
+    const c = chooseQuestionCandidate(pool, p, remember);
+    return c ? c.build() : null;
+  }
+
+  /* ---------- 7살(activeSlot === 0) 문맥 추론 ---------- */
+  function makeInferenceQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = INFERENCE_Q.filter(function (x) { return (x.minDiff || 1) <= lv; }).map(function (item) {
       return {
-        pill: '🔤 한글 자음', prompt: item.prompt, visual: '알맞은 글자를 골라 보세요!',
-        speak: item.speak, answer: item.answer, choices: shuffle([item.answer].concat(item.distractors))
+        qid: 'inference:' + item.a,
+        build: function () {
+          const wrong = shuffle(item.w).slice(0, 3);
+          return {
+            qid: 'inference:' + item.a,
+            pill: '💡 문맥 추론', prompt: item.s,
+            visual: '문장을 읽고 빈칸에 알맞은 낱말을 골라 보세요!',
+            speak: item.s.replace(/ㅇㅇㅇ/g, '무엇') + ' 알맞은 낱말을 골라 보세요.',
+            answer: item.a, choices: shuffle([item.a].concat(wrong))
+          };
+        }
       };
-    }
-
-    const w = HANGUL_WORDS[Math.floor(Math.random() * HANGUL_WORDS.length)];
-
-    // 그림만 보고 낱말 맞히기
-    if (Math.random() < (easy ? 0.34 : 0.45)) {
-      const others = shuffle(HANGUL_WORDS.filter(x => x.word !== w.word)).slice(0, 3).map(x => x.word);
-      return {
-        pill: '🔤 그림 낱말', emoji: w.emoji, prompt: '무엇일까요?',
-        visual: easy ? '그림에 맞는 낱말을 골라 보세요!' : '그림을 보고 낱말을 골라 보세요!',
-        speak: '그림에 맞는 낱말은 무엇일까요?',
-        answer: w.word, choices: shuffle([w.word].concat(others))
-      };
-    }
-
-    // 빈칸 글자 맞히기
-    const pos = w.word.length >= 3 ? rnd(0, 2) : rnd(0, 1);
-    const ans = w.word[pos];
-    const masked = w.word.split('').map((ch, i) => (i === pos ? '[ ? ]' : ch)).join(' ');
-    const pool = shuffle(ALL_SYLLABLES.filter(s => s !== ans)).slice(0, 3);
-    return {
-      pill: '🔤 빈칸 글자', emoji: w.emoji, prompt: masked,
-      visual: easy ? '빈칸에 들어갈 글자는? (' + w.word + ')' : '그림을 보고 빈칸 글자를 골라요!',
-      speak: easy ? (w.word + '. 빈칸에 들어갈 글자는 무엇일까요?') : '그림을 보고 빈칸에 들어갈 글자를 골라 보세요.',
-      answer: ans, choices: shuffle([ans].concat(pool))
-    };
+    });
+    return pickFromPool(pool, p, remember);
   }
 
-  function makeHangulQuestion() {
-    if (activeSlot === 1) {
-      // 6살 동생: 기존 그림·자음·단어 힌트 빈칸 문제만
-      return makeBasicHangulQuestion(true);
+  function makeBatchimQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = BATCHIM_Q.filter(function (x) { return (x.minDiff || 1) <= lv; }).map(function (item) {
+      return {
+        qid: 'batchim:' + item.a,
+        build: function () {
+          const wrong = shuffle(item.w).slice(0, 3);
+          return {
+            qid: 'batchim:' + item.a,
+            pill: '📝 받침 글자', emoji: item.emoji, prompt: '그림에 알맞은 낱말은?',
+            visual: '받침 글자를 잘 살펴보고 알맞은 낱말을 골라 보세요!',
+            speak: '그림에 알맞은 낱말은 무엇일까요? 받침 글자를 잘 살펴보세요.',
+            answer: item.a, choices: shuffle([item.a].concat(wrong))
+          };
+        }
+      };
+    });
+    return pickFromPool(pool, p, remember);
+  }
+
+  function makeOppositeQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = OPPOSITE_Q.filter(function (x) { return (x.minDiff || 1) <= lv; }).map(function (item) {
+      return {
+        qid: 'opposite:' + item.word,
+        build: function () {
+          const wrong = shuffle(item.w).slice(0, 3);
+          return {
+            qid: 'opposite:' + item.word,
+            pill: '🔄 반대말', prompt: "'" + item.word + "'의 반대말은?",
+            visual: '뜻이 반대인 낱말을 골라 보세요!',
+            speak: item.word + '의 반대말은 무엇일까요?',
+            answer: item.a, choices: shuffle([item.a].concat(wrong))
+          };
+        }
+      };
+    });
+    return pickFromPool(pool, p, remember);
+  }
+
+  function makeBasicHangulQuestion(easy, p, remember, minLength) {
+    p = p || getProfile();
+    const pool = [];
+
+    JAMO_ITEMS.forEach(function (item) {
+      pool.push({
+        qid: 'hangul_jamo:' + item.prompt + ':' + item.answer,
+        build: function () {
+          return {
+            qid: 'hangul_jamo:' + item.prompt + ':' + item.answer,
+            pill: '🔤 한글 자음', prompt: item.prompt, visual: '알맞은 글자를 골라 보세요!',
+            speak: item.speak, answer: item.answer, choices: shuffle([item.answer].concat(item.distractors))
+          };
+        }
+      });
+    });
+
+    HANGUL_WORDS.forEach(function (w) {
+      if (minLength && w.word.length < minLength) return;
+
+      // 그림만 보고 낱말 맞히기
+      pool.push({
+        qid: 'hangul_word:' + w.word,
+        build: function () {
+          const others = shuffle(HANGUL_WORDS.filter(function (x) { return x.word !== w.word; })).slice(0, 3).map(function (x) { return x.word; });
+          return {
+            qid: 'hangul_word:' + w.word,
+            pill: '🔤 그림 낱말', emoji: w.emoji, prompt: '무엇일까요?',
+            visual: easy ? '그림에 맞는 낱말을 골라 보세요!' : '그림을 보고 낱말을 골라 보세요!',
+            speak: '그림에 맞는 낱말은 무엇일까요?',
+            answer: w.word, choices: shuffle([w.word].concat(others))
+          };
+        }
+      });
+
+      // 빈칸 글자 맞히기 (위치별 qid)
+      for (let pos = 0; pos < w.word.length; pos++) {
+        (function (pos) {
+          const ans = w.word[pos];
+          const qid = 'hangul_word:' + w.word + ':' + pos;
+          pool.push({
+            qid: qid,
+            build: function () {
+              const masked = w.word.split('').map(function (ch, i) { return i === pos ? '[ ? ]' : ch; }).join(' ');
+              const allSyllables = ALL_SYLLABLES.concat(w.word.split(''));
+              const choicesPool = [];
+              allSyllables.forEach(function (s) { if (s !== ans && choicesPool.indexOf(s) < 0) choicesPool.push(s); });
+              const wrong = shuffle(choicesPool).slice(0, 3);
+              return {
+                qid: qid,
+                pill: '🔤 빈칸 글자', emoji: w.emoji, prompt: masked,
+                visual: easy ? '빈칸에 들어갈 글자는? (' + w.word + ')' : '그림을 보고 빈칸 글자를 골라요!',
+                speak: easy ? (w.word + '. 빈칸에 들어갈 글자는 무엇일까요?') : '그림을 보고 빈칸에 들어갈 글자를 골라 보세요.',
+                answer: ans, choices: shuffle([ans].concat(wrong))
+              };
+            }
+          });
+        })(pos);
+      }
+    });
+
+    return pickFromPool(pool, p, remember);
+  }
+
+  function makeHangulQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
+    if (slot === 1) {
+      // 6살 동생: Lv.1~2는 단어 힌트가 있는 쉬운 한글, Lv.3+는 힌트를 조금 줄인다.
+      return makeBasicHangulQuestion(lv <= 2, p, remember, 0);
     }
-    // 7살 누나: 문맥 추론 + 받침 글자 + 반대말 + 기존 한글 문제
+    // 7살 누나: 문맥 추론 + 받침 글자 + 반대말 + 기본 한글
     const r = Math.random();
-    if (r < 0.22) return makeInferenceQuestion();
-    if (r < 0.40) return makeBatchimQuestion();
-    if (r < 0.62) return makeOppositeQuestion();
-    return makeBasicHangulQuestion(false);
+    if (lv >= 3) {
+      if (r < 0.27) return makeInferenceQuestion(p, remember);
+      if (r < 0.47) return makeBatchimQuestion(p, remember);
+      if (r < 0.75) return makeOppositeQuestion(p, remember);
+      return makeBasicHangulQuestion(false, p, remember, 3);
+    }
+    if (r < 0.22) return makeInferenceQuestion(p, remember);
+    if (r < 0.40) return makeBatchimQuestion(p, remember);
+    if (r < 0.62) return makeOppositeQuestion(p, remember);
+    return makeBasicHangulQuestion(false, p, remember, 0);
   }
 
   function numberChoices(ans, spread) {
     const set = [];
     const s = spread || 3;
     let guard = 0;
-    while (set.length < 3 && guard++ < 60) {
+    while (set.length < 3 && guard++ < 80) {
       const cand = ans + (Math.floor(Math.random() * (s * 2 + 1)) - s);
       if (cand !== ans && cand >= 0 && set.indexOf(cand) < 0) set.push(cand);
     }
-    while (set.length < 3) set.push(ans + set.length + 1);
+    let extra = 1;
+    while (set.length < 3) {
+      const cand = Math.max(0, ans + extra++);
+      if (cand !== ans && set.indexOf(cand) < 0) set.push(cand);
+    }
     return shuffle([String(ans)].concat(set.map(String)));
   }
 
-  function makeTenPairQuestion() {
-    const a = rnd(1, 9);
-    const ans = 10 - a;
-    return {
-      pill: '🕙 10 만들기', prompt: a + ' + ❓ = 10',
-      visual: '🔵'.repeat(a) + ' + ❓ = 🔟',
-      speak: a + ' 더하기 얼마가 10일까요?',
-      answer: String(ans), choices: numberChoices(ans, 3)
-    };
+  function makeTenPairQuestion(p, remember) {
+    p = p || getProfile();
+    const pool = [];
+    for (let a = 1; a <= 9; a++) {
+      (function (a) {
+        const qid = 'tenpair:' + a;
+        pool.push({
+          qid: qid,
+          build: function () {
+            const ans = 10 - a;
+            return {
+              qid: qid,
+              pill: '🕙 10 만들기', prompt: a + ' + ❓ = 10',
+              visual: '🔵'.repeat(a) + ' + ❓ = 🔟',
+              speak: a + ' 더하기 얼마가 10일까요?',
+              answer: String(ans), choices: numberChoices(ans, 3)
+            };
+          }
+        });
+      })(a);
+    }
+    return pickFromPool(pool, p, remember);
   }
 
-  function makeClockQuestion() {
-    const h = rnd(1, 12);
-    const m = Math.random() < 0.5 ? 0 : 30;
-    const ans = m === 0 ? h + '시' : h + '시 30분';
+  function buildClockQuestion(h, m) {
+    const qid = 'clock:' + h + ':' + m;
+    const ans = m === 0 ? h + '시' : h + '시 ' + m + '분';
     const others = [];
-    const offs = shuffle([1, 2, 3, 11]).slice(0, 3);
-    offs.forEach(o => {
+    const offs = shuffle([1, 2, 3, 4, 5, 6]).slice(0, 3);
+    offs.forEach(function (o) {
       const hh = ((h - 1 + o) % 12 + 12) % 12 + 1;
-      const label = m === 0 ? hh + '시' : hh + '시 30분';
+      const label = m === 0 ? hh + '시' : hh + '시 ' + m + '분';
       if (label !== ans && others.indexOf(label) < 0) others.push(label);
     });
-    while (others.length < 3) {
+    let guard = 0;
+    while (others.length < 3 && guard++ < 30) {
       const hh = ((h + others.length + 4) % 12) + 1;
-      const label = m === 0 ? hh + '시' : hh + '시 30분';
+      const label = m === 0 ? hh + '시' : hh + '시 ' + m + '분';
       if (label !== ans && others.indexOf(label) < 0) others.push(label);
     }
     return {
+      qid: qid,
       pill: '🕙 시계 읽기', prompt: '지금은 몇 시일까요?', visual: '시계를 잘 보고 몇 시인지 골라 보세요!',
       clock: { h: h, m: m }, speak: '지금은 몇 시일까요?',
       answer: ans, choices: shuffle([ans].concat(others))
     };
   }
 
-  function makePatternQuestion() {
-    if (Math.random() < 0.55) {
-      // 숫자 패턴
-      let seq = [], ans = 0, hint = '';
-      const kind = Math.floor(Math.random() * 4);
-      if (kind === 0) {
-        const start = rnd(1, 9), step = rnd(1, 5);
-        for (let i = 0; i < 3; i++) seq.push(start + step * i);
-        ans = start + step * 3;
-        hint = step + '씩 커지는 수';
-      } else if (kind === 1) {
-        const step = rnd(1, 4), start = rnd(step * 3 + 1, step * 3 + 9);
-        for (let i = 0; i < 3; i++) seq.push(start - step * i);
-        ans = start - step * 3;
-        hint = step + '씩 작아지는 수';
-      } else if (kind === 2) {
-        const start = rnd(1, 5) * 10;
-        seq = [start, start + 10, start + 20]; ans = start + 30;
-        hint = '10씩 커지는 수';
-      } else {
-        const start = rnd(1, 4) * 2 - (Math.random() < 0.5 ? 1 : 0);
-        seq = [start, start + 2, start + 4]; ans = start + 6;
-        hint = '2씩 커지는 수';
-      }
-      return {
-        pill: '🧩 규칙 찾기', prompt: seq.join(', ') + ', ❓',
-        visual: '숫자가 어떤 규칙으로 변하는지 살펴보세요! (' + hint + ')',
-        speak: seq.join(', ') + ', 다음에 오는 숫자는 무엇일까요?',
-        answer: String(ans), choices: numberChoices(ans, 3)
-      };
+  function makeClockQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    let mins;
+    if (lv <= 1) mins = [0, 30];
+    else if (lv === 2) mins = [0, 15, 30, 45];
+    else if (lv === 3 || lv === 4) mins = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+    else mins = [0, 1, 2, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 58, 59];
+    const pool = [];
+    for (let h = 1; h <= 12; h++) {
+      mins.forEach(function (m) {
+        pool.push({
+          qid: 'clock:' + h + ':' + m,
+          build: function () { return buildClockQuestion(h, m); }
+        });
+      });
     }
-    // 그림 패턴
-    const pool = shuffle(PATTERN_EMOJIS);
-    const k = Math.random() < 0.72 ? 2 : 3;
-    const unit = pool.slice(0, k);
-    let pattern, ans;
-    if (k === 2) {
-      const t = Math.random();
-      if (t < 0.5) pattern = [unit[0], unit[1], unit[0], unit[1], unit[0]];
-      else if (t < 0.75) pattern = [unit[0], unit[0], unit[1], unit[0], unit[0]];
-      else pattern = [unit[0], unit[1], unit[1], unit[0], unit[1]];
-      ans = unit[1];
-    } else {
-      pattern = [unit[0], unit[1], unit[2], unit[0], unit[1]];
-      ans = unit[2];
-    }
-    const wrong = pool.filter(e => e !== ans).slice(0, 3);
+    return pickFromPool(pool, p, remember);
+  }
+
+  function buildNumberPattern(seq, ans, hint) {
     return {
+      qid: 'pattern:num_' + seq.join('_'),
+      pill: '🧩 규칙 찾기', prompt: seq.join(', ') + ', ❓',
+      visual: '숫자가 어떤 규칙으로 변하는지 살펴보세요! (' + hint + ')',
+      speak: seq.join(', ') + ', 다음에 오는 숫자는 무엇일까요?',
+      answer: String(ans), choices: numberChoices(ans, Math.max(3, Math.min(9, Math.round(ans * 0.05) + 3)))
+    };
+  }
+
+  function buildPicturePattern(pattern, ans) {
+    const pool = shuffle(PATTERN_EMOJIS);
+    const wrong = pool.filter(function (e) { return e !== ans; }).slice(0, 3);
+    const seqKey = pattern.map(function (e) { return PATTERN_EMOJIS.indexOf(e); }).join('_');
+    return {
+      qid: 'pattern:pic_' + seqKey,
       pill: '🧩 규칙 찾기', prompt: pattern.join(' ') + ' ❓',
       visual: '그림이 어떤 순서로 반복되는지 찾아보세요!',
       speak: '그림의 규칙을 찾아보세요. 다음에 올 것은 무엇일까요?',
@@ -3811,69 +4104,368 @@
     };
   }
 
-  function makeSevenMathQuestion() {
-    // 7살 기존 문제: 덧셈 위주 + 빼기
-    const isAdd = Math.random() < 0.7;
-    if (isAdd) {
-      if (Math.random() < 0.76) {
-        const a = rnd(10, 19);
-        const b = rnd(1, 9);
-        const ans = a + b;
-        return {
-          pill: '➕ 두 자리 더하기', prompt: a + ' + ' + b + ' = ?',
-          visual: '🔟' + '🔵'.repeat(a - 10) + ' + ' + '🟡'.repeat(b),
-          speak: a + ' 더하기 ' + b + '은 얼마일까요?',
-          answer: String(ans), choices: numberChoices(ans, 4)
-        };
-      }
-      const count = Math.random() < 0.6 ? 3 : 4;
-      const maxPer = count === 4 ? 5 : 7;
-      const nums = [];
-      for (let i = 0; i < count; i++) nums.push(rnd(1, maxPer));
-      const ans = nums.reduce((s, n) => s + n, 0);
-      const dots = ['🔵', '🟡', '🟢', '🟣'];
-      return {
-        pill: '➕ 여러 번 더하기', prompt: nums.join(' + ') + ' = ?',
-        visual: nums.map((n, i) => dots[i].repeat(n)).join(' + '),
-        speak: nums.join(' 더하기 ') + '은 얼마일까요?',
-        answer: String(ans), choices: numberChoices(ans, 4)
-      };
+  function makePatternQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = [];
+    const seen = {};
+
+    function addCandidate(qid, build) {
+      if (seen[qid]) return;
+      seen[qid] = 1;
+      pool.push({ qid: qid, build: build });
     }
-    const a = rnd(10, 19);
-    const b = rnd(1, 9);
-    const ans = a - b;
+
+    for (let i = 0; i < 180; i++) {
+      if (lv <= 1) {
+        if (Math.random() < 0.55) {
+          // 3항 숫자 패턴
+          const kind = Math.floor(Math.random() * 4);
+          let start, step, seq, ans, hint;
+          if (kind === 0) {
+            start = rnd(1, 9); step = rnd(1, 5);
+            seq = [start, start + step, start + step * 2]; ans = start + step * 3; hint = step + '씩 커지는 수';
+          } else if (kind === 1) {
+            step = rnd(1, 4); start = rnd(step * 3 + 1, step * 3 + 9);
+            seq = [start, start - step, start - step * 2]; ans = start - step * 3; hint = step + '씩 작아지는 수';
+          } else if (kind === 2) {
+            start = rnd(1, 5) * 10;
+            seq = [start, start + 10, start + 20]; ans = start + 30; hint = '10씩 커지는 수';
+          } else {
+            start = rnd(1, 4) * 2 - (Math.random() < 0.5 ? 1 : 0);
+            seq = [start, start + 2, start + 4]; ans = start + 6; hint = '2씩 커지는 수';
+          }
+          const key = 'pattern:num_' + seq.join('_');
+          (function (seq, ans, hint, key) {
+            addCandidate(key, function () { return buildNumberPattern(seq, ans, hint); });
+          })(seq, ans, hint, key);
+        } else {
+          const emoPool = shuffle(PATTERN_EMOJIS);
+          const k = Math.random() < 0.72 ? 2 : 3;
+          const unit = emoPool.slice(0, k);
+          let pattern, ans;
+          if (k === 2) {
+            const t = Math.random();
+            if (t < 0.5) pattern = [unit[0], unit[1], unit[0], unit[1], unit[0]];
+            else if (t < 0.75) pattern = [unit[0], unit[0], unit[1], unit[0], unit[0]];
+            else pattern = [unit[0], unit[1], unit[1], unit[0], unit[1]];
+            ans = unit[1];
+          } else {
+            pattern = [unit[0], unit[1], unit[2], unit[0], unit[1]];
+            ans = unit[2];
+          }
+          const seqKey = pattern.map(function (e) { return PATTERN_EMOJIS.indexOf(e); }).join('_');
+          const key = 'pattern:pic_' + seqKey;
+          (function (pattern, ans, key) {
+            addCandidate(key, function () { return buildPicturePattern(pattern, ans); });
+          })(pattern, ans, key);
+        }
+      } else if (lv === 2) {
+        if (Math.random() < 0.72) {
+          // 4항 숫자 패턴
+          const start = rnd(1, 25);
+          const step = rnd(2, 10);
+          const seq = [start, start + step, start + step * 2, start + step * 3];
+          const ans = start + step * 4;
+          const hint = step + '씩 커지는 수';
+          const key = 'pattern:num_' + seq.join('_');
+          (function (seq, ans, hint, key) {
+            addCandidate(key, function () { return buildNumberPattern(seq, ans, hint); });
+          })(seq, ans, hint, key);
+        } else {
+          const emoPool = shuffle(PATTERN_EMOJIS);
+          const unit = emoPool.slice(0, 3);
+          const pattern = [unit[0], unit[1], unit[2], unit[0], unit[1]];
+          const ans = unit[2];
+          const seqKey = pattern.map(function (e) { return PATTERN_EMOJIS.indexOf(e); }).join('_');
+          const key = 'pattern:pic_' + seqKey;
+          (function (pattern, ans, key) {
+            addCandidate(key, function () { return buildPicturePattern(pattern, ans); });
+          })(pattern, ans, key);
+        }
+      } else {
+        // Lv.3+: 두 단계 규칙이 번갈아 나타나는 패턴
+        const start = rnd(1, lv >= 4 ? 30 : 15);
+        let p1 = rnd(2, lv >= 4 ? 9 : 6);
+        let p2 = rnd(1, lv >= 4 ? 7 : 4);
+        if (p1 === p2) p2 = p1 + 1;
+        const seq = [start, start + p1, start + p1 + p2, start + p1 * 2 + p2];
+        const ans = start + p1 * 2 + p2 * 2;
+        const hint = '+' + p1 + ', +' + p2 + '가 번갈아';
+        const key = 'pattern:num_' + seq.join('_');
+        (function (seq, ans, hint, key) {
+          addCandidate(key, function () { return buildNumberPattern(seq, ans, hint); });
+        })(seq, ans, hint, key);
+      }
+    }
+    return pickFromPool(pool, p, remember);
+  }
+
+  function qAdd(a, b, pill) {
     return {
-      pill: '➖ 빼기', prompt: a + ' - ' + b + ' = ?',
-      visual: '🔵'.repeat(a) + ' 에서 ' + b + '개 빼면?',
+      qid: 'math_add:' + a + '+' + b,
+      pill: pill || '➕ 더하기', prompt: a + ' + ' + b + ' = ?',
+      visual: a >= 20 ? '수 막대를 생각하며 차근차근 더해 보세요!' : ((a >= 10 ? '🔟' + '🔵'.repeat(a - 10) : '🔵'.repeat(a)) + ' + ' + '🟡'.repeat(Math.max(0, b))),
+      speak: a + ' 더하기 ' + b + '은 얼마일까요?',
+      answer: String(a + b), choices: numberChoices(a + b, a + b >= 30 ? 6 : 4)
+    };
+  }
+
+  function qSub(a, b, pill) {
+    return {
+      qid: 'math_sub:' + a + '-' + b,
+      pill: pill || '➖ 빼기', prompt: a + ' - ' + b + ' = ?',
+      visual: a <= 20 ? ('🔵'.repeat(a) + ' 에서 ' + b + '개 빼면?') : '수 막대를 생각하며 차근차근 빼 보세요!',
       speak: a + ' 빼기 ' + b + '은 얼마일까요?',
+      answer: String(a - b), choices: numberChoices(a - b, a >= 40 ? 6 : 4)
+    };
+  }
+
+  function qMultiAdd(nums) {
+    const ans = nums.reduce(function (s, n) { return s + n; }, 0);
+    const dots = ['🔵', '🟡', '🟢', '🟣'];
+    return {
+      qid: 'math_multi_add:' + nums.join('+'),
+      pill: '➕ 여러 번 더하기', prompt: nums.join(' + ') + ' = ?',
+      visual: nums.map(function (n, i) { return dots[i].repeat(n); }).join(' + '),
+      speak: nums.join(' 더하기 ') + '은 얼마일까요?',
       answer: String(ans), choices: numberChoices(ans, 4)
     };
   }
 
-  function makeMathQuestion() {
-    if (activeSlot === 1) {
-      // 6살 동생: 뺄셈 없이 쉬운 한 자리 덧셈만 + 구슬 힌트
-      const a = rnd(1, 5);
-      const b = rnd(1, 10 - a);
-      const ans = a + b;
-      return {
-        pill: '➕ 더하기', prompt: a + ' + ' + b + ' = ?',
-        visual: '🔵'.repeat(a) + ' + ' + '🟡'.repeat(b),
-        speak: a + ' 더하기 ' + b + '은 얼마일까요?',
-        answer: String(ans), choices: numberChoices(ans, 3)
-      };
-    }
-    // 7살 누나: 기존 더하기·빼기 + 10 만들기 + 시계 읽기 + 규칙 찾기
-    const r = Math.random();
-    if (r < 0.40) return makeSevenMathQuestion();
-    if (r < 0.56) return makeTenPairQuestion();
-    if (r < 0.72) return makeClockQuestion();
-    return makePatternQuestion();
+  function qMixed(a, b, c, expr) {
+    const isPlusMinus = expr === 'plus-minus';
+    const ans = isPlusMinus ? a + b - c : a - b + c;
+    const text = isPlusMinus ? (a + ' + ' + b + ' - ' + c) : (a + ' - ' + b + ' + ' + c);
+    return {
+      qid: 'math_mixed:' + text,
+      pill: '🧮 혼합 계산', prompt: text + ' = ?',
+      visual: '앞에서부터 차례대로 계산해 보세요!',
+      speak: text.replace(/\+/g, ' 더하기 ').replace(/-/g, ' 빼기 ') + '는 얼마일까요?',
+      answer: String(ans), choices: numberChoices(ans, 6)
+    };
   }
 
+  function qGroup(per, groups) {
+    return {
+      qid: 'math_group:' + per + 'x' + groups,
+      pill: '✖️ 묶음 세기', prompt: per + '개씩 ' + groups + '묶음은 모두 몇 개일까요?',
+      visual: '🍬'.repeat(per) + ' × ' + groups + '묶음',
+      speak: per + '개씩 ' + groups + '묶음은 모두 몇 개일까요?',
+      answer: String(per * groups), choices: numberChoices(per * groups, 5)
+    };
+  }
+
+  function makeSevenMathQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = [];
+    const seen = {};
+    function add(q) {
+      if (!q || seen[q.qid]) return;
+      seen[q.qid] = 1;
+      pool.push({ qid: q.qid, build: function () { return q; } });
+    }
+
+    for (let i = 0; i < 180; i++) {
+      if (lv === 1) {
+        // 기존 7살 수준: 10~19 + 한 자리, 여러 번 더하기, 기본 뺄셈
+        const r = Math.random();
+        if (r < 0.54) {
+          add(qAdd(rnd(10, 19), rnd(1, 9), '➕ 두 자리 더하기'));
+        } else if (r < 0.70) {
+          const count = Math.random() < 0.6 ? 3 : 4;
+          const maxPer = count === 4 ? 5 : 7;
+          const nums = [];
+          for (let k = 0; k < count; k++) nums.push(rnd(1, maxPer));
+          add(qMultiAdd(nums));
+        } else {
+          add(qSub(rnd(10, 19), rnd(1, 9), '➖ 빼기'));
+        }
+      } else if (lv === 2) {
+        // Lv.2: 두 자리 + 두 자리(받아올림 없는/쉬운 받아올림), 받아내림 없는 두 자리 뺄셈
+        if (Math.random() < 0.50) {
+          const t1 = rnd(1, 4), t2 = rnd(1, 4);
+          let u1, u2;
+          if (Math.random() < 0.68) {
+            u1 = rnd(0, 9); u2 = rnd(0, 9 - u1);
+          } else {
+            u1 = rnd(4, 9); u2 = rnd(10 - u1, Math.min(9, 13 - u1));
+          }
+          add(qAdd(t1 * 10 + u1, t2 * 10 + u2, '➕ 두 자리 더하기'));
+        } else {
+          const t = rnd(2, 8), u = rnd(1, 9);
+          const bt = rnd(1, t - 1), bu = rnd(0, u);
+          add(qSub(t * 10 + u, bt * 10 + bu, '➖ 두 자리 빼기'));
+        }
+      } else if (lv === 3) {
+        // Lv.3: 받아올림 있는 두 자리 덧셈, 받아내림 있는 두 자리 뺄셈
+        if (Math.random() < 0.52) {
+          const t1 = rnd(1, 4), t2 = rnd(1, 4);
+          const u1 = rnd(3, 9), u2 = rnd(11 - u1, 9);
+          add(qAdd(t1 * 10 + u1, t2 * 10 + u2, '➕ 받아올림 덧셈'));
+        } else {
+          const t = rnd(2, 9), u = rnd(1, 8);
+          const bt = rnd(1, t - 1), bu = rnd(u + 1, 9);
+          add(qSub(t * 10 + u, bt * 10 + bu, '➖ 받아내림 뺄셈'));
+        }
+      } else {
+        // Lv.4~5: 세 수 혼합, 100 넘나드는 덧셈·뺄셈, 묶음 세기
+        const r = Math.random();
+        if (r < 0.45) {
+          if (Math.random() < 0.5) {
+            const a = lv === 4 ? rnd(20, 59) : rnd(35, 89);
+            const b = lv === 4 ? rnd(10, 40) : rnd(20, 70);
+            const c = rnd(5, Math.min(lv === 4 ? 40 : 70, a + b - 1));
+            add(qMixed(a, b, c, 'plus-minus'));
+          } else {
+            const a = lv === 4 ? rnd(45, 99) : rnd(70, 150);
+            const b = rnd(10, Math.max(10, Math.min(lv === 4 ? 40 : 70, a - 20)));
+            const c = rnd(5, lv === 4 ? 40 : 70);
+            add(qMixed(a, b, c, 'minus-plus'));
+          }
+        } else if (r < 0.82) {
+          if (Math.random() < 0.5) {
+            const a = lv === 4 ? rnd(55, 95) : rnd(65, 95);
+            const b = rnd(Math.max(10, 101 - a), lv === 4 ? 45 : 80);
+            add(qAdd(a, b, '➕ 백 넘기기'));
+          } else {
+            const a = lv === 4 ? rnd(105, 165) : rnd(120, 220);
+            const lo = Math.max(10, a - 99);
+            const hi = Math.min(lv === 4 ? 80 : 150, a - 20);
+            const b = rnd(lo, Math.max(lo, hi));
+            add(qSub(a, b, '➖ 백 넘기기'));
+          }
+        } else {
+          const per = lv === 4 ? rnd(2, 5) : rnd(3, 6);
+          const groups = lv === 4 ? rnd(2, 5) : rnd(3, 6);
+          add(qGroup(per, groups));
+        }
+      }
+    }
+    return pickFromPool(pool, p, remember);
+  }
+
+  function qNumberPair(total, a) {
+    const ans = total - a;
+    return {
+      qid: 'number_pair:' + total + ':' + a,
+      pill: '🤝 숫자 짝', prompt: a + ' + ❓ = ' + total,
+      visual: '🔵'.repeat(a) + ' + ❓ = ' + total,
+      speak: a + ' 더하기 얼마가 ' + total + '일까요?',
+      answer: String(ans), choices: numberChoices(ans, 3)
+    };
+  }
+
+  function makeSixMathQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const pool = [];
+    const seen = {};
+    function add(q) {
+      if (!q || seen[q.qid]) return;
+      seen[q.qid] = 1;
+      pool.push({ qid: q.qid, build: function () { return q; } });
+    }
+
+    for (let i = 0; i < 240; i++) {
+      if (lv <= 1) {
+        // Lv.1: 합 10 이하 한 자리 덧셈, 뺄셈 없음
+        const a = rnd(1, 5);
+        const b = rnd(1, 10 - a);
+        add(qAdd(a, b, '➕ 더하기'));
+      } else if (lv === 2) {
+        // Lv.2: 합 15 이하 덧셈 + 2개 숫자 짝 찾기
+        if (Math.random() < 0.72) {
+          const a = rnd(1, 9);
+          const b = rnd(1, 15 - a);
+          add(qAdd(a, b, '➕ 더하기'));
+        } else {
+          const total = rnd(6, 15);
+          const a = rnd(1, total - 1);
+          add(qNumberPair(total, a));
+        }
+      } else if (lv === 3) {
+        // Lv.3: 10~19 + 한 자리 입문, 숫자 짝 확장 (뺄셈 없음)
+        if (Math.random() < 0.72) {
+          const a = rnd(10, 19), b = rnd(1, 9);
+          const q = qAdd(a, b, '➕ 두 자리 더하기');
+          q.visual = '🔟과 🔵' + (a - 10) + '개, 여기에 🟡' + b + '개를 더해요!';
+          add(q);
+        } else {
+          const total = rnd(10, 19), a = rnd(1, total - 1);
+          add(qNumberPair(total, a));
+        }
+      } else if (lv === 4) {
+        // Lv.4: 두 자리 + 한 자리, 숫자 짝 20까지 (계속 덧셈 위주)
+        if (Math.random() < 0.78) {
+          const a = rnd(10, 49), b = rnd(1, 9);
+          const q = qAdd(a, b, '➕ 두 자리 더하기');
+          q.visual = '십의 자리와 일의 자리를 나누어 더해 보세요!';
+          add(q);
+        } else {
+          const total = rnd(10, 20), a = rnd(2, total - 2);
+          add(qNumberPair(total, a));
+        }
+      } else {
+        // Lv.5: 쉬운 두 자리 + 두 자리(받아올림 없음), 큰 숫자 짝 (뺄셈 없음)
+        if (Math.random() < 0.65) {
+          const t1 = rnd(1, 4), t2 = rnd(1, 4);
+          const u1 = rnd(0, 9), u2 = rnd(0, 9 - u1);
+          const q = qAdd(t1 * 10 + u1, t2 * 10 + u2, '➕ 두 자리 더하기');
+          q.visual = '십의 자리끼리, 일의 자리끼리 더해 보세요!';
+          add(q);
+        } else {
+          const total = rnd(12, 20), a = rnd(5, total - 5);
+          add(qNumberPair(total, a));
+        }
+      }
+    }
+    return pickFromPool(pool, p, remember);
+  }
+
+  function makeMathQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
+    if (slot === 1) {
+      // 6살 동생: 난이도와 무관하게 뺄셈 없이 덧셈·숫자 짝 위주
+      return makeSixMathQuestion(p, remember);
+    }
+    // 7살 누나: 수준별 수학 비중
+    const r = Math.random();
+    if (lv <= 1) {
+      if (r < 0.40) return makeSevenMathQuestion(p, remember);
+      if (r < 0.56) return makeTenPairQuestion(p, remember);
+      if (r < 0.72) return makeClockQuestion(p, remember);
+      return makePatternQuestion(p, remember);
+    }
+    if (lv === 2) {
+      if (r < 0.52) return makeSevenMathQuestion(p, remember);
+      if (r < 0.62) return makeTenPairQuestion(p, remember);
+      if (r < 0.80) return makeClockQuestion(p, remember);
+      return makePatternQuestion(p, remember);
+    }
+    if (lv === 3) {
+      if (r < 0.60) return makeSevenMathQuestion(p, remember);
+      if (r < 0.68) return makeTenPairQuestion(p, remember);
+      if (r < 0.84) return makeClockQuestion(p, remember);
+      return makePatternQuestion(p, remember);
+    }
+    if (r < 0.58) return makeSevenMathQuestion(p, remember);
+    if (r < 0.80) return makeClockQuestion(p, remember);
+    return makePatternQuestion(p, remember);
+  }
+
+  let questionSlotOverride = null;
+
   function nextQuestionObj() {
+    const p = getProfile();
     const useHangul = mode === 'hangul' || (mode === 'mix' && Math.random() < 0.5);
-    return useHangul ? makeHangulQuestion() : makeMathQuestion();
+    const q = useHangul ? makeHangulQuestion(p, true) : makeMathQuestion(p, true);
+    save();
+    renderStatus();
+    return q;
   }
 
   function drawClock(cv, h, m) {
@@ -4886,6 +5478,7 @@
     lvChip: $('lvChip'), expFill: $('expFill'), expText: $('expText'),
     goldChip: $('goldChip'), collectChip: $('collectChip'),
     hpChip: $('hpChip'), topHpFill: $('topHpFill'),
+    diffChip: $('diffChip'), diffFill: $('diffFill'), diffText: $('diffText'), battleDiffChip: $('battleDiffChip'),
     zoneRow: $('zoneRow'), fieldToast: $('fieldToast'), banner: $('banner'),
     openDress: $('openDress'), openShop: $('openShop'), openQuest: $('openQuest'), questBadge: $('questBadge'),
 
@@ -4943,6 +5536,15 @@
     el.topHpFill.style.width = hpPct + '%';
     el.topHpFill.classList.toggle('low', p.hp <= p.maxHp * 0.3);
     el.hpChip.textContent = p.hp + '/' + p.maxHp;
+
+    // 현재 난이도와 최근 20문제 라운드 진행률
+    const dl = clampDiff(p.diffLevel);
+    const win = Array.isArray(p.diffWindow) ? p.diffWindow : [];
+    const winCorrect = win.filter(Boolean).length;
+    if (el.diffChip) el.diffChip.textContent = '🎚️ 난이도 Lv.' + dl;
+    if (el.battleDiffChip) el.battleDiffChip.textContent = '난이도 Lv.' + dl;
+    if (el.diffFill) el.diffFill.style.width = Math.min(100, (win.length / 20) * 100) + '%';
+    if (el.diffText) el.diffText.textContent = win.length ? (Math.round((winCorrect / win.length) * 100) + '% · ' + win.length + '/20') : '0/20';
 
     const q = p.quest;
     const def = QUEST_POOL.find(x => x.id === q.id);
@@ -5094,6 +5696,7 @@
 
   function showQuestion(q) {
     battle.q = q;
+    q.attemptRecorded = false;
     battle.locked = false;
     battle.wrong = 0;
     el.qPill.textContent = q.pill;
@@ -5133,6 +5736,14 @@
       p.streak += 1;
       p.counters.correct += 1;
       questEvent('correct', 1);
+      registerCorrectAnswer(p, q.qid);
+      let diffOut = null;
+      if (!q.attemptRecorded) {
+        q.attemptRecorded = true;
+        diffOut = recordQuestionResult(p, true);
+      }
+      save();
+      renderStatus();
       sfxCorrect();
       el.battleHeroCv.classList.add('lunge');
       el.battleMonCv.classList.add('hit');
@@ -5146,17 +5757,24 @@
       }, 380);
       updateBattleHp();
       if (battle.hp <= 0) {
+        announceDifficulty(diffOut);
         setTimeout(winBattle, 640);
       } else {
         p.gold += 2;
         save();
         renderStatus();
+        announceDifficulty(diffOut);
         el.battleFb.textContent = '⚡ 멋져요! ' + dmg + ' 데미지!';
         setTimeout(() => { if (battle && !battle.ended) nextBattleQuestion(); }, 780);
       }
       return;
     }
 
+    // 오답: 그 문제의 첫 응답만 정답률 라운드에 1회 기록한다.
+    if (!q.attemptRecorded) {
+      q.attemptRecorded = true;
+      recordQuestionResult(p, false);
+    }
     // 오답: 몬스터가 반격해서 내 HP가 줄어든다
     battle.wrong += 1;
     p.streak = 0;
@@ -5761,11 +6379,11 @@
     el.vContinue.addEventListener('click', () => closeBattle(false));
     el.qSpeak.addEventListener('click', () => { if (battle && battle.q) speakText(battle.q.speak); });
 
-    Array.prototype.forEach.call(el.modeRow.children, b => {
+    Array.prototype.forEach.call(el.modeRow.querySelectorAll('.mchip'), b => {
       b.addEventListener('click', () => {
         mode = b.dataset.mode;
         localStorage.setItem('kids_rpg_mode', mode);
-        Array.prototype.forEach.call(el.modeRow.children, x => x.classList.toggle('on', x.dataset.mode === mode));
+        Array.prototype.forEach.call(el.modeRow.querySelectorAll('.mchip'), x => x.classList.toggle('on', x.dataset.mode === mode));
         if (battle && !battle.ended) nextBattleQuestion();
       });
     });
@@ -5805,14 +6423,15 @@
   }
 
   window.__kidsRpgDebug = {
-    version: 4,
+    version: 5,
     counts: function () {
       return {
         costumes: TOTAL_COSTUMES,
         slots: SLOTS.map(function (s) { return s.key + ':' + s.label + ':' + COSTUMES[s.key].length; }),
         weapons: WEAPONS.length, pets: PETS.length, dinos: DINO_PETS.length,
         zones: ZONES.length, monsters: Object.keys(MONSTER_ART).length,
-        inference: INFERENCE_Q.length, batchim: BATCHIM_Q.length, opposite: OPPOSITE_Q.length
+        inference: INFERENCE_Q.length, batchim: BATCHIM_Q.length, opposite: OPPOSITE_Q.length,
+        hangulWords: HANGUL_WORDS.length, jamo: JAMO_ITEMS.length
       };
     },
     zones: function () {
@@ -5822,21 +6441,111 @@
     },
     unlocked: function () { return unlockedZones(getProfile()); },
     hitFor: function (zoneId, isBoss) { return zoneHitBase(zoneId, !!isBoss); },
-    sample: function (fnName, n) {
+    sample: function (fnName, n, opts) {
+      opts = opts || {};
       var fns = {
         inference: makeInferenceQuestion, batchim: makeBatchimQuestion, opposite: makeOppositeQuestion,
         pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion,
-        hangul: makeHangulQuestion, math: makeMathQuestion, basicHangul: function () { return makeBasicHangulQuestion(false); }
+        hangul: makeHangulQuestion, math: makeMathQuestion,
+        basicHangul: function (p, rem) { return makeBasicHangulQuestion(false, p, rem); },
+        sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion
       };
       var fn = fns[fnName];
       if (!fn) return null;
       var out = [];
       n = Math.max(1, Math.min(300, n || 1));
-      for (var i = 0; i < n; i++) {
-        var q = fn();
-        out.push({ pill: q.pill, prompt: q.prompt, visual: q.visual || '', emoji: q.emoji || null, clock: q.clock || null, answer: q.answer, choices: q.choices, speak: q.speak });
+      var slot = opts.slot == null ? activeSlot : (opts.slot === 1 ? 1 : 0);
+      var p = normalizeProfile(JSON.parse(JSON.stringify(getProfile())), slot);
+      if (opts.diffLevel != null) p.diffLevel = clampDiff(opts.diffLevel);
+      if (opts.resetHistory) {
+        p.questionCorrectCounts = {}; p.recentQids = [];
+        p.questionMasteredOrder = []; p.diffWindow = [];
+      }
+      var prevOverride = questionSlotOverride;
+      questionSlotOverride = slot;
+      try {
+        for (var i = 0; i < n; i++) {
+          var q = fn(p, false);
+          if (!q) { out.push(null); continue; }
+          out.push({ qid: q.qid, pill: q.pill, prompt: q.prompt, visual: q.visual || '', emoji: q.emoji || null, clock: q.clock || null, answer: q.answer, choices: q.choices, speak: q.speak });
+        }
+      } finally {
+        questionSlotOverride = prevOverride;
       }
       return out;
+    },
+    trainingSnapshot: function () {
+      var p = getProfile();
+      return {
+        slot: activeSlot, diffLevel: clampDiff(p.diffLevel), diffWindow: p.diffWindow.slice(),
+        recentQids: p.recentQids.slice(), questionCorrectCounts: Object.assign({}, p.questionCorrectCounts),
+        questionMasteredOrder: p.questionMasteredOrder.slice()
+      };
+    },
+    setTrainingState: function (patch) {
+      patch = patch || {};
+      var p = getProfile();
+      if (patch.diffLevel != null) p.diffLevel = clampDiff(patch.diffLevel);
+      if (Array.isArray(patch.diffWindow)) p.diffWindow = patch.diffWindow.slice(-20).map(function (v) { return !!v; });
+      if (patch.questionCorrectCounts && typeof patch.questionCorrectCounts === 'object') {
+        p.questionCorrectCounts = {};
+        Object.keys(patch.questionCorrectCounts).forEach(function (k) {
+          var n = Math.max(0, parseInt(patch.questionCorrectCounts[k], 10) || 0);
+          if (n > 0) p.questionCorrectCounts[k] = n;
+        });
+      }
+      if (Array.isArray(patch.recentQids)) {
+        p.recentQids = [];
+        patch.recentQids.forEach(function (id) {
+          if (typeof id === 'string' && id && p.recentQids.indexOf(id) < 0) p.recentQids.push(id);
+        });
+        p.recentQids = p.recentQids.slice(-15);
+      }
+      p.questionMasteredOrder = [];
+      Object.keys(p.questionCorrectCounts).forEach(function (id) {
+        if (p.questionCorrectCounts[id] >= 2) p.questionMasteredOrder.push(id);
+      });
+      save();
+      renderStatus();
+      return this.trainingSnapshot();
+    },
+    resetTrainingState: function () {
+      var p = getProfile();
+      p.questionCorrectCounts = {}; p.recentQids = []; p.diffLevel = 1;
+      p.diffWindow = []; p.questionMasteredOrder = [];
+      save();
+      renderStatus();
+      return this.trainingSnapshot();
+    },
+    recordAnswer: function (isCorrect) {
+      var out = recordQuestionResult(getProfile(), !!isCorrect);
+      save();
+      renderStatus();
+      announceDifficulty(out);
+      return out;
+    },
+    generateKind: function (kind, opts) {
+      opts = opts || {};
+      var fns = {
+        inference: makeInferenceQuestion, batchim: makeBatchimQuestion, opposite: makeOppositeQuestion,
+        pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion,
+        hangul: makeHangulQuestion, math: makeMathQuestion,
+        basicHangul: function (p, rem) { return makeBasicHangulQuestion(false, p, rem); },
+        sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion
+      };
+      var fn = fns[kind];
+      if (!fn) return null;
+      var p = getProfile();
+      var prevOverride = questionSlotOverride;
+      if (opts.slot != null) questionSlotOverride = opts.slot === 1 ? 1 : 0;
+      try {
+        var q = fn(p, true);
+        save();
+        renderStatus();
+        return q ? { qid: q.qid, prompt: q.prompt, answer: q.answer } : null;
+      } finally {
+        questionSlotOverride = prevOverride;
+      }
     },
     normalize: function (raw, idx) { return normalizeProfile(raw || null, idx || 0); },
     testQuestion: function (kind) {
@@ -5858,8 +6567,10 @@
       paintAvatar(el.battleHeroCv, getProfile(), activeSlot, {});
       paintMonsterCanvas(el.battleMonCv, 'slime_g');
       el.veilBattle.classList.add('open');
-      showQuestion(fn());
-      return { pill: battle.q.pill, prompt: battle.q.prompt, answer: battle.q.answer, choices: battle.q.choices, clock: battle.q.clock || null };
+      showQuestion(fn(getProfile(), true));
+      save();
+      renderStatus();
+      return { qid: battle.q.qid, pill: battle.q.pill, prompt: battle.q.prompt, answer: battle.q.answer, choices: battle.q.choices, clock: battle.q.clock || null };
     },
     closeTest: function () { closeBattle(false); },
     previewZone: function (id) {
@@ -5891,7 +6602,9 @@
         npcs: field.npcs.map(function (n) { return { kind: n.kind, x: n.x, y: n.y }; }),
         hero: { x: field.hero.x, y: field.hero.y },
         frozen: field.frozen,
-        question: battle && battle.q ? { pill: battle.q.pill, prompt: battle.q.prompt, answer: battle.q.answer, choices: battle.q.choices, clock: battle.q.clock || null } : null,
+        diffLevel: clampDiff(p.diffLevel), diffWindow: p.diffWindow.slice(-20), recentQids: p.recentQids.slice(-15),
+        questionCorrectCounts: Object.assign({}, p.questionCorrectCounts),
+        question: battle && battle.q ? { qid: battle.q.qid, pill: battle.q.pill, prompt: battle.q.prompt, answer: battle.q.answer, choices: battle.q.choices, clock: battle.q.clock || null } : null,
         battle: battle ? { mon: battle.mon.name, hp: battle.hp, maxHp: battle.maxHp, isBoss: !!battle.mon.isBoss, ended: !!battle.ended } : null,
         world: { w: WORLD.w, h: WORLD.h }
       };
@@ -5900,7 +6613,7 @@
 
   function boot() {
     bindEvents();
-    Array.prototype.forEach.call(el.modeRow.children, x => x.classList.toggle('on', x.dataset.mode === mode));
+    Array.prototype.forEach.call(el.modeRow.querySelectorAll('.mchip'), x => x.classList.toggle('on', x.dataset.mode === mode));
     resizeField();
     renderStatus();
     renderZoneRow();
