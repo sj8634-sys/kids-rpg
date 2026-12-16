@@ -7836,7 +7836,7 @@
       }
     }
     pzShuffle(PZ.tray);
-    PZ.tray.forEach(function (pc) { el.pzTray.appendChild(pc.node); });
+    PZ.tray.forEach(function (pc, i) { pc.slot = i; el.pzTray.appendChild(pc.node); });
   }
 
   function pzMakePiece(r, c, e) {
@@ -7929,27 +7929,25 @@
 
   function pzLayoutTray() {
     if (!PZ) return;
-    const list = PZ.tray;
     const trayW = el.pzTray.clientWidth || 300;
-    if (!list.length) {
-      el.pzTray.style.height = '34px';
-      return;
-    }
-    const n = list.length;
-    let perRow = Math.max(2, Math.min(5, Math.round(n / 2.5)));
+    // 조각을 다 놓아도 트레이 높이·자리가 그대로여서 보드가 움직이지 않는다.
+    const total = PZ.total || 1;
+    let perRow = Math.max(2, Math.min(5, Math.round(total / 2.5)));
     const maxSlot = trayW / perRow;
     const visual = Math.max(30, Math.min(maxSlot * 0.82, PZ.boardW * 0.34, 96));
     const t = visual / Math.max(PZ.cw, PZ.ch);
     const cellW = PZ.cw * t, cellH = PZ.ch * t;
     const slotW = trayW / perRow;
-    const rows = Math.ceil(n / perRow);
+    const rows = Math.ceil(total / perRow);
     const rowH = cellH + 12;
     const top = 10;
     el.pzTray.style.height = Math.round(rows * rowH + top + 6) + 'px';
     PZ.trayT = t;
-    for (let i = 0; i < n; i++) {
+    const list = PZ.pieces.filter(function (pc) { return !pc.placed; });
+    for (let i = 0; i < list.length; i++) {
       const pc = list[i];
-      const r = Math.floor(i / perRow), c = i % perRow;
+      const idx = (pc.slot == null) ? i : pc.slot;
+      const r = Math.floor(idx / perRow), c = idx % perRow;
       const vx = slotW * (c + 0.5) - cellW / 2;
       const vy = top + r * rowH + (rowH - 12 - cellH) / 2 + 2;
       pc.vis = { x: vx, y: vy, w: cellW, h: cellH };
@@ -8344,6 +8342,21 @@
         if (!PZ) return null;
         const s = this.state();
         return s.placed >= s.total;
+      },
+      themes: function () {
+        return PZ_THEMES.map(function (t) { return { id: t.id, name: t.name, emoji: t.emoji }; });
+      },
+      drawTheme: function (id, canvas) {
+        const t = PZ_THEMES.filter(function (x) { return x.id === id; })[0];
+        if (!t || !canvas || !canvas.getContext) return false;
+        const g = canvas.getContext('2d');
+        g.save();
+        g.scale(canvas.width / 100, canvas.height / 100);
+        g.lineJoin = 'round';
+        g.lineCap = 'round';
+        t.draw(g);
+        g.restore();
+        return true;
       }
     };
   }

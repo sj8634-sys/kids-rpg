@@ -2,17 +2,45 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>puzzle phone preview (temporary)</title>
+<title>puzzle preview (temporary)</title>
 <style>
   html, body { margin: 0; padding: 0; background: #1f2937; }
   .row { display: flex; gap: 14px; padding: 14px; align-items: flex-start; }
   iframe { width: 390px; height: 844px; border: 0; background: #fff; border-radius: 12px; }
   .cap { color: #cbd5e1; font: 12px system-ui; }
+  #gallery { display: grid; grid-template-columns: repeat(4, 200px); gap: 10px; padding: 14px; }
+  #gallery figure { margin: 0; }
+  #gallery canvas { width: 200px; height: 200px; display: block; border-radius: 10px; background: #fff; }
+  #gallery figcaption { color: #cbd5e1; font: 12px system-ui; padding-top: 4px; }
 </style>
 </head>
 <body>
 <div class="row">
-  <div><div class="cap">390 x 844 (phone)</div><iframe src="index.html?phone=1"></iframe></div>
+  <div><div class="cap">390 x 844 (phone)</div><iframe id="app" src="index.html?phone=1"></iframe></div>
 </div>
+<div id="gallery"></div>
+<script>
+  (function () {
+    var frame = document.getElementById('app');
+    function build() {
+      var dbg = null;
+      try { dbg = frame.contentWindow.__kidsRpgDebug; } catch (e) { dbg = null; }
+      if (!dbg || !dbg.puzzle || !dbg.puzzle.themes) { setTimeout(build, 300); return; }
+      var list = dbg.puzzle.themes();
+      var g = document.getElementById('gallery');
+      list.forEach(function (t) {
+        var fig = document.createElement('figure');
+        var cv = document.createElement('canvas');
+        cv.width = 600; cv.height = 600;
+        dbg.puzzle.drawTheme(t.id, cv);
+        var cap = document.createElement('figcaption');
+        cap.textContent = t.emoji + ' ' + t.name + ' (' + t.id + ')';
+        fig.appendChild(cv); fig.appendChild(cap);
+        g.appendChild(fig);
+      });
+    }
+    frame.addEventListener('load', function () { setTimeout(build, 200); });
+  })();
+</script>
 </body>
 </html>
