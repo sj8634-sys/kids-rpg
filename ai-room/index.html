@@ -609,7 +609,7 @@ var LS_MSG = 'airoom.v1.messages';
 var LS_SUM = 'airoom.v1.summary';
 
 var DEFAULT_CFG = {
-  geminiKey:'', geminiModel:'gemini-2.5-flash',
+  geminiKey:'', geminiModel:'gemini-3.5-flash-lite',
   openaiKey:'', openaiModel:'gpt-4o-mini',
   claudeKey:'', claudeModel:'claude-sonnet-4-5',
   perAgent:false,
@@ -634,9 +634,9 @@ var S = {
 };
 
 var GEMINI_MODELS = [
-  ['gemini-2.5-flash', 'gemini-2.5-flash · 권장 (빠름)'],
-  ['gemini-2.5-flash-lite', 'gemini-2.5-flash-lite · 가장 빠름'],
-  ['gemini-2.0-flash', 'gemini-2.0-flash · 안정적'],
+  ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite · 권장 (빠름)'],
+  ['gemini-2.5-flash', 'gemini-2.5-flash · 기존 계정용'],
+  ['gemini-2.5-flash-lite', 'gemini-2.5-flash-lite · 빠름'],
   ['gemini-2.5-pro', 'gemini-2.5-pro · 똑똑하지만 느림']
 ];
 
@@ -652,6 +652,9 @@ function loadCfg(){
     if(!raw) return;
     var c = JSON.parse(raw);
     S.config = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CFG)), c || {});
+    if(!S.config.geminiModel || S.config.geminiModel === 'gemini-2.5-flash' || S.config.geminiModel === 'gemini-2.0-flash'){
+      S.config.geminiModel = 'gemini-3.5-flash-lite';
+    }
     S.config.strategist = Object.assign({ provider:'gemini', key:'', model:'' }, c.strategist || {});
     S.config.executor = Object.assign({ provider:'gemini', key:'', model:'' }, c.executor || {});
   }catch(e){}
@@ -697,7 +700,7 @@ function sharedKey(p){
 function defaultModel(p){
   if(p === 'openai') return (S.config.openaiModel || 'gpt-4o-mini').trim();
   if(p === 'anthropic') return (S.config.claudeModel || 'claude-sonnet-4-5').trim();
-  return (S.config.geminiModel || 'gemini-2.5-flash').trim();
+  return (S.config.geminiModel || 'gemini-3.5-flash-lite').trim();
 }
 function agentCfg(role){
   var c = S.config;
@@ -942,7 +945,7 @@ async function geminiOnce(o){
 
 async function geminiStream(o){
   var chain = [];
-  [o.model, 'gemini-2.5-flash', 'gemini-2.0-flash'].forEach(function(m){
+  [o.model, 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].forEach(function(m){
     if(m && chain.indexOf(m) < 0) chain.push(m);
   });
   var lastErr = null;
@@ -1828,7 +1831,7 @@ $('#btnReset').addEventListener('click', async function(){
 /* ---------- 설정 모달 ---------- */
 function fillModelSelect(){
   var sel = $('#geminiModel');
-  var cur = S.config.geminiModel || 'gemini-2.5-flash';
+  var cur = S.config.geminiModel || 'gemini-3.5-flash-lite';
   var opts = GEMINI_MODELS.slice();
   var has = opts.some(function(o){ return o[0] === cur; });
   if(!has) opts.unshift([cur, cur]);
@@ -1929,7 +1932,7 @@ $('#loadModels').addEventListener('click', async function(){
 $('#testKey').addEventListener('click', async function(){
   var key = $('#geminiKey').value.trim();
   if(!key){ setKeyStatus('키를 입력해 주세요.', 'bad'); return; }
-  var model = $('#geminiModel').value || 'gemini-2.5-flash';
+  var model = $('#geminiModel').value || 'gemini-3.5-flash-lite';
   setKeyStatus('⏳ 연결 확인 중…');
   var t0 = nowMs();
   try{
@@ -1951,7 +1954,7 @@ $('#saveCfg').addEventListener('click', function(){
   var hadKey = isLive('auto');
   var c = JSON.parse(JSON.stringify(S.config));
   c.geminiKey = $('#geminiKey').value.trim();
-  c.geminiModel = $('#geminiModel').value || 'gemini-2.5-flash';
+  c.geminiModel = $('#geminiModel').value || 'gemini-3.5-flash-lite';
   c.openaiKey = $('#openaiKey').value.trim();
   c.openaiModel = ($('#openaiModel').value || 'gpt-4o-mini').trim();
   c.claudeKey = $('#claudeKey').value.trim();
