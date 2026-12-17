@@ -800,6 +800,14 @@ function addSys(text, opts){
   saveMessages();
   return m;
 }
+function removeMsg(m){
+  var i = S.messages.indexOf(m);
+  if(i >= 0) S.messages.splice(i, 1);
+  var node = S.nodes[m.id];
+  if(node && node.parentNode) node.parentNode.removeChild(node);
+  delete S.nodes[m.id];
+  saveMessages();
+}
 
 var nearBottom = function(){
   return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 130;
@@ -1540,15 +1548,11 @@ async function runPipeline(userMsg, target, demoKey){
   }finally{
     S.busy = false;
     S.abort = null;
-    S.messages.forEach(function(m){
-      if(m.pending){
-        m.pending = false;
-        if(!(m.text || '').trim() && !m.plan){
-          m.text = '⏹ 여기서 멈췄어요. 다시 보내면 이어서 답합니다.';
-        }
-        m._lastPaint = 0;
-        paint(m);
-      }
+    S.messages.slice().forEach(function(m){
+      if(!m.pending) return;
+      m.pending = false;
+      if(!(m.text || '').trim() && !m.plan){ removeMsg(m); }
+      else { m._lastPaint = 0; paint(m); }
     });
     updateBusy();
     saveMessages();
