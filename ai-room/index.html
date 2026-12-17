@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="민준님의 AI 팀방 — 메시지를 보내면 전략가와 실행가 두 AI가 1~2초 만에 역할을 나눠 협업하는 채팅방">
 <title>🤖 나만의 AI 팀방</title>
-<script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'')+' | '+(e.filename||'')+':'+(e.lineno||0))},true);window.addEventListener('unhandledrejection',function(e){window.__errs.push(String((e.reason&&e.reason.message)||e.reason))});</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
 <style>
   :root{
@@ -1173,8 +1172,9 @@ async function runStrategist(userMsg, t0, extraInstr){
   if(extraInstr) last.text = (last.text || '') + '\n\n' + extraInstr;
 
   var raw = '', visible = '', plan = null, first = true, shownAny = false;
+  var t1 = nowMs();
   var onDelta = function(d){
-    if(first){ first = false; msg.ms = Math.round(nowMs() - t0); }
+    if(first){ first = false; msg.ms = Math.round(nowMs() - t1); }
     raw += d;
     var sp = splitPlan(raw);
     if(sp.planRaw && !plan){ plan = parsePlan(sp.planRaw); msg.plan = plan; }
@@ -1228,8 +1228,9 @@ async function runExecutor(userMsg, plan, stratText, t0){
   last.text = (last.text || '') + brief;
 
   var first = true;
+  var t1 = nowMs();
   var onDelta = function(d){
-    if(first){ first = false; msg.ms = Math.round(nowMs() - t0); }
+    if(first){ first = false; msg.ms = Math.round(nowMs() - t1); }
     msg.text += d;
     if(msg.pending && msg.text.trim()) msg.pending = false;
     paint(msg);
@@ -1259,6 +1260,7 @@ async function runReview(userMsg, stratText, execText, t0){
   history.push({ role:'user', text: REVIEW_INSTR });
 
   var first = true;
+  var t1 = nowMs();
   await streamChat({
     provider: c.provider, key: c.key, model: c.model,
     system: STRAT_SYS + summaryBlock(),
@@ -1266,7 +1268,7 @@ async function runReview(userMsg, stratText, execText, t0){
     signal: S.abort ? S.abort.signal : undefined,
     maxTokens: 220, temperature: 0.5,
     onDelta: function(d){
-      if(first){ first = false; msg.ms = Math.round(nowMs() - t0); }
+      if(first){ first = false; msg.ms = Math.round(nowMs() - t1); }
       msg.text += d;
       if(msg.pending && msg.text.trim()) msg.pending = false;
       paint(msg);
@@ -1484,20 +1486,23 @@ async function demoPipeline(userMsg, target, t0, script){
   var local = script || (DEMO[userMsg.demo] || genericDemo(userMsg.text));
   if(target !== 'executor'){
     var sm = addMsg('strategist', '', { pending:true });
-    await sleep(260);
-    await typeOut(sm, demoMD(local.strat.text), t0, sig, local.strat.plan);
+    var tS = nowMs();
+    await sleep(600);
+    await typeOut(sm, demoMD(local.strat.text), tS, sig, local.strat.plan);
     saveMessages();
     if(target === 'strategist') return;
   }
   if(target !== 'strategist'){
     var em = addMsg('executor', '', { pending:true });
-    await sleep(320);
-    await typeOut(em, demoMD(local.exec.text), t0, sig);
+    var tE = nowMs();
+    await sleep(500);
+    await typeOut(em, demoMD(local.exec.text), tE, sig);
     saveMessages();
     if(S.config.autoReview && target === 'auto' && local.review){
       var rm = addMsg('strategist', '', { pending:true, kind:'review' });
-      await sleep(300);
-      await typeOut(rm, local.review, t0, sig);
+      var tR = nowMs();
+      await sleep(450);
+      await typeOut(rm, local.review, tR, sig);
       saveMessages();
     }
   }
