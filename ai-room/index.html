@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="민준님의 AI 팀방 — 메시지를 보내면 전략가와 실행가 두 AI가 1~2초 만에 역할을 나눠 협업하는 채팅방">
+<title>🤖 나만의 AI 팀방</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
+<style>
+  :root{
+    --line:#e3e8f0;
+    --ink:#1b2230;
+    --muted:#7a869a;
+    --strat-a:#7c5cf5;
+    --exec-a:#e0578f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#dfe7f3 0%,#eef2f8 45%,#e6ecf6 100%);
+    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+  }
+  #app{
+    display:flex;flex-direction:column;height:100vh;height:100dvh;
+    max-width:920px;margin:0 auto;background:#f2f6fb;
+    box-shadow:0 0 44px rgba(20,30,60,.13);
+    position:relative;overflow:hidden;
+  }
+  @media (min-width:960px){
+    body{padding:24px;display:flex;align-items:stretch}
+    #app{height:calc(100vh - 48px);height:calc(100dvh - 48px);border-radius:22px;border:1px solid #e2e8f2}
+  }
+
+  /* ---------- header ---------- */
+  .room-head{
+    display:flex;align-items:center;gap:8px;padding:9px 11px;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);position:relative;z-index:6;flex:0 0 auto;
+  }
+  .head-main{flex:1;min-width:0}
+  .room-title{font-size:15.5px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .room-title .t{overflow:hidden;text-overflow:ellipsis}
+  .live-pill{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#e7f8ee;color:#0a8a4a;border:1px solid #bfe9d0;flex:0 0 auto}
+  .live-pill.demo{background:#fff5e3;color:#9a6500;border-color:#ffe0a8}
+  .members{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;display:inline-flex;gap:4px;align-items:center;line-height:1.35}
+  .badge small{font-weight:600;opacity:.62;font-size:9.5px}
+  .badge.strat{background:#efe9ff;color:#5a3fc0}
+  .badge.exec{background:#ffe4ee;color:#b4356b}
+  .hbtns{display:flex;gap:4px;flex:0 0 auto}
+  .hbtn{
+    border:1px solid #e2e8f1;background:#f7f9fc;border-radius:11px;width:36px;height:36px;
+    font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;
+    transition:background .15s,transform .1s;color:#37455c;
+  }
+  .hbtn:hover{background:#eef3fa}
+  .hbtn:active{transform:scale(.95)}
+
+  /* ---------- demo banner ---------- */
+  .demo-banner{
+    flex:0 0 auto;margin:9px 11px 0;padding:9px 11px;border-radius:14px;
+    background:linear-gradient(135deg,#fff8ea,#f2f6ff);border:1px solid #ffe2b0;
+    box-shadow:0 2px 10px rgba(160,120,40,.07);
+  }
+  .db-line{font-size:12px;line-height:1.5;color:#5b6478}
+  .db-line b{color:#8a5a00}
+  .db-line.small{font-size:11px;margin-top:2px}
+  .db-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .sample{
+    border:1px solid #d9e4f5;background:#fff;color:#33405a;border-radius:999px;
+    padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;
+    box-shadow:0 1px 2px rgba(30,50,90,.05);
+  }
+  .sample:hover{background:#f5f9ff;border-color:#b9d2f5}
+  .sample.ghost{background:#eef3fb;border-color:#dbe6f6}
+
+  /* ---------- chat ---------- */
+  .chat{
+    flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:14px 11px 8px;
+    display:flex;flex-direction:column;gap:9px;
+    background:
+      radial-gradient(900px 320px at 50% -8%, #ffffff 0%, rgba(255,255,255,0) 62%),
+      linear-gradient(180deg,#eaf0f8 0%,#e5ecf6 100%);
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  }
+  .row{display:flex;gap:8px;align-items:flex-start;max-width:100%;animation:pop .16s ease-out both}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .row.me{justify-content:flex-end}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:grid;place-items:center;font-size:17px;
+    box-shadow:0 2px 6px rgba(20,20,60,.18);margin-top:16px;
+  }
+  .avatar.strat{background:linear-gradient(140deg,#b9a4ff,#7c5cf5)}
+  .avatar.exec{background:linear-gradient(140deg,#ffb3d0,#e0578f)}
+  .col{display:flex;flex-direction:column;gap:3px;max-width:min(78%,640px);min-width:0}
+  .row.me .col{align-items:flex-end;max-width:min(84%,600px)}
+  .who{font-size:10.5px;font-weight:800;color:var(--muted);padding-left:3px;letter-spacing:-.2px}
+  .who.me{color:#8d97a8}
+  .bubble{
+    position:relative;border-radius:16px;padding:9px 12px;font-size:14.5px;line-height:1.62;
+    word-break:break-word;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(20,30,60,.07);
+    max-width:100%;
+  }
+  .bubble.me{background:linear-gradient(180deg,#ffe873,#ffe14d);border:1px solid #f2d33c;color:#2c2410;border-top-right-radius:5px}
+  .bubble.strat{background:linear-gradient(180deg,#f4efff,#ece3ff);border:1px solid #ddd1ff;color:#241a3d;border-top-left-radius:5px}
+  .bubble.exec{background:linear-gradient(180deg,#ffeef5,#ffe0ec);border:1px solid #ffcfe0;color:#3d1428;border-top-left-radius:5px}
+  .row.review .bubble{border-radius:12px;padding:6px 10px;font-size:12.5px;line-height:1.5}
+  .meta{font-size:10px;color:#8b96a8;display:flex;gap:5px;align-items:center;padding:0 3px;flex-wrap:wrap}
+  .speed{background:#e7f8ee;color:#0a8a4a;border-radius:999px;padding:1px 6px;font-weight:800}
+
+  .row.sys{justify-content:center;margin:1px 0}
+  .sys-pill{
+    max-width:90%;font-size:11.5px;line-height:1.55;color:#5a6577;text-align:center;
+    background:rgba(255,255,255,.8);border:1px solid #dde4ee;padding:5px 11px;border-radius:999px;
+    box-shadow:0 1px 2px rgba(20,30,60,.04);
+  }
+  .sys-pill .retry{
+    margin-left:6px;border:1px solid #cbd8ea;background:#fff;color:#3b5b8a;border-radius:999px;
+    padding:1px 8px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;
+  }
+
+  /* typing dots */
+  .dots{display:inline-flex;gap:4px;align-items:center;height:18px;padding:0 2px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#9aa6bb;display:block;animation:bounce 1s infinite}
+  .dots i:nth-child(2){animation-delay:.15s}
+  .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-4px);opacity:1}}
+
+  /* plan card */
+  .plan-card{
+    font-size:11.5px;line-height:1.5;display:flex;flex-direction:column;gap:2px;
+    background:rgba(255,255,255,.85);border:1px dashed #c8b6ff;border-radius:11px;
+    padding:6px 9px;box-shadow:0 1px 2px rgba(60,40,140,.05);
+  }
+  .plan-card .pc-t{font-size:10px;font-weight:900;color:#6b4fe0;letter-spacing:.3px}
+  .plan-line{color:#4a4560;font-size:11.5px}
+  .plan-line b{color:#5a3fc0;font-weight:800;margin-right:3px}
+  .plan-line.risk b{color:#b4356b}
+
+  /* message images */
+  .imgs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+  .imgs img{
+    width:120px;height:120px;object-fit:cover;border-radius:10px;cursor:zoom-in;
+    border:1px solid rgba(0,0,0,.12);background:#fff;
+  }
+
+  /* markdown */
+  .bubble p{margin:0 0 6px}
+  .bubble p:last-child{margin-bottom:0}
+  .bubble h3,.bubble h4,.bubble h5,.bubble h6{margin:9px 0 5px;font-size:13.5px;line-height:1.4;font-weight:900}
+  .bubble h3:first-child,.bubble h4:first-child{margin-top:0}
+  .bubble ul,.bubble ol{margin:4px 0 6px;padding-left:18px}
+  .bubble li{margin:2px 0}
+  .bubble blockquote{margin:6px 0;padding:4px 9px;border-left:3px solid rgba(0,0,0,.14);color:#4a5568;font-size:13.5px}
+  .bubble hr{border:0;border-top:1px solid rgba(0,0,0,.1);margin:8px 0}
+  .bubble a{color:#2a63c9;text-decoration:underline;text-underline-offset:2px}
+  .bubble strong{font-weight:900}
+  .bubble del{opacity:.6}
+  code.ic{
+    background:rgba(20,30,60,.08);padding:1px 4px;border-radius:4px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.4px;
+  }
+  .tbl-wrap{overflow-x:auto;margin:6px 0;border-radius:8px}
+  .md-table{border-collapse:collapse;width:100%;font-size:12.5px;background:rgba(255,255,255,.55)}
+  .md-table th,.md-table td{border:1px solid rgba(30,40,80,.14);padding:4px 7px;text-align:left;vertical-align:top}
+  .md-table th{background:rgba(255,255,255,.75);font-weight:900;white-space:nowrap}
+
+  .code-block{margin:8px 0;border-radius:11px;overflow:hidden;border:1px solid #232d3d;background:#0f1622;box-shadow:0 2px 8px rgba(10,16,30,.18)}
+  .code-head{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:5px 8px;background:#161f2e;color:#93a4bd;font-size:10px;font-weight:800;
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .code-head .copy{
+    border:0;background:#22304a;color:#cfe0ff;border-radius:6px;padding:3px 8px;
+    font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;transition:background .15s;
+  }
+  .code-head .copy:hover{background:#2d4060}
+  .code-head .copy.ok{background:#1f7a45;color:#d8ffe8}
+  .code-block pre{margin:0;padding:10px 11px;overflow-x:auto;max-width:100%}
+  .code-block code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.4px;line-height:1.55;color:#e6edf7;white-space:pre;tab-size:2;
+  }
+
+  /* ---------- composer ---------- */
+  .composer{
+    flex:0 0 auto;background:#fff;border-top:1px solid var(--line);
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:7px;z-index:4;
+  }
+  .chips{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid #dbe3ef;background:#f7f9fc;color:#4b5a72;border-radius:999px;
+    padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;display:inline-flex;gap:4px;
+    align-items:center;white-space:nowrap;font-family:inherit;transition:background .13s,color .13s;
+  }
+  .chip small{font-weight:600;opacity:.62;font-size:9.5px}
+  .chip:hover{background:#eef4fc}
+  .chip.active{background:#232a3a;color:#fff;border-color:#232a3a}
+  .chip.active small{opacity:.72}
+  .chip.on{background:#e9f8f0;border-color:#bfe9d0;color:#0a7a42}
+  .chip.on.active{background:#0a7a42;border-color:#0a7a42;color:#fff}
+
+  .previews{display:flex;gap:6px;flex-wrap:wrap}
+  .previews .pv{position:relative;width:58px;height:58px;border-radius:10px;overflow:hidden;border:1px solid #dde4ee}
+  .previews .pv img{width:100%;height:100%;object-fit:cover;display:block}
+  .previews .pv button{
+    position:absolute;top:1px;right:1px;width:17px;height:17px;border-radius:50%;border:0;
+    background:rgba(20,26,40,.72);color:#fff;font-size:10px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  }
+  .input-row{display:flex;gap:7px;align-items:flex-end}
+  #input{
+    flex:1;resize:none;border:1px solid #dbe3ef;border-radius:19px;padding:9px 14px;
+    font:inherit;font-size:14.5px;line-height:1.45;max-height:120px;background:#f7f9fc;outline:none;
+    transition:border-color .15s,background .15s,box-shadow .15s;min-height:40px;
+  }
+  #input:focus{border-color:#93b7f2;background:#fff;box-shadow:0 0 0 3px rgba(80,130,240,.12)}
+  #btnSend{
+    border:0;background:#232a3a;color:#fff;border-radius:19px;padding:0 17px;height:40px;
+    font-weight:900;font-size:13.5px;cursor:pointer;font-family:inherit;flex:0 0 auto;
+    transition:background .15s,transform .1s;
+  }
+  #btnSend:active{transform:scale(.97)}
+  #btnSend.stop{background:#e0578f;width:44px;padding:0;font-size:16px}
+  #btnSend:disabled{opacity:.4}
+  .hint{font-size:10px;color:#98a3b5;text-align:center;letter-spacing:-.1px}
+  @media (max-width:420px){ .hint{display:none} }
+
+  /* ---------- modal ---------- */
+  .mask{
+    position:fixed;inset:0;background:rgba(12,18,32,.48);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:14px;z-index:60;
+    animation:fade .16s ease-out;
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{
+    background:#fff;border-radius:18px;width:min(560px,100%);max-height:min(88vh,88dvh);
+    display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(10,20,40,.3);overflow:hidden;
+    animation:up .18s ease-out;
+  }
+  @keyframes up{from{transform:translateY(10px);opacity:.6}to{transform:none;opacity:1}}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:13px 15px;border-bottom:1px solid #eef1f6;flex:0 0 auto;
+  }
+  .modal-head .mt{font-size:15px;font-weight:900;letter-spacing:-.3px}
+  .modal-head .ms{font-size:11px;color:#93a0b4;font-weight:700;margin-left:5px}
+  .x{border:0;background:#f1f4f9;width:30px;height:30px;border-radius:50%;font-size:14px;cursor:pointer;color:#4b5a72;display:grid;place-items:center}
+  .modal-body{padding:13px 15px 4px;overflow-y:auto;flex:1 1 auto}
+  .card{border:1px solid #e6ecf5;border-radius:13px;padding:11px 12px;margin-bottom:11px;background:#fbfcfe}
+  .card.guide{background:linear-gradient(135deg,#f3f8ff,#f7f4ff);border-color:#dbe6fb}
+  .card-title{font-size:12.5px;font-weight:900;margin-bottom:7px;letter-spacing:-.2px}
+  .card ol,.card ul{margin:0;padding-left:17px;font-size:12px;line-height:1.65;color:#48556b}
+  .card li{margin:2px 0}
+  .card label{display:block;font-size:11px;font-weight:800;color:#66738a;margin:8px 0 4px}
+  .card label:first-of-type{margin-top:0}
+  .keyrow{display:flex;gap:6px;align-items:center}
+  .keyrow input,.keyrow select{
+    flex:1;min-width:0;border:1px solid #d9e2ef;border-radius:10px;padding:8px 10px;
+    font:inherit;font-size:13px;background:#fff;outline:none;
+  }
+  .keyrow input:focus,.keyrow select:focus{border-color:#93b7f2;box-shadow:0 0 0 3px rgba(80,130,240,.1)}
+  .ghost{
+    border:1px solid #d9e2ef;background:#fff;color:#41536f;border-radius:10px;padding:7px 11px;
+    font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+  .ghost:hover{background:#f4f8fe}
+  .primary{
+    border:0;background:#232a3a;color:#fff;border-radius:11px;padding:9px 18px;
+    font-size:13px;font-weight:900;cursor:pointer;font-family:inherit;
+  }
+  .primary:hover{background:#101725}
+  .danger.ghost{color:#b4356b;border-color:#f0d2de}
+  .danger.ghost:hover{background:#fff4f8}
+  .muted{color:#8a96a9;font-size:11px;line-height:1.5}
+  .small{font-size:10.5px}
+  .rowbtns{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;align-items:center}
+  .switchrow{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:800;color:#33405a;cursor:pointer}
+  .switchrow input{width:16px;height:16px;accent-color:#232a3a;flex:0 0 auto}
+  .agentbox{border:1px dashed #d6e0ef;border-radius:11px;padding:9px;margin:8px 0;background:#fff}
+  .agentbox .ab-t{font-size:11.5px;font-weight:900;margin-bottom:6px}
+  .agentbox input,.agentbox select{
+    width:100%;border:1px solid #dde5f0;border-radius:9px;padding:7px 9px;font:inherit;font-size:12px;
+    margin-bottom:5px;background:#fff;outline:none;
+  }
+  #keyStatus{margin-top:8px;font-size:11px;font-weight:800;color:#66738a;min-height:14px}
+  #keyStatus.ok{color:#0a8a4a}
+  #keyStatus.bad{color:#c0392b}
+  #ctxVal{color:#232a3a}
+  input[type=range]{width:100%;accent-color:#232a3a;margin-top:4px}
+  .note{
+    font-size:10.5px;line-height:1.6;color:#7d8899;background:#f6f8fc;border-radius:10px;
+    padding:9px 10px;margin:2px 0 10px;
+  }
+  .modal-foot{
+    display:flex;gap:8px;align-items:center;padding:11px 15px calc(11px + env(safe-area-inset-bottom));
+    border-top:1px solid #eef1f6;background:#fff;flex:0 0 auto;
+  }
+  .modal-foot .spacer{flex:1}
+
+  /* confirm */
+  .confirm{background:#fff;border-radius:16px;width:min(340px,100%);padding:18px 18px 14px;box-shadow:0 20px 60px rgba(10,20,40,.3)}
+  .confirm h3{margin:0 0 6px;font-size:15px;letter-spacing:-.3px}
+  .confirm p{margin:0 0 14px;font-size:12.5px;color:#6b788c;line-height:1.55}
+  .confirm .btns{display:flex;gap:7px;justify-content:flex-end}
+
+  /* lightbox */
+  #lightbox{position:fixed;inset:0;background:rgba(6,10,20,.9);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+  #lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+
+  .hidden{display:none !important}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:rgba(30,45,80,.16);border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="room-head">
+    <div class="head-main">
+      <div class="room-title"><span class="t">🤖 나만의 AI 팀방</span><span id="connState" class="live-pill demo">데모</span></div>
+      <div class="members">
+        <span class="badge strat">🧠 전략가 <small>뮤즈역</small></span>
+        <span class="badge exec">⚡ 실행가 <small>피클역</small></span>
+      </div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="btnSettings" title="설정 (API 키)" aria-label="설정 API 키">⚙️</button>
+      <button class="hbtn" id="btnReset" title="대화 초기화" aria-label="대화 초기화">🗑️</button>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demoBanner">
+    <div class="db-line"><b>🎬 체험(데모) 모드</b> — 지금은 미리 만든 예시로 두 AI의 역할 분담을 보여 드려요. 실제 AI 호출은 없습니다.</div>
+    <div class="db-line small">⚙️ 설정에 <b>무료 Gemini API 키</b>를 넣으면 이 방이 바로 진짜 두 AI의 실시간 협업으로 바뀝니다.</div>
+    <div class="db-btns">
+      <button class="sample" data-sample="invest">📈 투자 아이디어 검증해 줘</button>
+      <button class="sample" data-sample="code">💻 간단한 웹 기능 짜 줘</button>
+      <button class="sample ghost" id="bannerSetup">🔑 키 넣기</button>
+    </div>
+  </div>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <footer class="composer">
+    <div class="chips" id="chips">
+      <button class="chip active" data-mode="auto">@다들 <small>자동배분</small></button>
+      <button class="chip" data-mode="strategist">@전략가</button>
+      <button class="chip" data-mode="executor">@실행가</button>
+      <button class="chip on" id="chipReview" type="button">🔍 자동 검수</button>
+      <button class="chip" id="chipPhoto" type="button">📎 사진</button>
+    </div>
+    <div class="previews hidden" id="previews"></div>
+    <div class="input-row">
+      <textarea id="input" rows="1" placeholder="메시지를 보내면 두 AI가 바로 역할을 나눠요" aria-label="메시지 입력"></textarea>
+      <button id="btnSend" type="button">전송</button>
+    </div>
+    <div class="hint">Enter 전송 · Shift+Enter 줄바꿈 · 사진은 📎 또는 붙여넣기(Ctrl+V)</div>
+    <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+  </footer>
+</div>
+
+<!-- ================= 설정 모달 ================= -->
+<div class="mask hidden" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="설정 API 키">
+    <div class="modal-head">
+      <div class="mt">⚙️ 설정<span class="ms">API 키 · 모델</span></div>
+      <button class="x" id="modalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="card guide">
+        <div class="card-title">🔑 무료 Gemini API 키 발급받는 법 (1분)</div>
+        <ol>
+          <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> 를 열고 구글 계정으로 로그인</li>
+          <li><b>Create API key</b> → <b>Create API key in new project</b> 클릭</li>
+          <li>나온 <code class="ic">AIza…</code> 키를 복사 → 아래 <b>Gemini API 키</b> 칸에 붙여넣고 <b>저장</b></li>
+        </ol>
+        <div class="rowbtns">
+          <a class="ghost" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="text-decoration:none">키 발급 페이지 열기 ↗</a>
+        </div>
+        <div class="muted small" style="margin-top:7px">무료 티어로도 두 AI가 충분히 대화할 수 있고, 카드 등록은 필요 없어요.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">기본 연결 — Google Gemini</div>
+        <label for="geminiKey">Gemini API 키</label>
+        <div class="keyrow">
+          <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+          <button class="ghost" id="toggleKey" type="button">보기</button>
+        </div>
+        <label for="geminiModel">모델</label>
+        <div class="keyrow">
+          <select id="geminiModel"></select>
+          <button class="ghost" id="loadModels" type="button">🔄 목록</button>
+        </div>
+        <div id="keyStatus"></div>
+        <div class="rowbtns">
+          <button class="ghost" id="testKey" type="button">🔌 연결 테스트</button>
+          <span class="muted small">키를 저장하기 전에 바로 확인할 수 있어요</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="switchrow"><input type="checkbox" id="perAgent"> <span>고급 — AI별로 다른 제공자/모델/키 쓰기</span></label>
+        <div class="muted small" style="margin-top:5px">기본은 Gemini 키 1개로 두 AI가 모두 움직여요. 아래를 켜면 전략가와 실행가를 서로 다른 AI로 나눌 수 있습니다.</div>
+        <div id="perAgentBox" class="hidden">
+          <div class="agentbox">
+            <div class="ab-t">🧠 전략가</div>
+            <select data-a="strategist" data-f="provider">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic Claude</option>
+            </select>
+            <input data-a="strategist" data-f="model" placeholder="모델 (비우면 기본값)" autocomplete="off" spellcheck="false">
+            <input data-a="strategist" data-f="key" type="password" placeholder="이 AI만의 키 (비우면 위 기본 키)" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="agentbox">
+            <div class="ab-t">⚡ 실행가</div>
+            <select data-a="executor" data-f="provider">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic Claude</option>
+            </select>
+            <input data-a="executor" data-f="model" placeholder="모델 (비우면 기본값)" autocomplete="off" spellcheck="false">
+            <input data-a="executor" data-f="key" type="password" placeholder="이 AI만의 키 (비우면 위 기본 키)" autocomplete="off" spellcheck="false">
+          </div>
+          <label for="openaiKey">OpenAI API 키 (공용)</label>
+          <input id="openaiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" style="width:100%;border:1px solid #d9e2ef;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;outline:none">
+          <label for="openaiModel">OpenAI 모델</label>
+          <input id="openaiModel" list="openaiModels" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false" style="width:100%;border:1px solid #d9e2ef;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;outline:none">
+          <datalist id="openaiModels"><option value="gpt-4o-mini"><option value="gpt-4o"><option value="gpt-4.1-mini"></datalist>
+          <label for="claudeKey">Claude API 키 (공용)</label>
+          <input id="claudeKey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" style="width:100%;border:1px solid #d9e2ef;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;outline:none">
+          <label for="claudeModel">Claude 모델</label>
+          <input id="claudeModel" list="claudeModels" placeholder="claude-sonnet-4-5" autocomplete="off" spellcheck="false" style="width:100%;border:1px solid #d9e2ef;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:#fff;outline:none">
+          <datalist id="claudeModels"><option value="claude-sonnet-4-5"><option value="claude-haiku-4-5"><option value="claude-opus-4-1"></datalist>
+          <div class="muted small" style="margin-top:6px">Claude는 브라우저 직접 호출용 헤더(<code class="ic">anthropic-dangerous-direct-browser-access</code>)를 함께 보냅니다.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="switchrow"><input type="checkbox" id="autoReviewCfg"> <span>🔍 자동 검수 — 실행가 결과를 전략가가 마지막에 1줄 점검</span></label>
+        <label for="ctxN">기억할 최근 메시지 수 <b id="ctxVal">12</b>개</label>
+        <input type="range" id="ctxN" min="4" max="30" step="2" value="12">
+      </div>
+
+      <div class="note">
+        🔐 입력한 키는 <b>이 브라우저의 localStorage</b>에만 저장되고, 이 앱에는 서버가 없어 어디로도 전송되지 않아요.
+        AI 호출은 브라우저에서 구글·OpenAI·앤트로픽 서버로 <b>직접</b> 갑니다. 공용 PC에서는 <b>키 삭제</b>를 눌러 주세요.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost danger" id="wipeKeys" type="button">키 삭제</button>
+      <span class="spacer"></span>
+      <button class="ghost" id="modalCancel" type="button">닫기</button>
+      <button class="primary" id="saveCfg" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 확인 모달 ================= -->
+<div class="mask hidden" id="confirmMask">
+  <div class="confirm" role="dialog" aria-modal="true">
+    <h3 id="confirmTitle">대화를 지울까요?</h3>
+    <p id="confirmDesc">이 방의 대화가 모두 사라집니다. API 키는 그대로 남아요.</p>
+    <div class="btns">
+      <button class="ghost" id="confirmCancel" type="button">취소</button>
+      <button class="primary" id="confirmOk" type="button">지우기</button>
+    </div>
+  </div>
+</div>
+
+<div id="lightbox" class="hidden"><img alt="첨부 사진 크게 보기" id="lightboxImg"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   0. 작은 도구들
+   ============================================================ */
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+var uid = function(){ return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); };
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function timeStr(ts){
+  try{
+    return new Date(ts).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit', hour12:false});
+  }catch(e){ return ''; }
+}
+function nowMs(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+/* ============================================================
+   1. 마크다운 렌더러 (의존성 없음, 코드 복사 버튼 포함)
+   ============================================================ */
+function inline(s){
+  var t = esc(s), codes = [];
+  t = t.replace(/`([^`\n]+)`/g, function(_, c){ codes.push(c); return '\u0000' + (codes.length-1) + '\u0000'; });
+  t = t.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s).,!?~])/g, '$1<em>$2</em>');
+  t = t.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+  t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\u0000(\d+)\u0000/g, function(_, i){ return '<code class="ic">' + codes[+i] + '</code>'; });
+  return t;
+}
+
+function codeBlock(lang, code){
+  var c = String(code || '').replace(/\n+$/, '');
+  return '<div class="code-block"><div class="code-head"><span>' + esc(lang || 'code') +
+    '</span><button class="copy" type="button">복사</button></div><pre><code>' + esc(c) + '</code></pre></div>';
+}
+
+function tableHTML(rows){
+  function cells(r){
+    return String(r).trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function(c){ return c.trim(); });
+  }
+  var head = cells(rows[0]);
+  var body = rows.slice(2).map(cells);
+  var h = '<div class="tbl-wrap"><table class="md-table"><thead><tr>' +
+    head.map(function(c){ return '<th>' + inline(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+  h += body.map(function(r){
+    return '<tr>' + r.map(function(c){ return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>';
+  }).join('');
+  return h + '</tbody></table></div>';
+}
+
+function blocks(text){
+  var lines = String(text).split('\n'), html = '', para = [], i = 0;
+  function flush(){
+    if(para.length){ html += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; }
+  }
+  while(i < lines.length){
+    var line = lines[i];
+    if(!line.trim()){ flush(); i++; continue; }
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)){ flush(); html += '<hr>'; i++; continue; }
+
+    var hm = line.match(/^(#{1,5})\s+(.*)$/);
+    if(hm){ flush(); var lv = Math.min(6, hm[1].length + 2); html += '<h' + lv + '>' + inline(hm[2]) + '</h' + lv + '>'; i++; continue; }
+
+    if(/^\s*\|/.test(line) && i + 1 < lines.length && /-/.test(lines[i+1]) && /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i+1])){
+      flush();
+      var rows = [], j = i;
+      while(j < lines.length && lines[j].trim() && lines[j].indexOf('|') >= 0){ rows.push(lines[j]); j++; }
+      html += tableHTML(rows);
+      i = j; continue;
+    }
+
+    if(/^\s*[-*•]\s+/.test(line)){
+      flush(); var ul = [];
+      while(i < lines.length && /^\s*[-*•]\s+/.test(lines[i])){ ul.push(lines[i].replace(/^\s*[-*•]\s+/, '')); i++; }
+      html += '<ul>' + ul.map(function(t){ return '<li>' + inline(t) + '</li>'; }).join('') + '</ul>'; continue;
+    }
+
+    if(/^\s*\d+[.)]\s+/.test(line)){
+      flush(); var ol = [];
+      while(i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])){ ol.push(lines[i].replace(/^\s*\d+[.)]\s+/, '')); i++; }
+      html += '<ol>' + ol.map(function(t){ return '<li>' + inline(t) + '</li>'; }).join('') + '</ol>'; continue;
+    }
+
+    if(/^\s*>\s?/.test(line)){
+      flush(); var bq = [];
+      while(i < lines.length && /^\s*>\s?/.test(lines[i])){ bq.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+      html += '<blockquote>' + bq.map(inline).join('<br>') + '</blockquote>'; continue;
+    }
+
+    para.push(line); i++;
+  }
+  flush();
+  return html;
+}
+
+function renderMD(src){
+  src = String(src || '');
+  if((src.match(/```/g) || []).length % 2) src += '\n```';   // 스트리밍 중 열린 코드펜스 닫기
+  var out = '', idx = 0, m;
+  var re = /```([\w+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
+  while((m = re.exec(src))){
+    out += blocks(src.slice(idx, m.index));
+    out += codeBlock(m[1], m[2]);
+    idx = m.index + m[0].length;
+  }
+  out += blocks(src.slice(idx));
+  return out;
+}
+
+/* ============================================================
+   2. 상태
+   ============================================================ */
+var LS_CFG = 'airoom.v1.config';
+var LS_MSG = 'airoom.v1.messages';
+var LS_SUM = 'airoom.v1.summary';
+
+var DEFAULT_CFG = {
+  geminiKey:'', geminiModel:'gemini-2.5-flash',
+  openaiKey:'', openaiModel:'gpt-4o-mini',
+  claudeKey:'', claudeModel:'claude-sonnet-4-5',
+  perAgent:false,
+  strategist:{ provider:'gemini', key:'', model:'' },
+  executor:{ provider:'gemini', key:'', model:'' },
+  autoReview:true,
+  contextN:12
+};
+
+var S = {
+  config: JSON.parse(JSON.stringify(DEFAULT_CFG)),
+  messages: [],
+  summary: '',
+  summaryAt: 0,
+  summarizing: false,
+  mode: 'auto',
+  pending: [],
+  busy: false,
+  abort: null,
+  nodes: {},
+  lastUser: null
+};
+
+var GEMINI_MODELS = [
+  ['gemini-2.5-flash', 'gemini-2.5-flash · 권장 (빠름)'],
+  ['gemini-2.5-flash-lite', 'gemini-2.5-flash-lite · 가장 빠름'],
+  ['gemini-2.0-flash', 'gemini-2.0-flash · 안정적'],
+  ['gemini-2.5-pro', 'gemini-2.5-pro · 똑똑하지만 느림']
+];
+
+var chat = $('#chat');
+
+/* ---------- 저장/불러오기 ---------- */
+function saveCfg(){
+  try{ localStorage.setItem(LS_CFG, JSON.stringify(S.config)); }catch(e){}
+}
+function loadCfg(){
+  try{
+    var raw = localStorage.getItem(LS_CFG);
+    if(!raw) return;
+    var c = JSON.parse(raw);
+    S.config = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CFG)), c || {});
+    S.config.strategist = Object.assign({ provider:'gemini', key:'', model:'' }, c.strategist || {});
+    S.config.executor = Object.assign({ provider:'gemini', key:'', model:'' }, c.executor || {});
+  }catch(e){}
+}
+function plainMessage(m){
+  return {
+    id: m.id, role: m.role, text: m.text, ts: m.ts, ms: m.ms || 0,
+    plan: m.plan || null, kind: m.kind || null,
+    images: (m.images || []).map(function(i){ return { dataUrl: i.dataUrl, mime: i.mime }; })
+  };
+}
+function saveMessages(){
+  var plain = S.messages.map(plainMessage);
+  try{
+    localStorage.setItem(LS_MSG, JSON.stringify(plain));
+  }catch(e){
+    try{
+      var cut = Math.floor(plain.length / 2);
+      var slim = plain.map(function(m, i){ return i < cut ? Object.assign({}, m, { images: [] }) : m; });
+      localStorage.setItem(LS_MSG, JSON.stringify(slim));
+    }catch(_){}
+  }
+}
+function loadMessages(){
+  try{
+    var raw = localStorage.getItem(LS_MSG);
+    if(raw) S.messages = JSON.parse(raw) || [];
+  }catch(e){ S.messages = []; }
+  try{
+    var s = JSON.parse(localStorage.getItem(LS_SUM) || 'null');
+    if(s){ S.summary = s.summary || ''; S.summaryAt = s.at || 0; }
+  }catch(e){}
+}
+
+/* ============================================================
+   3. 설정 해석 (에이전트별 provider/model/key)
+   ============================================================ */
+function sharedKey(p){
+  if(p === 'openai') return (S.config.openaiKey || '').trim();
+  if(p === 'anthropic') return (S.config.claudeKey || '').trim();
+  return (S.config.geminiKey || '').trim();
+}
+function defaultModel(p){
+  if(p === 'openai') return (S.config.openaiModel || 'gpt-4o-mini').trim();
+  if(p === 'anthropic') return (S.config.claudeModel || 'claude-sonnet-4-5').trim();
+  return (S.config.geminiModel || 'gemini-2.5-flash').trim();
+}
+function agentCfg(role){
+  var c = S.config;
+  if(!c.perAgent){
+    return { provider:'gemini', key: sharedKey('gemini'), model: defaultModel('gemini') };
+  }
+  var a = c[role] || {};
+  var p = a.provider || 'gemini';
+  return {
+    provider: p,
+    key: (a.key || '').trim() || sharedKey(p),
+    model: (a.model || '').trim() || defaultModel(p)
+  };
+}
+function isLive(target){
+  var need = target === 'executor' ? ['executor'] : (target === 'strategist' ? ['strategist'] : ['strategist','executor']);
+  return need.every(function(r){ return !!agentCfg(r).key; });
+}
+
+/* ============================================================
+   4. 화면 그리기
+   ============================================================ */
+function planHTML(p){
+  if(!p) return '';
+  var myRole = p.my_role || p.myRole || '';
+  var task = p.executor_task || p.executorTask || '';
+  var risks = p.risks;
+  if(Array.isArray(risks)) risks = risks.filter(Boolean).join(' · ');
+  var raw = p.raw || '';
+  var body = '';
+  if(myRole || task){
+    body += '<div class="plan-line"><b>내 역할</b> ' + esc(myRole || '—') + '</div>';
+    body += '<div class="plan-line"><b>실행가에게</b> ' + esc(task || '—') + '</div>';
+    if(risks) body += '<div class="plan-line risk"><b>리스크</b> ' + esc(risks) + '</div>';
+  }else{
+    body += '<div class="plan-line">' + esc(String(raw).slice(0, 300) || '배분 내용을 읽지 못했어요.') + '</div>';
+  }
+  return '<div class="plan-card"><div class="pc-t">🧠 역할 배분</div>' + body + '</div>';
+}
+
+function rowHTML(m){
+  if(m.role === 'system'){
+    return '<div class="sys-pill">' + renderMD(m.text || '').replace(/^<p>|<\/p>$/g, '') +
+      (m.retry ? ' <button class="retry" type="button">다시 시도</button>' : '') + '</div>';
+  }
+  var isMe = m.role === 'user';
+  var isReview = m.kind === 'review';
+  var avatar = isMe || isReview ? '' :
+    '<div class="avatar ' + (m.role === 'strategist' ? 'strat' : 'exec') + '">' + (m.role === 'strategist' ? '🧠' : '⚡') + '</div>';
+  var who = isMe ? '<div class="who me">민준님</div>' :
+    (isReview ? '' : '<div class="who">' + (m.role === 'strategist' ? '🧠 전략가 · 뮤즈역' : '⚡ 실행가 · 피클역') + '</div>');
+  var plan = (!isReview && m.plan) ? planHTML(m.plan) : '';
+  var imgs = (m.images && m.images.length)
+    ? '<div class="imgs">' + m.images.map(function(im, i){
+        return '<img src="' + esc(im.dataUrl) + '" data-img="' + m.id + ':' + i + '" alt="첨부 사진">';
+      }).join('') + '</div>'
+    : '';
+  var pending = m.pending && !(m.text || '').trim();
+  var content = pending ? '<span class="dots"><i></i><i></i><i></i></span>' : renderMD(m.text || '');
+  var bubbleCls = isMe ? 'me' : (m.role === 'strategist' ? 'strat' : 'exec');
+  var speed = m.ms ? '<span class="speed">⚡ ' + (m.ms / 1000).toFixed(1) + '초</span>' : '';
+  var meta = pending ? '' : '<div class="meta">' + (isMe ? '' : speed) + '<span>' + timeStr(m.ts) + '</span></div>';
+
+  return avatar + '<div class="col">' + who + plan +
+    '<div class="bubble ' + bubbleCls + '">' + imgs + content + '</div>' + meta + '</div>';
+}
+
+function paint(m){
+  var node = S.nodes[m.id];
+  if(!node) return;
+  var t = nowMs();
+  if(m._lastPaint && t - m._lastPaint < 55){
+    if(!m._timer){
+      m._timer = setTimeout(function(){ m._timer = null; paint(m); }, 60);
+    }
+    return;
+  }
+  m._lastPaint = t;
+  node.innerHTML = rowHTML(m);
+  scrollMaybe();
+}
+
+function buildRow(m){
+  var row = document.createElement('div');
+  row.className = 'row ' + (m.role === 'user' ? 'me' : (m.role === 'system' ? 'sys' : 'ai ' + m.role)) + (m.kind === 'review' ? ' review' : '');
+  row.dataset.id = m.id;
+  row.innerHTML = rowHTML(m);
+  S.nodes[m.id] = row;
+  return row;
+}
+
+function addMsg(role, text, opts){
+  opts = opts || {};
+  var m = Object.assign({
+    id: uid(), role: role, text: text || '', ts: Date.now(), ms: 0,
+    plan: null, images: [], kind: null, pending: false
+  }, opts);
+  S.messages.push(m);
+  chat.appendChild(buildRow(m));
+  scrollMaybe(true);
+  return m;
+}
+function addSys(text, opts){
+  var m = addMsg('system', text, opts || {});
+  saveMessages();
+  return m;
+}
+
+var nearBottom = function(){
+  return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 130;
+};
+function scrollMaybe(force){
+  if(force || nearBottom()) chat.scrollTop = chat.scrollHeight;
+}
+
+/* ============================================================
+   5. API 호출 (Gemini / OpenAI / Claude, 모두 브라우저 직접 + 스트리밍)
+   ============================================================ */
+function mkErr(status, message){
+  var e = new Error(message || '요청 실패');
+  e.status = status;
+  return e;
+}
+function dataUrlParts(dataUrl){
+  var m = /^data:([^;,]+);base64,(.*)$/.exec(String(dataUrl || ''));
+  if(!m) return null;
+  return { mime: m[1], b64: m[2] };
+}
+
+async function* sseLines(res){
+  if(!res.body) return;
+  var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
+  while(true){
+    var r = await reader.read();
+    if(r.done) break;
+    buf += dec.decode(r.value, { stream:true }).replace(/\r/g, '');
+    var i;
+    while((i = buf.indexOf('\n\n')) >= 0){
+      var block = buf.slice(0, i); buf = buf.slice(i + 2);
+      var lines = block.split('\n');
+      for(var k = 0; k < lines.length; k++){
+        if(lines[k].indexOf('data:') === 0) yield lines[k].slice(5).trim();
+      }
+    }
+  }
+  var rest = buf.split('\n');
+  for(var j = 0; j < rest.length; j++){
+    if(rest[j].indexOf('data:') === 0) yield rest[j].slice(5).trim();
+  }
+}
+
+async function httpErr(res){
+  var msg = '';
+  try{
+    var j = await res.json();
+    msg = (j && j.error && (j.error.message || j.error.type)) || (j && j.message) || JSON.stringify(j).slice(0, 240);
+  }catch(e){
+    try{ msg = await res.text(); }catch(_){ msg = res.statusText || ''; }
+  }
+  if(msg && msg.length > 260) msg = msg.slice(0, 260) + '…';
+  return mkErr(res.status, msg);
+}
+
+/* ----- Gemini ----- */
+function toGeminiContents(history){
+  var out = [];
+  history.forEach(function(h){
+    var role = h.role === 'assistant' ? 'model' : 'user';
+    var parts = [];
+    (h.images || []).forEach(function(im){
+      var p = dataUrlParts(im.dataUrl);
+      if(p) parts.push({ inline_data: { mime_type: p.mime, data: p.b64 } });
+    });
+    if(h.text) parts.push({ text: h.text });
+    if(!parts.length) return;
+    var last = out[out.length - 1];
+    if(last && last.role === role){ last.parts = last.parts.concat(parts); }
+    else out.push({ role: role, parts: parts });
+  });
+  if(!out.length || out[0].role !== 'user') out.unshift({ role:'user', parts:[{ text:'(대화 시작)' }] });
+  if(out[out.length - 1].role !== 'user') out.push({ role:'user', parts:[{ text:'계속' }] });
+  return out;
+}
+
+async function geminiFetch(o){
+  var gc = { temperature: o.temperature == null ? 0.9 : o.temperature, maxOutputTokens: o.maxTokens || 2048 };
+  if(o.thinkOff) gc.thinkingConfig = { thinkingBudget: 0 };
+  var body = {
+    systemInstruction: { parts: [{ text: o.system }] },
+    contents: toGeminiContents(o.history),
+    generationConfig: gc
+  };
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(o.model) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(o.key);
+  var res = await fetch(url, {
+    method:'POST', headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify(body), signal: o.signal
+  });
+  if(!res.ok) throw await httpErr(res);
+
+  var out = '', blocked = null;
+  for await (var data of sseLines(res)){
+    if(!data || data === '[DONE]') continue;
+    var j;
+    try{ j = JSON.parse(data); }catch(e){ continue; }
+    if(j.error) throw mkErr((j.error.code || 500), j.error.message);
+    if(j.promptFeedback && j.promptFeedback.blockReason) blocked = j.promptFeedback.blockReason;
+    var cand = j.candidates && j.candidates[0];
+    if(!cand) continue;
+    if(cand.finishReason && ['SAFETY','RECITATION','BLOCKLIST','PROHIBITED_CONTENT','SPII'].indexOf(cand.finishReason) >= 0){
+      blocked = cand.finishReason;
+    }
+    var parts = (cand.content && cand.content.parts) || [];
+    for(var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      if(p.thought) continue;
+      if(p.text){ out += p.text; o.onDelta(p.text); }
+    }
+  }
+  if(blocked) throw mkErr(451, '응답이 안전 정책(' + blocked + ')으로 차단됐어요. 표현을 조금 바꿔 다시 보내 주세요.');
+  if(!out.trim()) throw mkErr(499, '응답이 비어 있어요. 모델을 바꾸거나 한 번 더 보내 주세요.');
+  return out;
+}
+
+async function geminiOnce(o){
+  var wantOff = /2\.5-flash/i.test(o.model) && !/pro/i.test(o.model);
+  try{
+    return await geminiFetch(Object.assign({}, o, { thinkOff: wantOff }));
+  }catch(e){
+    if(wantOff && e.status === 400 && /think/i.test(e.message || '')) return await geminiFetch(Object.assign({}, o, { thinkOff:false }));
+    throw e;
+  }
+}
+
+async function geminiStream(o){
+  var chain = [];
+  [o.model, 'gemini-2.5-flash', 'gemini-2.0-flash'].forEach(function(m){
+    if(m && chain.indexOf(m) < 0) chain.push(m);
+  });
+  var lastErr = null;
+  for(var i = 0; i < chain.length; i++){
+    var got = false;
+    var wrapped = function(d){ got = true; o.onDelta(d); };
+    try{
+      return await geminiOnce(Object.assign({}, o, { model: chain[i], onDelta: wrapped }));
+    }catch(e){
+      lastErr = e;
+      if(e.name === 'AbortError') throw e;
+      if(got) throw e;
+      if(e.status === 404) continue;
+      throw e;
+    }
+  }
+  throw lastErr || mkErr(500, 'Gemini 호출에 실패했어요.');
+}
+
+/* ----- OpenAI ----- */
+async function openaiStream(o){
+  var messages = [{ role:'system', content: o.system }];
+  o.history.forEach(function(h){
+    if(h.images && h.images.length){
+      var content = [{ type:'text', text: h.text || '이 사진을 봐 줘' }];
+      h.images.forEach(function(im){ content.push({ type:'image_url', image_url:{ url: im.dataUrl } }); });
+      messages.push({ role: h.role === 'assistant' ? 'assistant' : 'user', content: content });
+    }else{
+      messages.push({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text || '' });
+    }
+  });
+  var res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + o.key },
+    body: JSON.stringify({
+      model: o.model || 'gpt-4o-mini',
+      messages: messages,
+      stream: true,
+      temperature: o.temperature == null ? 0.9 : o.temperature,
+      max_tokens: o.maxTokens || 2048
+    }),
+    signal: o.signal
+  });
+  if(!res.ok) throw await httpErr(res);
+  var out = '';
+  for await (var data of sseLines(res)){
+    if(!data) continue;
+    if(data === '[DONE]') break;
+    var j;
+    try{ j = JSON.parse(data); }catch(e){ continue; }
+    if(j.error) throw mkErr(j.error.code || 500, j.error.message);
+    var d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+    if(d){ out += d; o.onDelta(d); }
+  }
+  if(!out.trim()) throw mkErr(499, '응답이 비어 있어요.');
+  return out;
+}
+
+/* ----- Anthropic Claude ----- */
+async function anthropicStream(o){
+  var msgs = [];
+  o.history.forEach(function(h){
+    var role = h.role === 'assistant' ? 'assistant' : 'user';
+    var blocks = [];
+    (h.images || []).forEach(function(im){
+      var p = dataUrlParts(im.dataUrl);
+      if(p) blocks.push({ type:'image', source:{ type:'base64', media_type: p.mime, data: p.b64 } });
+    });
+    blocks.push({ type:'text', text: h.text || '이 사진을 봐 줘' });
+    var last = msgs[msgs.length - 1];
+    if(last && last.role === role) last.content = last.content.concat(blocks);
+    else msgs.push({ role: role, content: blocks });
+  });
+  if(!msgs.length || msgs[0].role !== 'user') msgs.unshift({ role:'user', content:[{ type:'text', text:'(대화 시작)' }] });
+
+  var res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': o.key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify({
+      model: o.model || 'claude-sonnet-4-5',
+      max_tokens: o.maxTokens || 2048,
+      temperature: o.temperature == null ? 0.9 : o.temperature,
+      system: o.system,
+      messages: msgs,
+      stream: true
+    }),
+    signal: o.signal
+  });
+  if(!res.ok) throw await httpErr(res);
+  var out = '';
+  for await (var data of sseLines(res)){
+    if(!data) continue;
+    var j;
+    try{ j = JSON.parse(data); }catch(e){ continue; }
+    if(j.type === 'error') throw mkErr((j.error && j.error.type) ? 500 : 500, (j.error && j.error.message) || 'Claude 오류');
+    if(j.type === 'content_block_delta' && j.delta && j.delta.type === 'text_delta' && j.delta.text){
+      out += j.delta.text; o.onDelta(j.delta.text);
+    }
+  }
+  if(!out.trim()) throw mkErr(499, '응답이 비어 있어요.');
+  return out;
+}
+
+function streamChat(o){
+  if(!o.key) return Promise.reject(mkErr(401, 'API 키가 없습니다.'));
+  if(!o.onDelta) o.onDelta = function(){};
+  if(o.provider === 'openai') return openaiStream(o);
+  if(o.provider === 'anthropic') return anthropicStream(o);
+  return geminiStream(o);
+}
+
+function friendlyError(e){
+  if(!e) return '알 수 없는 오류가 났어요.';
+  if(e.name === 'AbortError') return '요청을 중단했어요.';
+  var s = e.status, msg = (e.message || '').trim();
+  if(s === 401 || s === 403) return 'API 키가 올바르지 않거나 권한이 없어요. ⚙️ 설정에서 키를 확인해 주세요.' + (msg ? ' (' + msg + ')' : '');
+  if(/API key not valid|API_KEY_INVALID|invalid api key/i.test(msg)) return '키가 유효하지 않아요. ⚙️ 설정에서 Gemini 키를 다시 확인해 주세요.';
+  if(s === 404) return '이 모델을 쓸 수 없어요(404). ⚙️ 설정에서 모델을 바꿔 주세요.' + (msg ? ' (' + msg + ')' : '');
+  if(s === 429) return '무료 사용량 한도에 걸렸어요(429). 1분쯤 뒤에 다시 보내 주세요.';
+  if(s === 400) return '요청을 처리하지 못했어요(400). 모델 이름과 키를 확인해 주세요.' + (msg ? ' — ' + msg.slice(0, 160) : '');
+  if(s === 451 || s === 499) return msg;
+  if(e instanceof TypeError) return 'AI 서버에 연결하지 못했어요. 네트워크·광고 차단기·회사망 때문에 막혔을 수 있어요.';
+  return msg || '알 수 없는 오류가 났어요.';
+}
+
+/* ============================================================
+   6. 프롬프트 & 파이프라인
+   ============================================================ */
+var STRAT_SYS = [
+  '너는 민준님의 개인 AI 팀에서 "전략가"다. 같은 방의 "실행가"가 코드·표·실행안을 만든다.',
+  '원칙:',
+  '- 한국어로 답한다. 인사·자기소개·"네, 알겠습니다" 같은 서론 없이 바로 본론.',
+  '- 6~12줄. 전략·판단·리스크 중심. 코드는 쓰지 않는다(코드는 실행가 담당).',
+  '- 확실하지 않은 것은 "확인 필요"로 표시한다. 없는 사실을 만들지 않는다.',
+  '- 답변 맨 앞에 아래 형식의 배분 블록을 정확히 한 번 넣는다. JSON은 반드시 한 줄.',
+  '<plan>{"my_role":"전략가가 직접 맡는 일 한 줄","executor_task":"실행가가 바로 처리할 구체 작업(코드/표/실행안 중 무엇을 어떤 형식으로)","risks":["핵심 리스크1","핵심 리스크2"]}</plan>',
+  '- 그 다음 빈 줄 하나, 그리고 전략 의견(소제목은 **굵게**).'
+].join('\n');
+
+var EXEC_SYS = [
+  '너는 민준님의 개인 AI 팀에서 "실행가"다. 전략가의 배분을 받아 실제로 쓸 수 있는 결과물을 만든다.',
+  '원칙:',
+  '- 한국어. 서론·사과·"도와드릴게요" 없이 바로 결과물.',
+  '- 사용자가 바로 복사해 쓸 수 있게: 코드는 ```언어 펜스 안에 완성본으로, 표는 마크다운 표로, 절차는 번호 목록으로.',
+  '- 코드는 실행 가능한 최소 완성본. 주석은 필요한 곳만 짧게.',
+  '- 전략가가 넘긴 일을 먼저 처리하고, 마지막에 "**⚠️ 확인할 점**" 한 줄.'
+].join('\n');
+
+var REVIEW_INSTR = '[검수] 방금 실행가의 결과를 검수해라. 빈틈이나 위험을 딱 1개만, 1~2문장으로. 없으면 "빈틈 없음 ✅ 통과" 한 줄. 인사·요약·목록 금지.';
+
+function summaryBlock(){
+  return S.summary ? ('\n\n[이 방의 이전 대화 요약]\n' + S.summary) : '';
+}
+
+function contextN(){
+  var n = Number(S.config.contextN) || 12;
+  return Math.max(4, Math.min(30, n));
+}
+
+function buildHistory(upToId){
+  var list = S.messages.filter(function(m){ return m.role !== 'system'; });
+  var end = list.length;
+  if(upToId){
+    for(var i = 0; i < list.length; i++){ if(list[i].id === upToId){ end = i + 1; break; } }
+  }
+  var n = contextN();
+  var slice = list.slice(Math.max(0, end - n), end);
+  return slice.map(function(m){
+    if(m.role === 'user') return { role:'user', text: m.text || '', images: m.images };
+    var who = m.kind === 'review' ? '전략가(검수)' : (m.role === 'strategist' ? '전략가' : '실행가');
+    return { role:'assistant', text: '[' + who + '] ' + (m.text || '') };
+  });
+}
+
+function splitPlan(raw){
+  var openIdx = raw.search(/<plan>/i);
+  var closeM = raw.match(/<\/plan>/i);
+  if(openIdx >= 0 && closeM && closeM.index > openIdx){
+    return {
+      planRaw: raw.slice(openIdx, closeM.index + closeM[0].length),
+      text: raw.slice(0, openIdx) + raw.slice(closeM.index + closeM[0].length)
+    };
+  }
+  if(openIdx >= 0 && !closeM){
+    return { planRaw: null, text: raw.slice(0, openIdx), partial: true };
+  }
+  var jm = raw.match(/\{[\s\S]{0,600}?"executor_task"[\s\S]{0,800}?\}/);
+  if(jm) return { planRaw: jm[0], text: raw.replace(jm[0], '') };
+  return { planRaw: null, text: raw };
+}
+
+function parsePlan(planRaw){
+  if(!planRaw) return null;
+  var s = String(planRaw).replace(/<\/?plan>/gi, '').trim();
+  s = s.replace(/^```[a-z]*\s*/i, '').replace(/```$/, '').trim();
+  var obj = null;
+  try{ obj = JSON.parse(s); }
+  catch(e){
+    var m = s.match(/\{[\s\S]*\}/);
+    if(m){
+      try{ obj = JSON.parse(m[0]); }
+      catch(_){
+        try{ obj = JSON.parse(m[0].replace(/,\s*([}\]])/g, '$1')); }catch(__){}
+      }
+    }
+  }
+  if(obj && (obj.executor_task || obj.my_role || obj.risks)) return obj;
+  return { raw: s };
+}
+
+async function runStrategist(userMsg, t0, extraInstr){
+  var c = agentCfg('strategist');
+  var msg = addMsg('strategist', '', { pending:true });
+  var system = STRAT_SYS + summaryBlock();
+
+  var history = buildHistory(userMsg.id);
+  if(!history.length) history.push({ role:'user', text:'(빈 대화)', images: [] });
+  var last = history[history.length - 1];
+  if(!(last.text || '').trim() && userMsg.images && userMsg.images.length){
+    last.text = '첨부한 사진을 분석해 줘.';
+  }
+  if(extraInstr) last.text = (last.text || '') + '\n\n' + extraInstr;
+
+  var raw = '', visible = '', plan = null, first = true, shownAny = false;
+  var onDelta = function(d){
+    if(first){ first = false; msg.ms = Math.round(nowMs() - t0); }
+    raw += d;
+    var sp = splitPlan(raw);
+    if(sp.planRaw && !plan){ plan = parsePlan(sp.planRaw); msg.plan = plan; }
+    visible = sp.text;
+    if(visible.trim() || plan){ shownAny = true; }
+    msg.text = visible;
+    if(msg.pending && shownAny){ msg.pending = false; }
+    paint(msg);
+  };
+
+  await streamChat({
+    provider: c.provider, key: c.key, model: c.model,
+    system: system, history: history,
+    signal: S.abort ? S.abort.signal : undefined,
+    maxTokens: 1400, temperature: 0.85, onDelta: onDelta
+  });
+
+  if(!shownAny){
+    var sp2 = splitPlan(raw);
+    visible = sp2.text || raw;
+    msg.text = visible;
+  }
+  msg.pending = false;
+  msg._lastPaint = 0;
+  paint(msg);
+  saveMessages();
+  return { msg: msg, text: (msg.text || '').trim(), plan: msg.plan };
+}
+
+async function runExecutor(userMsg, plan, stratText, t0){
+  var c = agentCfg('executor');
+  var msg = addMsg('executor', '', { pending:true });
+  var system = EXEC_SYS + summaryBlock();
+  var history = buildHistory(userMsg.id);
+  if(!history.length) history.push({ role:'user', text: userMsg.text || '요청을 처리해 줘.', images: userMsg.images || [] });
+  var last = history[history.length - 1];
+  if(!(last.text || '').trim() && userMsg.images && userMsg.images.length){
+    last.text = '첨부한 사진을 분석해 줘.';
+  }
+  var brief = '';
+  if(plan && (plan.executor_task || plan.my_role)){
+    brief += '\n\n[전략가의 배분]\n- 내(전략가) 역할: ' + (plan.my_role || '-') +
+             '\n- 실행가에게: ' + (plan.executor_task || '-');
+    if(plan.risks){
+      var rk = Array.isArray(plan.risks) ? plan.risks.join(' / ') : String(plan.risks);
+      if(rk) brief += '\n- 리스크: ' + rk;
+    }
+  }
+  if(stratText) brief += '\n\n[전략가의 의견]\n' + stratText;
+  if(brief) brief += '\n\n위 배분대로, 바로 쓸 수 있는 결과물을 만들어라.';
+  last.text = (last.text || '') + brief;
+
+  var first = true;
+  var onDelta = function(d){
+    if(first){ first = false; msg.ms = Math.round(nowMs() - t0); }
+    msg.text += d;
+    if(msg.pending && msg.text.trim()) msg.pending = false;
+    paint(msg);
+  };
+
+  await streamChat({
+    provider: c.provider, key: c.key, model: c.model,
+    system: system, history: history,
+    signal: S.abort ? S.abort.signal : undefined,
+    maxTokens: 2600, temperature: 0.75, onDelta: onDelta
+  });
+
+  msg.pending = false;
+  msg._lastPaint = 0;
+  paint(msg);
+  saveMessages();
+  return msg;
+}
+
+async function runReview(userMsg, stratText, execText, t0){
+  var c = agentCfg('strategist');
+  if(!c.key) return null;
+  var msg = addMsg('strategist', '', { pending:true, kind:'review' });
+  var history = buildHistory(userMsg.id);
+  if(stratText) history.push({ role:'assistant', text:'[전략가] ' + stratText });
+  history.push({ role:'assistant', text:'[실행가] ' + execText });
+  history.push({ role:'user', text: REVIEW_INSTR });
+
+  var first = true;
+  await streamChat({
+    provider: c.provider, key: c.key, model: c.model,
+    system: STRAT_SYS + summaryBlock(),
+    history: history,
+    signal: S.abort ? S.abort.signal : undefined,
+    maxTokens: 220, temperature: 0.5,
+    onDelta: function(d){
+      if(first){ first = false; msg.ms = Math.round(nowMs() - t0); }
+      msg.text += d;
+      if(msg.pending && msg.text.trim()) msg.pending = false;
+      paint(msg);
+    }
+  });
+  msg.pending = false;
+  msg._lastPaint = 0;
+  paint(msg);
+  saveMessages();
+  return msg;
+}
+
+/* ---------- 방 요약 (긴 대화 기억용) ---------- */
+async function maybeSummarize(){
+  if(S.summarizing) return;
+  var list = S.messages.filter(function(m){ return m.role !== 'system'; });
+  var n = contextN();
+  if(list.length < n + 4) return;
+  if(list.length - (S.summaryAt || 0) < 6) return;
+  var c = agentCfg('strategist');
+  if(!c.key) return;
+  S.summarizing = true;
+  try{
+    var older = list.slice(0, Math.max(1, list.length - Math.floor(n / 2))).map(function(m){
+      var who = m.role === 'user' ? '민준님' : (m.role === 'strategist' ? '전략가' : '실행가');
+      return who + ': ' + String(m.text || '').slice(0, 280);
+    }).join('\n');
+    var text = await streamChat({
+      provider: c.provider, key: c.key, model: c.model,
+      system: '너는 대화 요약기다. 한국어로만, 간결하게.',
+      history: [{ role:'user', text: '다음 대화를 8줄 이내로 요약해라. 결정된 것·남은 일·중요한 숫자 위주. 인사 금지.\n\n' + older.slice(0, 7000) }],
+      maxTokens: 400, temperature: 0.3, onDelta: function(){}
+    });
+    if(text && text.trim()){
+      S.summary = text.trim();
+      S.summaryAt = list.length;
+      try{ localStorage.setItem(LS_SUM, JSON.stringify({ summary: S.summary, at: S.summaryAt })); }catch(e){}
+    }
+  }catch(e){ /* 요약 실패는 조용히 무시 */ }
+  finally{ S.summarizing = false; }
+}
+
+/* ============================================================
+   7. 데모(체험) 모드
+   ============================================================ */
+var FENCE = '~~~';
+function demoMD(s){ return String(s).split(FENCE).join('```'); }
+
+var DEMO = {
+  invest: {
+    user: '요즘 모은 100만 원을 어떻게 굴리면 좋을지 검증해 줘.',
+    strat: {
+      plan: { my_role:'아이디어의 전제·기대수익·리스크를 검증 프레임으로 분해', executor_task:'검증 체크리스트 표 + 100만 원 실행 시나리오 3안을 표로 정리', risks:['단기 변동성','수수료·세금 미반영','확증편향'] },
+      text: demoMD([
+        '**1) "왜 오를까"를 한 문장으로**',
+        '- 오른다는 근거가 "뉴스에서 봤다"뿐이면 그건 아이디어가 아니라 기대예요. 근거가 2개 이상 겹칠 때만 후보로 남깁니다.',
+        '',
+        '**2) 지금 구조 판단**',
+        '- 한 자산에 몰아둔 돈을 다른 한 자산으로 옮기는 건 **분산이 아니라 교체**예요. 위험은 그대로 남습니다.',
+        '- 100만 원을 한 번에 넣으면 고점 매수 위험이 커요. 나눠 넣는 규칙을 먼저 정하는 게 순서입니다.',
+        '',
+        '**3) 오늘 정할 것**',
+        '- 손실 한도(예: -30% = 30만 원)와 매수 근거 2가지. 이 두 개를 글로 남기지 않으면 규칙이 아니라 기분으로 사게 됩니다.'
+      ].join('\n'))
+    },
+    exec: {
+      text: demoMD([
+        '## ✅ 매수 전 체크리스트',
+        '| 항목 | 기준 | 지금 상태 |',
+        '|---|---|---|',
+        '| 잃어도 되는 돈 | 생활비·비상금 제외 | 확인 필요 |',
+        '| 손실 한도 | -30%에서 정리 | 미정 → 오늘 정하기 |',
+        '| 매수 근거 | 뉴스 1개 말고 2개 이상 | 확인 필요 |',
+        '| 비용 | 왕복 수수료 1% 이내 | 거래소 수수료 확인 |',
+        '| 기록 | 왜 샀는지 이 방에 남기기 | 이 대화가 기록 |',
+        '',
+        '## 💰 100만 원 실행안 3가지',
+        '1. **한 번에** — 단순하지만 고점 매수 위험이 가장 큼',
+        '2. **2분할 (추천)** — 50만 원 지금, 50만 원 -7% 조정 시. 평균 단가 방어',
+        '3. **적립** — 주 10만 원 × 10주. 변동성 흡수, 대신 상승장에 늦게 붙음',
+        '',
+        '```js',
+        '// 평균 단가 계산기 — 브라우저 콘솔에 붙여넣어 쓰세요',
+        'const buys = [',
+        '  { price: 128000000, krw: 500000 },',
+        '  { price: 119000000, krw: 500000 }',
+        '];',
+        'const coin = buys.reduce((s, b) => s + b.krw / b.price, 0);',
+        'const avg  = buys.reduce((s, b) => s + b.krw, 0) / coin;',
+        'console.log("평균 단가", Math.round(avg).toLocaleString(), "원");',
+        '```',
+        '',
+        '**⚠️ 확인할 점** 손절 기준을 정해도 자동 주문은 안 걸립니다. 가격 알림이라도 걸어 두세요.'
+      ].join('\n'))
+    },
+    review: '빈틈: "잃어도 되는 돈"을 확인하지 않고 2분할을 추천했어요. 100만 원이 비상금이면 1안(현금 보유)이 먼저입니다.'
+  },
+  code: {
+    user: '탭하면 숫자가 올라가는 카운터를 웹으로 만들어 줘. 새로고침해도 유지되게.',
+    strat: {
+      plan: { my_role:'기능 범위를 고정하고 실패 조건 판단', executor_task:'의존성 없는 단일 HTML 카운터 코드(저장 포함)를 완성본으로 작성', risks:['인앱 브라우저에서 localStorage 차단','범위가 늘어나 미완성'] },
+      text: demoMD([
+        '**1) 기능 정의**',
+        '- "탭하면 +1, 새로고침해도 유지되는 카운터". 파일 하나, 의존성 없음. 이걸로 고정합니다.',
+        '',
+        '**2) 범위 고정**',
+        '- 필수: +1 버튼, 초기화, localStorage 저장.',
+        '- 제외: 서버 저장, 로그인, 디자인 시스템. 한 번에 다 넣으면 아무것도 못 끝냅니다.',
+        '',
+        '**3) 리스크**',
+        '- localStorage는 같은 주소에서만 유지돼요. 카톡 인앱 브라우저처럼 저장이 막히는 환경이면 값이 안 남습니다.'
+      ].join('\n'))
+    },
+    exec: {
+      text: demoMD([
+        '완성본입니다. `counter.html`로 저장해서 열면 바로 동작해요.',
+        '',
+        '```html',
+        '<!doctype html>',
+        '<html lang="ko"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<title>카운터</title>',
+        '<style>',
+        '  body{margin:0;height:100vh;display:grid;place-items:center;background:#0f1420;color:#fff;font-family:system-ui,sans-serif}',
+        '  .box{text-align:center}',
+        '  h1{font-size:16px;color:#9fb2cc;margin:0 0 14px}',
+        '  #n{width:130px;height:130px;border:0;border-radius:50%;font-size:46px;font-weight:900;',
+        '     background:#ffd84d;color:#231d05;cursor:pointer}',
+        '  #n:active{transform:scale(.96)}',
+        '  #r{margin-top:16px;border:0;border-radius:10px;padding:8px 14px;background:#2b3446;color:#cfe0ff;font-size:13px}',
+        '</style></head>',
+        '<body><div class="box">',
+        '  <h1>오늘 몇 번 했나요?</h1>',
+        '  <button id="n">0</button>',
+        '  <div><button id="r">초기화</button></div>',
+        '</div>',
+        '<script>',
+        '  const KEY = "my_counter_v1";',
+        '  let n = Number(localStorage.getItem(KEY) || 0);',
+        '  const btn = document.getElementById("n");',
+        '  const draw = () => btn.textContent = n;',
+        '  btn.onclick = () => { n++; localStorage.setItem(KEY, n); draw(); };',
+        '  document.getElementById("r").onclick = () => { n = 0; localStorage.setItem(KEY, 0); draw(); };',
+        '  draw();',
+        '<\/script>',
+        '</body></html>',
+        '```',
+        '',
+        '**⚠️ 확인할 점** 시크릿 모드나 인앱 브라우저에서는 저장이 초기화될 수 있어요.'
+      ].join('\n'))
+    },
+    review: '빈틈: 숫자를 손으로 여러 번 올릴 때 클릭 이벤트가 겹치면 값이 어긋날 수 있어요. 저장은 클릭마다 하고 있으니 데이터는 안전합니다.'
+  }
+};
+
+function genericDemo(text){
+  var q = String(text || '').trim().slice(0, 60) || '보내주신 요청';
+  return {
+    strat: {
+      plan: { my_role:'요청을 3단계로 쪼개고 우선순위 판단', executor_task:'바로 실행할 체크리스트와 예시 결과물 작성', risks:['범위가 넓어 결과가 얕아짐','확인되지 않은 전제'] },
+      text: demoMD([
+        '**요청 정리** — "' + q + '"',
+        '',
+        '**1) 먼저 확인할 전제**',
+        '- 목표(무엇이 되면 끝인지)와 제약(시간·예산·쓸 도구)을 한 줄씩. 이게 없으면 결과물이 예쁘기만 하고 안 써집니다.',
+        '',
+        '**2) 실행 순서**',
+        '- ① 가장 작은 동작하는 버전 ② 한 번 써 보고 불편한 곳 ③ 그 부분만 고치기. 3번을 건너뛰면 처음부터 다시 만들게 됩니다.',
+        '',
+        '**3) 리스크**',
+        '- 한 번에 많이 넣는 것. 오늘 끝낼 수 있는 단위로 자르는 게 먼저입니다.'
+      ].join('\n'))
+    },
+    exec: {
+      text: demoMD([
+        '## ✅ 바로 할 일',
+        '1. **목표 한 줄** — "이게 되면 끝"을 한 문장으로 적기',
+        '2. **가장 작은 버전** — 오늘 안에 손에 잡히는 형태로 하나만',
+        '3. **확인** — 실제로 한 번 써 보고, 불편한 곳 1개만 고치기',
+        '',
+        '```text',
+        '목표: ______________________',
+        '오늘 만들 것: ______________',
+        '안 할 것(범위 밖): _________',
+        '```',
+        '',
+        '**⚠️ 확인할 점** 이건 체험 모드 예시예요. ⚙️ 설정에 Gemini 키를 넣으면 이 자리에 실제 코드·표가 나옵니다.'
+      ].join('\n'))
+    },
+    review: '빈틈: 목표를 한 줄로 적기 전에 도구부터 고르면, 나중에 다시 만드는 일이 생깁니다.'
+  };
+}
+
+async function typeOut(msg, full, t0, signal, plan){
+  var content = null, i = 0, first = true;
+  if(plan){ msg.plan = plan; }
+  while(i < full.length){
+    if(signal && signal.aborted) throw Object.assign(new Error('aborted'), { name:'AbortError' });
+    var step = 4 + Math.floor(Math.random() * 9);
+    i = Math.min(full.length, i + step);
+    msg.text = full.slice(0, i);
+    if(msg.pending && msg.text.trim()) msg.pending = false;
+    if(first){ first = false; msg.ms = Math.round(nowMs() - t0); }
+    paint(msg);
+    await sleep(16);
+  }
+  msg.text = full;
+  msg.pending = false;
+  msg._lastPaint = 0;
+  paint(msg);
+}
+
+async function demoPipeline(userMsg, target, t0, script){
+  var sig = S.abort ? S.abort.signal : null;
+  var local = script || (DEMO[userMsg.demo] || genericDemo(userMsg.text));
+  if(target !== 'executor'){
+    var sm = addMsg('strategist', '', { pending:true });
+    await sleep(260);
+    await typeOut(sm, demoMD(local.strat.text), t0, sig, local.strat.plan);
+    saveMessages();
+    if(target === 'strategist') return;
+  }
+  if(target !== 'strategist'){
+    var em = addMsg('executor', '', { pending:true });
+    await sleep(320);
+    await typeOut(em, demoMD(local.exec.text), t0, sig);
+    saveMessages();
+    if(S.config.autoReview && target === 'auto' && local.review){
+      var rm = addMsg('strategist', '', { pending:true, kind:'review' });
+      await sleep(300);
+      await typeOut(rm, local.review, t0, sig);
+      saveMessages();
+    }
+  }
+}
+
+/* ============================================================
+   8. 대화 실행
+   ============================================================ */
+function detectMention(text){
+  if(/@전략가/.test(text)) return 'strategist';
+  if(/@실행가/.test(text)) return 'executor';
+  if(/@다들/.test(text)) return 'auto';
+  return null;
+}
+
+async function runPipeline(userMsg, target, demoKey){
+  if(S.busy) return;
+  S.busy = true;
+  S.abort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  S.lastUser = { msg: userMsg, target: target, demoKey: demoKey };
+  updateBusy();
+
+  var t0 = nowMs();
+  var live = isLive(target);
+
+  try{
+    if(live){
+      var plan = null, stratText = '';
+      if(target !== 'executor'){
+        var r = await runStrategist(userMsg, t0);
+        plan = r.plan; stratText = r.text;
+        if(target === 'strategist') return;
+      }
+      if(target !== 'strategist'){
+        var execMsg = await runExecutor(userMsg, plan, stratText, t0);
+        if(S.config.autoReview && target === 'auto' && execMsg && (execMsg.text || '').trim()){
+          await runReview(userMsg, stratText, execMsg.text, t0);
+        }
+      }
+    }else{
+      if(demoKey) userMsg.demo = demoKey;
+      await demoPipeline(userMsg, target, t0, demoKey ? DEMO[demoKey] : null);
+    }
+  }catch(e){
+    if(e && e.name === 'AbortError'){
+      addSys('⏹ 응답을 중단했어요. 이어서 하려면 다시 보내 주세요.');
+    }else{
+      var em = addMsg('system', '⚠️ ' + friendlyError(e), { retry:true });
+      em.retryTarget = { userMsg: userMsg, target: target, demoKey: demoKey };
+      em._lastPaint = 0;
+      paint(em);
+      saveMessages();
+    }
+  }finally{
+    S.busy = false;
+    S.abort = null;
+    S.messages.forEach(function(m){
+      if(m.pending){
+        m.pending = false;
+        if(!(m.text || '').trim() && !m.plan){
+          m.text = '⏹ 여기서 멈췄어요. 다시 보내면 이어서 답합니다.';
+        }
+        m._lastPaint = 0;
+        paint(m);
+      }
+    });
+    updateBusy();
+    saveMessages();
+    setTimeout(function(){ maybeSummarize(); }, 800);
+  }
+}
+
+function updateBusy(){
+  var b = $('#btnSend');
+  if(!b) return;
+  if(S.busy){
+    b.textContent = '⏹';
+    b.disabled = false;
+    b.classList.add('stop');
+    b.title = '중단';
+  }else{
+    b.textContent = '전송';
+    b.classList.remove('stop');
+    b.title = '전송';
+  }
+}
+
+async function sendMessage(text, demoKey, forcedMode){
+  if(S.busy) return;
+  text = String(text || '').trim();
+  var imgs = S.pending.slice();
+  if(!text && !imgs.length) return;
+
+  var mode = forcedMode || detectMention(text) || S.mode || 'auto';
+  var m = addMsg('user', text, { images: imgs.map(function(i){ return { dataUrl: i.dataUrl, mime: i.mime }; }) });
+  saveMessages();
+
+  S.pending = [];
+  renderPreviews();
+  var inp = $('#input');
+  inp.value = '';
+  autosize();
+  setMode('auto');
+
+  await runPipeline(m, mode, demoKey);
+}
+
+/* ============================================================
+   9. UI 배선
+   ============================================================ */
+var input = $('#input');
+
+function autosize(){
+  input.style.height = 'auto';
+  input.style.height = Math.min(120, Math.max(40, input.scrollHeight)) + 'px';
+}
+
+function setMode(mode){
+  S.mode = mode;
+  $$('#chips .chip[data-mode]').forEach(function(c){
+    c.classList.toggle('active', c.dataset.mode === mode);
+  });
+}
+
+function refreshChipReview(){
+  var c = $('#chipReview');
+  c.classList.toggle('on', !!S.config.autoReview);
+}
+
+function updateConn(){
+  var live = isLive('auto');
+  var pill = $('#connState');
+  pill.textContent = live ? '실시간 연결' : '데모';
+  pill.classList.toggle('demo', !live);
+  $('#demoBanner').classList.toggle('hidden', live);
+  refreshChipReview();
+}
+
+input.addEventListener('input', function(){ autosize(); updateSendEnabled(); });
+input.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){
+    e.preventDefault();
+    if(!S.busy) sendMessage(input.value);
+  }
+});
+function updateSendEnabled(){
+  var b = $('#btnSend');
+  if(S.busy) return;
+  b.disabled = !input.value.trim() && !S.pending.length;
+}
+
+$('#btnSend').addEventListener('click', function(){
+  if(S.busy){
+    if(S.abort) S.abort.abort();
+    return;
+  }
+  sendMessage(input.value);
+});
+
+$$('#chips .chip[data-mode]').forEach(function(c){
+  c.addEventListener('click', function(){ setMode(c.dataset.mode); });
+});
+
+$('#chipReview').addEventListener('click', function(){
+  S.config.autoReview = !S.config.autoReview;
+  saveCfg();
+  refreshChipReview();
+  $('#autoReviewCfg').checked = S.config.autoReview;
+});
+
+/* ---------- 사진 첨부 ---------- */
+function readFileAsDataURL(f){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ res(r.result); };
+    r.onerror = rej;
+    r.readAsDataURL(f);
+  });
+}
+function loadImage(src){
+  return new Promise(function(res, rej){
+    var im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = rej;
+    im.src = src;
+  });
+}
+async function fileToImage(f){
+  var dataUrl = await readFileAsDataURL(f);
+  try{
+    var img = await loadImage(dataUrl);
+    var max = 1024;
+    var scale = Math.min(1, max / Math.max(img.width, img.height));
+    if(scale === 1 && f.size < 260000) return { dataUrl: dataUrl, mime: f.type || 'image/jpeg' };
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.width * scale));
+    cv.height = Math.max(1, Math.round(img.height * scale));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    return { dataUrl: cv.toDataURL('image/jpeg', 0.82), mime: 'image/jpeg' };
+  }catch(e){
+    return { dataUrl: dataUrl, mime: f.type || 'image/jpeg' };
+  }
+}
+async function addFiles(list){
+  var arr = Array.prototype.slice.call(list || []).filter(function(f){ return /^image\//.test(f.type); }).slice(0, 4);
+  for(var i = 0; i < arr.length; i++){
+    if(S.pending.length >= 4) break;
+    var im = await fileToImage(arr[i]);
+    S.pending.push(im);
+  }
+  renderPreviews();
+  updateSendEnabled();
+}
+function renderPreviews(){
+  var box = $('#previews');
+  box.innerHTML = S.pending.map(function(p, i){
+    return '<div class="pv"><img src="' + p.dataUrl + '" alt="첨부 미리보기"><button type="button" data-rm="' + i + '" aria-label="첨부 삭제">✕</button></div>';
+  }).join('');
+  box.classList.toggle('hidden', !S.pending.length);
+}
+$('#previews').addEventListener('click', function(e){
+  var b = e.target.closest('[data-rm]');
+  if(!b) return;
+  S.pending.splice(Number(b.dataset.rm), 1);
+  renderPreviews();
+  updateSendEnabled();
+});
+$('#chipPhoto').addEventListener('click', function(){ $('#fileInput').click(); });
+$('#fileInput').addEventListener('change', function(e){
+  addFiles(e.target.files);
+  e.target.value = '';
+});
+input.addEventListener('paste', function(e){
+  var items = e.clipboardData && e.clipboardData.items;
+  if(!items) return;
+  var files = [];
+  for(var i = 0; i < items.length; i++){
+    if(items[i].kind === 'file' && /^image\//.test(items[i].type)){
+      var f = items[i].getAsFile();
+      if(f) files.push(f);
+    }
+  }
+  if(files.length){ e.preventDefault(); addFiles(files); }
+});
+
+/* ---------- 코드 복사 / 재시도 / 사진 크게 보기 ---------- */
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('.code-head .copy');
+  if(btn){
+    var code = btn.closest('.code-block').querySelector('code').textContent;
+    var done = function(){ btn.textContent = '복사됨 ✓'; btn.classList.add('ok'); setTimeout(function(){ btn.textContent = '복사'; btn.classList.remove('ok'); }, 1600); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done).catch(function(){ fallbackCopy(code); done(); });
+    }else{ fallbackCopy(code); done(); }
+    return;
+  }
+  var img = e.target.closest('.imgs img');
+  if(img){
+    $('#lightboxImg').src = img.src;
+    $('#lightbox').classList.remove('hidden');
+    return;
+  }
+});
+function fallbackCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  ta.remove();
+}
+$('#lightbox').addEventListener('click', function(){ $('#lightbox').classList.add('hidden'); $('#lightboxImg').src = ''; });
+
+chat.addEventListener('click', function(e){
+  var r = e.target.closest('.retry');
+  if(!r) return;
+  var row = r.closest('.row');
+  var id = row && row.dataset.id;
+  var m = S.messages.filter(function(x){ return x.id === id; })[0];
+  if(!m || !m.retryTarget) return;
+  var t = m.retryTarget;
+  if(S.busy) return;
+  var idx = S.messages.indexOf(m);
+  if(idx >= 0) S.messages.splice(idx, 1);
+  if(row) row.remove();
+  delete S.nodes[id];
+  saveMessages();
+  runPipeline(t.userMsg, t.target, t.demoKey);
+});
+
+/* ---------- 대화 초기화 ---------- */
+function askConfirm(title, desc, okLabel){
+  return new Promise(function(res){
+    $('#confirmTitle').textContent = title;
+    $('#confirmDesc').textContent = desc;
+    $('#confirmOk').textContent = okLabel || '지우기';
+    $('#confirmMask').classList.remove('hidden');
+    function done(v){
+      $('#confirmMask').classList.add('hidden');
+      $('#confirmOk').onclick = null;
+      $('#confirmCancel').onclick = null;
+      res(v);
+    }
+    $('#confirmOk').onclick = function(){ done(true); };
+    $('#confirmCancel').onclick = function(){ done(false); };
+  });
+}
+
+$('#btnReset').addEventListener('click', async function(){
+  if(S.busy) return;
+  var ok = await askConfirm('대화를 지울까요?', '이 방의 대화가 모두 사라집니다. API 키는 그대로 남아요.', '지우기');
+  if(!ok) return;
+  S.messages = [];
+  S.nodes = {};
+  S.summary = '';
+  S.summaryAt = 0;
+  try{ localStorage.removeItem(LS_MSG); localStorage.removeItem(LS_SUM); }catch(e){}
+  chat.innerHTML = '';
+  welcome();
+  addSys('🧹 대화를 초기화했어요.');
+});
+
+/* ---------- 설정 모달 ---------- */
+function fillModelSelect(){
+  var sel = $('#geminiModel');
+  var cur = S.config.geminiModel || 'gemini-2.5-flash';
+  var opts = GEMINI_MODELS.slice();
+  var has = opts.some(function(o){ return o[0] === cur; });
+  if(!has) opts.unshift([cur, cur]);
+  sel.innerHTML = opts.map(function(o){
+    return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>';
+  }).join('');
+  sel.value = cur;
+}
+
+function fillSettings(){
+  var c = S.config;
+  $('#geminiKey').value = c.geminiKey || '';
+  $('#openaiKey').value = c.openaiKey || '';
+  $('#openaiModel').value = c.openaiModel || 'gpt-4o-mini';
+  $('#claudeKey').value = c.claudeKey || '';
+  $('#claudeModel').value = c.claudeModel || 'claude-sonnet-4-5';
+  fillModelSelect();
+  $('#perAgent').checked = !!c.perAgent;
+  $('#perAgentBox').classList.toggle('hidden', !c.perAgent);
+  ['strategist','executor'].forEach(function(a){
+    var box = c[a] || {};
+    var sel = $('[data-a="' + a + '"][data-f="provider"]');
+    if(sel) sel.value = box.provider || 'gemini';
+    var mi = $('[data-a="' + a + '"][data-f="model"]');
+    if(mi) mi.value = box.model || '';
+    var ki = $('[data-a="' + a + '"][data-f="key"]');
+    if(ki) ki.value = box.key || '';
+  });
+  $('#autoReviewCfg').checked = !!c.autoReview;
+  $('#ctxN').value = contextN();
+  $('#ctxVal').textContent = contextN();
+  setKeyStatus('');
+}
+
+function setKeyStatus(text, cls){
+  var el = $('#keyStatus');
+  el.textContent = text || '';
+  el.className = cls || '';
+}
+
+function openSettings(){
+  fillSettings();
+  $('#modalMask').classList.remove('hidden');
+}
+function closeSettings(){
+  $('#modalMask').classList.add('hidden');
+  setKeyStatus('');
+}
+$('#btnSettings').addEventListener('click', openSettings);
+$('#bannerSetup').addEventListener('click', openSettings);
+$('#modalClose').addEventListener('click', closeSettings);
+$('#modalCancel').addEventListener('click', closeSettings);
+$('#modalMask').addEventListener('click', function(e){ if(e.target === $('#modalMask')) closeSettings(); });
+
+$('#toggleKey').addEventListener('click', function(){
+  var i = $('#geminiKey');
+  var show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  $('#toggleKey').textContent = show ? '가리기' : '보기';
+});
+
+$('#perAgent').addEventListener('change', function(){
+  $('#perAgentBox').classList.toggle('hidden', !this.checked);
+});
+
+$('#ctxN').addEventListener('input', function(){
+  $('#ctxVal').textContent = this.value;
+});
+
+$('#loadModels').addEventListener('click', async function(){
+  var key = $('#geminiKey').value.trim() || S.config.geminiKey;
+  if(!key){ setKeyStatus('먼저 Gemini API 키를 넣어 주세요.', 'bad'); return; }
+  setKeyStatus('⏳ 모델 목록을 불러오는 중…');
+  try{
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key));
+    if(!res.ok) throw await httpErr(res);
+    var j = await res.json();
+    var names = (j.models || []).filter(function(m){
+      return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0;
+    }).map(function(m){ return m.name.replace('models/', ''); })
+      .filter(function(n){ return !/embedding|aqa|imagen|veo/i.test(n); });
+    if(!names.length) throw mkErr(500, '쓸 수 있는 모델이 없습니다.');
+    var cur = $('#geminiModel').value;
+    var sel = $('#geminiModel');
+    sel.innerHTML = names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+    if(names.indexOf(cur) < 0) cur = names.find(function(n){ return /2\.5-flash$/.test(n); }) || names[0];
+    sel.value = cur;
+    setKeyStatus('✅ 모델 ' + names.length + '개를 불러왔어요. 기존 값: ' + cur, 'ok');
+  }catch(e){
+    setKeyStatus('❌ ' + friendlyError(e), 'bad');
+  }
+});
+
+$('#testKey').addEventListener('click', async function(){
+  var key = $('#geminiKey').value.trim();
+  if(!key){ setKeyStatus('키를 입력해 주세요.', 'bad'); return; }
+  var model = $('#geminiModel').value || 'gemini-2.5-flash';
+  setKeyStatus('⏳ 연결 확인 중…');
+  var t0 = nowMs();
+  try{
+    await geminiFetch({
+      key: key, model: model,
+      system: '한 단어로만 답해라.',
+      history: [{ role:'user', text:'핑' }],
+      maxTokens: 24, temperature: 0, thinkOff: /2\.5-flash/i.test(model) && !/pro/i.test(model),
+      onDelta: function(){}
+    });
+    var ms = Math.round(nowMs() - t0);
+    setKeyStatus('✅ 연결됐어요 — ' + model + ' (' + (ms / 1000).toFixed(1) + '초)', 'ok');
+  }catch(e){
+    setKeyStatus('❌ ' + friendlyError(e), 'bad');
+  }
+});
+
+$('#saveCfg').addEventListener('click', function(){
+  var hadKey = isLive('auto');
+  var c = JSON.parse(JSON.stringify(S.config));
+  c.geminiKey = $('#geminiKey').value.trim();
+  c.geminiModel = $('#geminiModel').value || 'gemini-2.5-flash';
+  c.openaiKey = $('#openaiKey').value.trim();
+  c.openaiModel = ($('#openaiModel').value || 'gpt-4o-mini').trim();
+  c.claudeKey = $('#claudeKey').value.trim();
+  c.claudeModel = ($('#claudeModel').value || 'claude-sonnet-4-5').trim();
+  c.perAgent = $('#perAgent').checked;
+  c.strategist = {
+    provider: $('[data-a="strategist"][data-f="provider"]').value,
+    model: $('[data-a="strategist"][data-f="model"]').value.trim(),
+    key: $('[data-a="strategist"][data-f="key"]').value.trim()
+  };
+  c.executor = {
+    provider: $('[data-a="executor"][data-f="provider"]').value,
+    model: $('[data-a="executor"][data-f="model"]').value.trim(),
+    key: $('[data-a="executor"][data-f="key"]').value.trim()
+  };
+  c.autoReview = $('#autoReviewCfg').checked;
+  c.contextN = Number($('#ctxN').value) || 12;
+
+  S.config = c;
+  saveCfg();
+  updateConn();
+  closeSettings();
+
+  var nowLive = isLive('auto');
+  if(!hadKey && nowLive){
+    addSys('✅ 키를 저장했어요. 이제부터 이 방에서는 진짜 AI 두 명이 실시간으로 협업합니다.');
+  }else if(hadKey && !nowLive){
+    addSys('🔑 키를 지웠어요. 체험(데모) 모드로 돌아갑니다.');
+  }else{
+    addSys('⚙️ 설정을 저장했어요.');
+  }
+});
+
+$('#wipeKeys').addEventListener('click', async function(){
+  var ok = await askConfirm('저장된 키를 모두 지울까요?', '브라우저에 저장된 Gemini·OpenAI·Claude 키가 삭제됩니다. 대화 내용은 그대로 남아요.', '키 삭제');
+  if(!ok) return;
+  S.config.geminiKey = '';
+  S.config.openaiKey = '';
+  S.config.claudeKey = '';
+  S.config.strategist.key = '';
+  S.config.executor.key = '';
+  saveCfg();
+  fillSettings();
+  updateConn();
+  addSys('🔑 저장된 API 키를 모두 지웠어요.');
+});
+
+/* ---------- 샘플 미션 ---------- */
+$$('.sample[data-sample]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var k = b.dataset.sample;
+    var d = DEMO[k];
+    if(!d) return;
+    $('#input').value = d.user;
+    sendMessage(d.user, k);
+  });
+});
+
+/* ---------- 시작 ---------- */
+function welcome(){
+  addSys('👋 민준님의 AI 팀방입니다. 메시지를 보내면 🧠 전략가가 일을 나누고 ⚡ 실행가가 바로 처리해요.');
+  addSys('🔐 API 키는 이 브라우저에만 저장됩니다. 오른쪽 위 ⚙️ 에서 무료 Gemini 키를 넣으면 실제 AI로 답합니다.');
+}
+
+function init(){
+  loadCfg();
+  loadMessages();
+  updateConn();
+  fillSettings();
+
+  if(!S.messages.length){
+    welcome();
+  }else{
+    S.messages.forEach(function(m){ chat.appendChild(buildRow(m)); });
+    scrollMaybe(true);
+  }
+  autosize();
+  updateSendEnabled();
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
