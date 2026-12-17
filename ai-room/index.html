@@ -1560,6 +1560,7 @@ async function runPipeline(userMsg, target, demoKey){
       else { m._lastPaint = 0; paint(m); }
     });
     updateBusy();
+    updateSendEnabled();
     saveMessages();
     setTimeout(function(){ maybeSummarize(); }, 800);
   }
@@ -1595,6 +1596,7 @@ async function sendMessage(text, demoKey, forcedMode){
   var inp = $('#input');
   inp.value = '';
   autosize();
+  updateSendEnabled();
   setMode('auto');
 
   await runPipeline(m, mode, demoKey);
