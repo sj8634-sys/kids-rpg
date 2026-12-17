@@ -635,6 +635,7 @@ var S = {
 
 var GEMINI_MODELS = [
   ['gemini-3.5-flash-lite', 'gemini-3.5-flash-lite · 권장 (빠름)'],
+  ['gemini-3.8-flash', 'gemini-3.8-flash · 최신'],
   ['gemini-2.5-flash', 'gemini-2.5-flash · 기존 계정용'],
   ['gemini-2.5-flash-lite', 'gemini-2.5-flash-lite · 빠름'],
   ['gemini-2.5-pro', 'gemini-2.5-pro · 똑똑하지만 느림']
@@ -943,9 +944,30 @@ async function geminiOnce(o){
   }
 }
 
+async function fetchGeminiModelNames(key){
+  var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key));
+  if(!res.ok) throw await httpErr(res);
+  var j = await res.json();
+  var names = (j.models || []).filter(function(m){
+    return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0;
+  }).map(function(m){ return m.name.replace('models/', ''); })
+    .filter(function(n){ return !/embedding|aqa|imagen|veo|tts|robotics/i.test(n); });
+  names.sort(function(a, b){
+    function score(s){
+      if(/3\.8-flash/i.test(s)) return 0;
+      if(/3\.5-flash/i.test(s)) return 1;
+      if(/flash-lite/i.test(s)) return 2;
+      if(/flash/i.test(s)) return 3;
+      return 9;
+    }
+    return score(a) - score(b);
+  });
+  return names;
+}
+
 async function geminiStream(o){
   var chain = [];
-  [o.model, 'gemini-3.5-flash-lite', 'gemini-2.5-flash'].forEach(function(m){
+  [o.model, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'].forEach(function(m){
     if(m && chain.indexOf(m) < 0) chain.push(m);
   });
   var lastErr = null;
@@ -953,13 +975,41 @@ async function geminiStream(o){
     var got = false;
     var wrapped = function(d){ got = true; o.onDelta(d); };
     try{
-      return await geminiOnce(Object.assign({}, o, { model: chain[i], onDelta: wrapped }));
+      var resText = await geminiOnce(Object.assign({}, o, { model: chain[i], onDelta: wrapped }));
+      if(chain[i] !== o.model && o.onModelResolved) o.onModelResolved(chain[i]);
+      return resText;
     }catch(e){
       lastErr = e;
       if(e.name === 'AbortError') throw e;
       if(got) throw e;
       if(e.status === 404) continue;
       throw e;
+    }
+  }
+  // Auto-discover available models from the user's key if all defaults returned 404
+  if(lastErr && lastErr.status === 404){
+    try{
+      var discovered = await fetchGeminiModelNames(o.key);
+      for(var j = 0; j < discovered.length && j < 5; j++){
+        var dm = discovered[j];
+        if(chain.indexOf(dm) >= 0) continue;
+        var got2 = false;
+        var wrapped2 = function(d){ got2 = true; o.onDelta(d); };
+        try{
+          var res2 = await geminiOnce(Object.assign({}, o, { model: dm, onDelta: wrapped2 }));
+          if(o.onModelResolved) o.onModelResolved(dm);
+          if(!S.config.perAgent && S.config.geminiModel !== dm){ S.config.geminiModel = dm; saveCfg(); }
+          return res2;
+        }catch(e2){
+          lastErr = e2;
+          if(e2.name === 'AbortError') throw e2;
+          if(got2) throw e2;
+          if(e2.status === 404) continue;
+          throw e2;
+        }
+      }
+    }catch(discErr){
+      if(discErr && discErr.status && discErr.status !== 404) throw discErr;
     }
   }
   throw lastErr || mkErr(500, 'Gemini 호출에 실패했어요.');
@@ -1910,20 +1960,14 @@ $('#loadModels').addEventListener('click', async function(){
   if(!key){ setKeyStatus('먼저 Gemini API 키를 넣어 주세요.', 'bad'); return; }
   setKeyStatus('⏳ 모델 목록을 불러오는 중…');
   try{
-    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key));
-    if(!res.ok) throw await httpErr(res);
-    var j = await res.json();
-    var names = (j.models || []).filter(function(m){
-      return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0;
-    }).map(function(m){ return m.name.replace('models/', ''); })
-      .filter(function(n){ return !/embedding|aqa|imagen|veo/i.test(n); });
+    var names = await fetchGeminiModelNames(key);
     if(!names.length) throw mkErr(500, '쓸 수 있는 모델이 없습니다.');
     var cur = $('#geminiModel').value;
     var sel = $('#geminiModel');
     sel.innerHTML = names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
-    if(names.indexOf(cur) < 0) cur = names.find(function(n){ return /2\.5-flash$/.test(n); }) || names[0];
+    if(names.indexOf(cur) < 0) cur = names[0];
     sel.value = cur;
-    setKeyStatus('✅ 모델 ' + names.length + '개를 불러왔어요. 기존 값: ' + cur, 'ok');
+    setKeyStatus('✅ 모델 ' + names.length + '개를 불러왔어요. 선택됨: ' + cur, 'ok');
   }catch(e){
     setKeyStatus('❌ ' + friendlyError(e), 'bad');
   }
@@ -1933,18 +1977,29 @@ $('#testKey').addEventListener('click', async function(){
   var key = $('#geminiKey').value.trim();
   if(!key){ setKeyStatus('키를 입력해 주세요.', 'bad'); return; }
   var model = $('#geminiModel').value || 'gemini-3.5-flash-lite';
+  var resolved = model;
   setKeyStatus('⏳ 연결 확인 중…');
   var t0 = nowMs();
   try{
-    await geminiFetch({
+    await geminiStream({
       key: key, model: model,
       system: '한 단어로만 답해라.',
       history: [{ role:'user', text:'핑' }],
-      maxTokens: 24, temperature: 0, thinkOff: /2\.5-flash/i.test(model) && !/pro/i.test(model),
-      onDelta: function(){}
+      maxTokens: 24, temperature: 0,
+      onDelta: function(){},
+      onModelResolved: function(m){
+        resolved = m;
+        var sel = $('#geminiModel');
+        if(![].slice.call(sel.options).some(function(op){ return op.value === m; })){
+          var opt = document.createElement('option');
+          opt.value = m; opt.textContent = m + ' · 자동 선택';
+          sel.insertBefore(opt, sel.firstChild);
+        }
+        sel.value = m;
+      }
     });
     var ms = Math.round(nowMs() - t0);
-    setKeyStatus('✅ 연결됐어요 — ' + model + ' (' + (ms / 1000).toFixed(1) + '초)', 'ok');
+    setKeyStatus('✅ 연결됐어요 — ' + resolved + ' (' + (ms / 1000).toFixed(1) + '초)', 'ok');
   }catch(e){
     setKeyStatus('❌ ' + friendlyError(e), 'bad');
   }
