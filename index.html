@@ -618,6 +618,50 @@
       .car-tabs { gap: 8px; }
       .ctab { font-size: 13px; padding: 9px 2px; }
     }
+
+    /* ---------- v11: zone bar + world map + English tools + monster stats ---------- */
+    .zonebar { display: flex; align-items: center; gap: 5px; }
+    .znow { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--card); border: 2px solid #22c55e; border-radius: 12px; padding: 7px 10px; font-family: 'Jua', sans-serif; font-size: 13px; color: var(--text); cursor: pointer; min-height: 44px; }
+    .znow b { font-size: 18px; font-weight: 400; line-height: 1; }
+    .znow-name { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .znow-num { font-size: 11px; color: #15803d; background: #dcfce7; border-radius: 999px; padding: 2px 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    @media (prefers-color-scheme: dark) { .znow-num { color: #bbf7d0; background: rgba(34,197,94,.22); } }
+    .znav, .zmap-btn { flex: 0 0 auto; min-height: 44px; background: var(--card); border: 2px solid var(--line); border-radius: 11px; padding: 6px 9px; font-family: 'Jua', sans-serif; font-size: 13px; color: var(--text); cursor: pointer; white-space: nowrap; }
+    .znav { min-width: 42px; padding: 6px 6px; }
+    .znav:disabled { opacity: .4; }
+    .zmap-btn { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-d); }
+    .map-sheet { gap: 8px; }
+    .map-progress { font-family: 'Jua', sans-serif; font-size: 12.5px; color: var(--good); background: var(--good-soft); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+    .map-now { font-family: 'Jua', sans-serif; font-size: 13px; color: var(--accent-d); background: var(--accent-soft); border-radius: 11px; padding: 7px 10px; line-height: 1.35; }
+    .map-search { flex: 0 0 auto; }
+    .map-chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .chapbtn { background: var(--card2); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 2px; font-family: 'Jua', sans-serif; font-size: 12px; color: var(--muted); cursor: pointer; line-height: 1.2; min-height: 40px; }
+    .chapbtn.on { background: var(--accent); border-color: var(--accent-d); color: #fff; }
+    .chapbtn.has-now { box-shadow: inset 0 0 0 2px rgba(34,197,94,.65); }
+    .map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .zonecard { display: flex; align-items: center; gap: 7px; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 13px; padding: 8px; min-height: 54px; font-family: 'Jua', sans-serif; color: var(--text); cursor: pointer; min-width: 0; }
+    .zonecard:active { transform: translateY(1px); }
+    .zonecard .zc-emoji { font-size: 22px; flex: 0 0 auto; line-height: 1; }
+    .zonecard .zc-info { display: flex; flex-direction: column; min-width: 0; gap: 1px; flex: 1; overflow: hidden; }
+    .zonecard .zc-num { font-size: 10px; color: var(--muted); line-height: 1.1; }
+    .zonecard .zc-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+    .zonecard .zc-tag { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
+    .zonecard.now { border-color: #22c55e; background: #dcfce7; color: #14532d; }
+    .zonecard.now .zc-num, .zonecard.now .zc-tag { color: #15803d; }
+    .zonecard.cleared .zc-tag { color: var(--gold); }
+    .zonecard.locked { opacity: .55; }
+    @media (prefers-color-scheme: dark) { .zonecard.now { background: rgba(34,197,94,.22); color: #bbf7d0; } .zonecard.now .zc-num, .zonecard.now .zc-tag { color: #86efac; } }
+    .map-empty { grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; padding: 18px 6px; }
+    .q-tools { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 5px; }
+    .q-tools .speak { margin-top: 0; min-height: 40px; }
+    .speak.en-listen { background: var(--accent); border-color: var(--accent-d); color: #fff; font-size: 15px; font-weight: 800; padding: 8px 20px; box-shadow: 0 3px 0 var(--accent-d); }
+    .speak.hintbtn { background: #fef9c3; border-color: #facc15; color: #854d0e; font-size: 12.5px; }
+    .qhint { margin-top: 7px; display: inline-block; font-family: 'Jua', sans-serif; font-size: 21px; letter-spacing: 1px; color: #1d4ed8; background: #dbeafe; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 4px 14px; }
+    @media (prefers-color-scheme: dark) { .qhint { color: #bfdbfe; background: rgba(30,64,175,.35); border-color: #1d4ed8; } }
+    .mon-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; margin-top: 1px; }
+    .mon-stats span { font-family: 'Jua', sans-serif; font-size: 10.5px; line-height: 1.25; color: #7c2d12; background: rgba(255,255,255,.82); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+    .monbar-wrap { width: 140px; }
+    @media (min-width: 640px) { .map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .map-chapters { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
   </style>
 </head>
 <body>
@@ -656,7 +700,7 @@
       </div>
     </div>
 
-    <div class="zones" id="zoneRow"></div>
+    <div class="zonebar" id="zoneRow"></div>
 
     <div class="field-shell">
       <canvas id="field"></canvas>
@@ -692,6 +736,7 @@
           <div class="mon-name" id="battleMonName">아기 슬라임</div>
           <div class="hptrack"><div class="hpfill" id="battleHpFill"></div></div>
           <div class="hptext" id="battleHpText">18 / 18</div>
+          <div class="mon-stats" id="battleMonStats"><span>⚔️ 공격력 10</span><span>🛡️ 방어력 0</span></div>
         </div>
         <div class="bxx"><canvas id="battleMonCv" width="212" height="256"></canvas></div>
         <div class="dmg" id="battleDmg">-8!</div>
@@ -707,7 +752,11 @@
           <canvas id="qClock" class="qclock hidden" width="272" height="272"></canvas>
           <div class="qprompt" id="qPrompt">사과</div>
           <div class="qvisual" id="qVisual">첫 글자는 무엇일까요?</div>
-          <button class="speak" id="qSpeak" type="button">🔈 문제 읽어주기</button>
+          <div class="q-tools">
+            <button class="speak" id="qSpeak" type="button">🔈 문제 읽어주기</button>
+            <button class="speak hintbtn hidden" id="qHintBtn" type="button">💡 단어 힌트 보기</button>
+          </div>
+          <div class="qhint hidden" id="qHintText"></div>
         </div>
         <div class="choices" id="choices" style="margin-top:8px"></div>
         <div class="fb" id="battleFb">정답을 눌러 몬스터를 물리치자!</div>
@@ -853,6 +902,21 @@
       </div>
       <div class="car-tabs" id="carTabs"></div>
       <div class="car-grid" id="carPartsGrid"></div>
+    </div>
+  </div>
+
+  <!-- ============ WORLD MAP (v11: 64개 사냥터) ============ -->
+  <div class="veil" id="veilMap">
+    <div class="sheet map-sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">🗺️ 월드맵</div>
+        <span class="map-progress" id="mapProgress">정복 0/63</span>
+        <button class="xbtn" id="mapClose" type="button">✕</button>
+      </div>
+      <div class="map-now" id="mapNow">📍 현재 위치: 🏡 시작 마을</div>
+      <input class="txtin map-search" id="mapSearch" type="search" placeholder="🔍 맵 이름으로 찾기" autocomplete="off" />
+      <div class="map-chapters" id="mapChapters"></div>
+      <div class="map-grid" id="mapGrid"></div>
     </div>
   </div>
 
@@ -1187,8 +1251,531 @@
         { id: 'space_jelly', name: '우주 해파리', hp: 760, gold: 356, exp: 660 }
       ],
       boss: { id: 'galaxy_dragon', name: '은하의 별룡', hp: 1360, gold: 3000, exp: 2700, boss: true }
+    },
+    {
+      id: 'meadow', name: '별빛 초원', emoji: '🌠', need: 'star', hit: 60,
+      ground: '#bfe8cf', ground2: '#aeddbd', art: 'meadow',
+      monsters: [
+        { id: 'meadow_1', name: '별가루 슬라임', hp: 686, gold: 325, exp: 629, art: { kind: 'slime', c: '#c4b5fd', d: '#8b5cf6' } },
+        { id: 'meadow_2', name: '별빛 나방', hp: 729, gold: 349, exp: 662, art: { kind: 'bug', c: '#f9a8d4', d: '#db2777' } },
+        { id: 'meadow_3', name: '별풀 양', hp: 788, gold: 374, exp: 695, art: { kind: 'sheep', c: '#fef3c7', d: '#fbbf24' } }
+      ],
+      boss: { id: 'meadow_boss', name: '별빛 유니콘', hp: 1386, gold: 3072, exp: 2911, boss: true, art: { kind: 'griffin', c: '#fde68a', d: '#f59e0b', crown: true, big: true } }
+    },
+    {
+      id: 'rainbow', name: '무지개 다리', emoji: '🌈', need: 'meadow', hit: 65,
+      ground: '#fde7f3', ground2: '#fbd5e8', art: 'rainbow',
+      monsters: [
+        { id: 'rainbow_1', name: '빨간 물방울', hp: 714, gold: 338, exp: 655, art: { kind: 'slime', c: '#f87171', d: '#dc2626' } },
+        { id: 'rainbow_2', name: '노란 구름양', hp: 760, gold: 364, exp: 689, art: { kind: 'sheep', c: '#fef9c3', d: '#facc15' } },
+        { id: 'rainbow_3', name: '파란 무지개새', hp: 821, gold: 389, exp: 724, art: { kind: 'bird', c: '#7dd3fc', d: '#0284c7' } }
+      ],
+      boss: { id: 'rainbow_boss', name: '무지개 수호룡', hp: 1444, gold: 3201, exp: 3034, boss: true, art: { kind: 'dragon', c: '#f472b6', d: '#7c3aed', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'crystal', name: '수정 동굴', emoji: '💎', need: 'rainbow', hit: 70,
+      ground: '#3b3a5c', ground2: '#343350', art: 'crystal',
+      monsters: [
+        { id: 'crystal_1', name: '수정 박쥐', hp: 744, gold: 352, exp: 682, art: { kind: 'bat', c: '#a5f3fc', d: '#0e7490' } },
+        { id: 'crystal_2', name: '보석 골렘', hp: 792, gold: 379, exp: 718, art: { kind: 'golem', c: '#8b5cf6', d: '#c4b5fd' } },
+        { id: 'crystal_3', name: '결정 거미', hp: 855, gold: 406, exp: 754, art: { kind: 'spider', c: '#67e8f9', d: '#155e75' } }
+      ],
+      boss: { id: 'crystal_boss', name: '다이아몬드 드래곤', hp: 1505, gold: 3335, exp: 3161, boss: true, art: { kind: 'dragon', c: '#e0f2fe', d: '#38bdf8', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'dino', name: '공룡 계곡', emoji: '🦖', need: 'crystal', hit: 75,
+      ground: '#a7d38a', ground2: '#98c67c', art: 'dino',
+      monsters: [
+        { id: 'dino_1', name: '아기 랩터', hp: 776, gold: 367, exp: 711, art: { kind: 'lizard', c: '#4ade80', d: '#15803d' } },
+        { id: 'dino_2', name: '알 도둑 슬라임', hp: 825, gold: 395, exp: 749, art: { kind: 'slime', c: '#fde68a', d: '#ca8a04' } },
+        { id: 'dino_3', name: '아기 브라키오', hp: 891, gold: 423, exp: 786, art: { kind: 'dragon', c: '#34d399', d: '#059669', horn: '#fde047' } }
+      ],
+      boss: { id: 'dino_boss', name: '티라노사우루스', hp: 1568, gold: 3475, exp: 3294, boss: true, art: { kind: 'dragon', c: '#16a34a', d: '#14532d', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'fairyforest', name: '요정의 숲', emoji: '🧚', need: 'dino', hit: 80,
+      ground: '#b7e4a8', ground2: '#a6d996', art: 'forest',
+      monsters: [
+        { id: 'fairyforest_1', name: '꽃가루 슬라임', hp: 808, gold: 383, exp: 741, art: { kind: 'slime', c: '#fbcfe8', d: '#f472b6' } },
+        { id: 'fairyforest_2', name: '요정 박쥐', hp: 860, gold: 412, exp: 780, art: { kind: 'bat', c: '#c4b5fd', d: '#8b5cf6' } },
+        { id: 'fairyforest_3', name: '숲의 버섯몬', hp: 929, gold: 440, exp: 819, art: { kind: 'shroom', c: '#fb923c', d: '#c2410c' } }
+      ],
+      boss: { id: 'fairyforest_boss', name: '요정 여왕', hp: 1634, gold: 3621, exp: 3432, boss: true, art: { kind: 'icequeen', c: '#fbcfe8', d: '#be185d', crown: true, big: true } }
+    },
+    {
+      id: 'musictower', name: '음악의 탑', emoji: '🎵', need: 'fairyforest', hit: 86,
+      ground: '#ffe4c7', ground2: '#ffd6b0', art: 'music',
+      monsters: [
+        { id: 'musictower_1', name: '음표 유령', hp: 842, gold: 399, exp: 772, art: { kind: 'ghost', c: '#fde68a', d: '#f59e0b' } },
+        { id: 'musictower_2', name: '드럼 로봇', hp: 896, gold: 429, exp: 813, art: { kind: 'robot', c: '#fca5a5', d: '#b91c1c' } },
+        { id: 'musictower_3', name: '트럼펫 새', hp: 968, gold: 459, exp: 853, art: { kind: 'bird', c: '#fde047', d: '#ca8a04' } }
+      ],
+      boss: { id: 'musictower_boss', name: '하모니 드래곤', hp: 1702, gold: 3773, exp: 3576, boss: true, art: { kind: 'dragon', c: '#f472b6', d: '#7c3aed', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'cloudmaze', name: '구름 미로', emoji: '☁️', need: 'musictower', hit: 91,
+      ground: '#d6ecff', ground2: '#c4e2fb', art: 'cloud',
+      monsters: [
+        { id: 'cloudmaze_1', name: '구름 슬라임', hp: 878, gold: 416, exp: 805, art: { kind: 'slime', c: '#e0f2fe', d: '#7dd3fc' } },
+        { id: 'cloudmaze_2', name: '안개 박쥐', hp: 934, gold: 447, exp: 847, art: { kind: 'bat', c: '#cbd5e1', d: '#64748b' } },
+        { id: 'cloudmaze_3', name: '바람새', hp: 1008, gold: 478, exp: 889, art: { kind: 'bird', c: '#bae6fd', d: '#0ea5e9' } }
+      ],
+      boss: { id: 'cloudmaze_boss', name: '천둥 구름왕', hp: 1774, gold: 3932, exp: 3726, boss: true, art: { kind: 'whirl', c: '#bae6fd', d: '#0284c7', crown: true, big: true } }
+    },
+    {
+      id: 'thunderhill', name: '번개 언덕', emoji: '⚡', need: 'cloudmaze', hit: 97,
+      ground: '#5b5f7a', ground2: '#50546e', art: 'storm',
+      monsters: [
+        { id: 'thunderhill_1', name: '번개 쥐', hp: 914, gold: 433, exp: 838, art: { kind: 'bug', c: '#fde047', d: '#ca8a04' } },
+        { id: 'thunderhill_2', name: '천둥 새', hp: 973, gold: 466, exp: 883, art: { kind: 'bird', c: '#fde047', d: '#eab308' } },
+        { id: 'thunderhill_3', name: '구름 골렘', hp: 1051, gold: 498, exp: 927, art: { kind: 'golem', c: '#94a3b8', d: '#475569' } }
+      ],
+      boss: { id: 'thunderhill_boss', name: '폭풍의 제왕', hp: 1848, gold: 4097, exp: 3883, boss: true, art: { kind: 'griffin', c: '#fbbf24', d: '#1d4ed8', crown: true, big: true } }
+    },
+    {
+      id: 'icelake', name: '얼음 호수', emoji: '🧊', need: 'thunderhill', hit: 102,
+      ground: '#c9e8f5', ground2: '#b6dcec', art: 'ice',
+      monsters: [
+        { id: 'icelake_1', name: '얼음 물고기', hp: 953, gold: 451, exp: 874, art: { kind: 'shark', c: '#7dd3fc', d: '#0369a1' } },
+        { id: 'icelake_2', name: '눈사람 병사', hp: 1014, gold: 485, exp: 920, art: { kind: 'snowman', c: '#f8fafc', d: '#93c5fd' } },
+        { id: 'icelake_3', name: '서리 정령', hp: 1095, gold: 519, exp: 966, art: { kind: 'ghost', c: '#bae6fd', d: '#38bdf8' } }
+      ],
+      boss: { id: 'icelake_boss', name: '얼음 호수 괴물', hp: 1926, gold: 4269, exp: 4046, boss: true, art: { kind: 'octo', c: '#7dd3fc', d: '#1d4ed8', crown: true, big: true } }
+    },
+    {
+      id: 'sandbeach', name: '모래성 해변', emoji: '🏖️', need: 'icelake', hit: 108,
+      ground: '#fde8c4', ground2: '#fbdba9', art: 'beach',
+      monsters: [
+        { id: 'sandbeach_1', name: '모래 게', hp: 993, gold: 470, exp: 910, art: { kind: 'bug', c: '#f87171', d: '#b91c1c' } },
+        { id: 'sandbeach_2', name: '조개 요정', hp: 1056, gold: 506, exp: 958, art: { kind: 'slime', c: '#fbcfe8', d: '#f472b6' } },
+        { id: 'sandbeach_3', name: '갈매기', hp: 1141, gold: 541, exp: 1006, art: { kind: 'bird', c: '#f8fafc', d: '#64748b' } }
+      ],
+      boss: { id: 'sandbeach_boss', name: '모래성 거인', hp: 2007, gold: 4448, exp: 4216, boss: true, art: { kind: 'golem', c: '#fcd34d', d: '#b45309', crown: true, big: true } }
+    },
+    {
+      id: 'pirateship', name: '해적의 섬', emoji: '🏴‍☠️', need: 'sandbeach', hit: 113,
+      ground: '#e9d5a9', ground2: '#dcc590', art: 'beach',
+      monsters: [
+        { id: 'pirateship_1', name: '해적 앵무새', hp: 1035, gold: 490, exp: 949, art: { kind: 'bird', c: '#ef4444', d: '#7f1d1d' } },
+        { id: 'pirateship_2', name: '바다뱀', hp: 1101, gold: 527, exp: 998, art: { kind: 'lizard', c: '#22d3ee', d: '#0e7490' } },
+        { id: 'pirateship_3', name: '유령 선원', hp: 1189, gold: 564, exp: 1048, art: { kind: 'ghost', c: '#e2e8f0', d: '#64748b' } }
+      ],
+      boss: { id: 'pirateship_boss', name: '해적 대장 문어', hp: 2091, gold: 4635, exp: 4393, boss: true, art: { kind: 'octo', c: '#f97316', d: '#7c2d12', crown: true, big: true } }
+    },
+    {
+      id: 'coralreef', name: '산호초 바다', emoji: '🪸', need: 'pirateship', hit: 119,
+      ground: '#1f6f8f', ground2: '#1a6180', art: 'coral',
+      monsters: [
+        { id: 'coralreef_1', name: '아기 문어', hp: 1078, gold: 510, exp: 988, art: { kind: 'octo', c: '#f472b6', d: '#be185d' } },
+        { id: 'coralreef_2', name: '산호 해파리', hp: 1147, gold: 549, exp: 1040, art: { kind: 'jelly', c: '#f9a8d4', d: '#be185d' } },
+        { id: 'coralreef_3', name: '무지개 물고기', hp: 1239, gold: 587, exp: 1092, art: { kind: 'shark', c: '#38bdf8', d: '#0369a1' } }
+      ],
+      boss: { id: 'coralreef_boss', name: '산호 수호자', hp: 2179, gold: 4830, exp: 4578, boss: true, art: { kind: 'octo', c: '#fb7185', d: '#881337', crown: true, big: true } }
+    },
+    {
+      id: 'mermaid', name: '인어의 궁전', emoji: '🧜‍♀️', need: 'coralreef', hit: 124,
+      ground: '#256d99', ground2: '#1f5f88', art: 'coral',
+      monsters: [
+        { id: 'mermaid_1', name: '인어 시녀', hp: 1123, gold: 532, exp: 1030, art: { kind: 'sphinx', c: '#7dd3fc', d: '#1d4ed8' } },
+        { id: 'mermaid_2', name: '노래 해파리', hp: 1195, gold: 572, exp: 1084, art: { kind: 'jelly', c: '#c4b5fd', d: '#6d28d9' } },
+        { id: 'mermaid_3', name: '왕관 물고기', hp: 1291, gold: 612, exp: 1138, art: { kind: 'shark', c: '#fbbf24', d: '#b45309' } }
+      ],
+      boss: { id: 'mermaid_boss', name: '인어 여왕', hp: 2271, gold: 5033, exp: 4770, boss: true, art: { kind: 'icequeen', c: '#f9a8d4', d: '#be185d', crown: true, big: true } }
+    },
+    {
+      id: 'skywhale', name: '하늘 고래 섬', emoji: '🐋', need: 'mermaid', hit: 130,
+      ground: '#cfe9ff', ground2: '#b9dcf8', art: 'cloud',
+      monsters: [
+        { id: 'skywhale_1', name: '하늘 고래', hp: 1171, gold: 554, exp: 1073, art: { kind: 'octo', c: '#93c5fd', d: '#1d4ed8' } },
+        { id: 'skywhale_2', name: '구름 참새', hp: 1245, gold: 596, exp: 1130, art: { kind: 'bird', c: '#ffffff', d: '#94a3b8' } },
+        { id: 'skywhale_3', name: '바람 정령', hp: 1345, gold: 638, exp: 1186, art: { kind: 'whirl', c: '#bae6fd', d: '#38bdf8' } }
+      ],
+      boss: { id: 'skywhale_boss', name: '하늘 고래 대왕', hp: 2366, gold: 5244, exp: 4970, boss: true, art: { kind: 'octo', c: '#60a5fa', d: '#1e3a8a', crown: true, big: true } }
+    },
+    {
+      id: 'observatory', name: '별자리 관측소', emoji: '🔭', need: 'skywhale', hit: 136,
+      ground: '#1f2248', ground2: '#1a1d3e', art: 'moon',
+      monsters: [
+        { id: 'observatory_1', name: '별자리 박쥐', hp: 1220, gold: 577, exp: 1118, art: { kind: 'bat', c: '#818cf8', d: '#3730a3' } },
+        { id: 'observatory_2', name: '망원경 로봇', hp: 1298, gold: 621, exp: 1177, art: { kind: 'robot', c: '#cbd5e1', d: '#6366f1' } },
+        { id: 'observatory_3', name: '유성 정령', hp: 1401, gold: 664, exp: 1236, art: { kind: 'whirl', c: '#fde047', d: '#f59e0b' } }
+      ],
+      boss: { id: 'observatory_boss', name: '별자리 사자', hp: 2465, gold: 5464, exp: 5179, boss: true, art: { kind: 'sphinx', c: '#c4b5fd', d: '#4c1d95', crown: true, big: true } }
+    },
+    {
+      id: 'moonland', name: '달 나라', emoji: '🌕', need: 'observatory', hit: 141,
+      ground: '#3a3a5e', ground2: '#323254', art: 'moon',
+      monsters: [
+        { id: 'moonland_1', name: '달 토끼', hp: 1271, gold: 602, exp: 1165, art: { kind: 'sheep', c: '#e2e8f0', d: '#94a3b8' } },
+        { id: 'moonland_2', name: '달 슬라임', hp: 1352, gold: 647, exp: 1226, art: { kind: 'slime', c: '#fef9c3', d: '#eab308' } },
+        { id: 'moonland_3', name: '달빛 박쥐', hp: 1460, gold: 692, exp: 1288, art: { kind: 'bat', c: '#c4b5fd', d: '#6d28d9' } }
+      ],
+      boss: { id: 'moonland_boss', name: '달의 여신', hp: 2569, gold: 5694, exp: 5396, boss: true, art: { kind: 'icequeen', c: '#fef9c3', d: '#ca8a04', crown: true, big: true } }
+    },
+    {
+      id: 'suntemple', name: '태양 신전', emoji: '☀️', need: 'moonland', hit: 147,
+      ground: '#f6d9a8', ground2: '#ecc98f', art: 'temple',
+      monsters: [
+        { id: 'suntemple_1', name: '태양 골렘', hp: 1324, gold: 627, exp: 1214, art: { kind: 'golem', c: '#fbbf24', d: '#b45309' } },
+        { id: 'suntemple_2', name: '불꽃 새', hp: 1409, gold: 674, exp: 1278, art: { kind: 'phoenix', c: '#fb923c', d: '#dc2626' } },
+        { id: 'suntemple_3', name: '햇빛 정령', hp: 1522, gold: 721, exp: 1342, art: { kind: 'whirl', c: '#fde047', d: '#f59e0b' } }
+      ],
+      boss: { id: 'suntemple_boss', name: '태양의 수호신', hp: 2677, gold: 5933, exp: 5623, boss: true, art: { kind: 'griffin', c: '#fde047', d: '#b45309', crown: true, big: true } }
+    },
+    {
+      id: 'planetport', name: '행성 정거장', emoji: '🪐', need: 'suntemple', hit: 153,
+      ground: '#2b3550', ground2: '#242e47', art: 'station',
+      monsters: [
+        { id: 'planetport_1', name: '우주 드론', hp: 1380, gold: 653, exp: 1265, art: { kind: 'drone', c: '#94a3b8', d: '#38bdf8' } },
+        { id: 'planetport_2', name: '행성 로봇', hp: 1468, gold: 703, exp: 1332, art: { kind: 'robot', c: '#cbd5e1', d: '#8b5cf6' } },
+        { id: 'planetport_3', name: '외계 벌레', hp: 1585, gold: 752, exp: 1398, art: { kind: 'bug', c: '#a3e635', d: '#3f6212' } }
+      ],
+      boss: { id: 'planetport_boss', name: '행성 수호 로봇', hp: 2789, gold: 6182, exp: 5859, boss: true, art: { kind: 'robot', c: '#64748b', d: '#22d3ee', crown: true, big: true } }
+    },
+    {
+      id: 'spacestation', name: '우주 정거장', emoji: '🛰️', need: 'planetport', hit: 159,
+      ground: '#1f2a44', ground2: '#1a243b', art: 'station',
+      monsters: [
+        { id: 'spacestation_1', name: '정거장 드론', hp: 1438, gold: 681, exp: 1318, art: { kind: 'drone', c: '#cbd5e1', d: '#f472b6' } },
+        { id: 'spacestation_2', name: '레이저 봇', hp: 1530, gold: 732, exp: 1388, art: { kind: 'robot', c: '#94a3b8', d: '#ef4444' } },
+        { id: 'spacestation_3', name: '우주 해파리', hp: 1652, gold: 783, exp: 1457, art: { kind: 'jelly', c: '#a78bfa', d: '#4c1d95' } }
+      ],
+      boss: { id: 'spacestation_boss', name: '우주 정거장 함장', hp: 2906, gold: 6442, exp: 6105, boss: true, art: { kind: 'robot', c: '#475569', d: '#22d3ee', crown: true, big: true } }
+    },
+    {
+      id: 'alienmarket', name: '외계인 시장', emoji: '👽', need: 'spacestation', hit: 164,
+      ground: '#232957', ground2: '#1e244a', art: 'star',
+      monsters: [
+        { id: 'alienmarket_1', name: '외계인', hp: 1498, gold: 709, exp: 1374, art: { kind: 'alien', c: '#4ade80', d: '#15803d' } },
+        { id: 'alienmarket_2', name: '우주 슬라임', hp: 1594, gold: 763, exp: 1446, art: { kind: 'slime', c: '#818cf8', d: '#4338ca' } },
+        { id: 'alienmarket_3', name: '별빛 박쥐', hp: 1721, gold: 816, exp: 1518, art: { kind: 'bat', c: '#a78bfa', d: '#4c1d95' } }
+      ],
+      boss: { id: 'alienmarket_boss', name: '외계인 대장', hp: 3028, gold: 6712, exp: 6362, boss: true, art: { kind: 'alien', c: '#fde047', d: '#a16207', crown: true, big: true } }
+    },
+    {
+      id: 'meteormine', name: '유성 광산', emoji: '☄️', need: 'alienmarket', hit: 170,
+      ground: '#3c3150', ground2: '#352b47', art: 'crystal',
+      monsters: [
+        { id: 'meteormine_1', name: '광석 골렘', hp: 1561, gold: 739, exp: 1431, art: { kind: 'golem', c: '#64748b', d: '#f59e0b' } },
+        { id: 'meteormine_2', name: '유성 박쥐', hp: 1661, gold: 795, exp: 1507, art: { kind: 'bat', c: '#fdba74', d: '#c2410c' } },
+        { id: 'meteormine_3', name: '수정 거미', hp: 1794, gold: 850, exp: 1582, art: { kind: 'spider', c: '#f0abfc', d: '#a21caf' } }
+      ],
+      boss: { id: 'meteormine_boss', name: '유성 드래곤', hp: 3156, gold: 6994, exp: 6629, boss: true, art: { kind: 'dragon', c: '#fb923c', d: '#9a3412', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'blackhole', name: '블랙홀 문', emoji: '🕳️', need: 'meteormine', hit: 176,
+      ground: '#111827', ground2: '#0d1117', art: 'star',
+      monsters: [
+        { id: 'blackhole_1', name: '어둠 슬라임', hp: 1627, gold: 770, exp: 1491, art: { kind: 'slime', c: '#4c1d95', d: '#1e1b4b' } },
+        { id: 'blackhole_2', name: '공간 박쥐', hp: 1731, gold: 828, exp: 1570, art: { kind: 'bat', c: '#6d28d9', d: '#2e1065' } },
+        { id: 'blackhole_3', name: '별먹이 골렘', hp: 1869, gold: 886, exp: 1648, art: { kind: 'golem', c: '#1e293b', d: '#7c3aed' } }
+      ],
+      boss: { id: 'blackhole_boss', name: '블랙홀의 군주', hp: 3288, gold: 7288, exp: 6907, boss: true, art: { kind: 'dragon', c: '#312e81', d: '#0f172a', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'timehall', name: '시간의 회랑', emoji: '⏳', need: 'blackhole', hit: 182,
+      ground: '#d9c9f0', ground2: '#cbb8e8', art: 'temple',
+      monsters: [
+        { id: 'timehall_1', name: '시계토끼', hp: 1695, gold: 803, exp: 1554, art: { kind: 'sheep', c: '#fef3c7', d: '#d97706' } },
+        { id: 'timehall_2', name: '모래시계 유령', hp: 1803, gold: 863, exp: 1636, art: { kind: 'ghost', c: '#e9d5ff', d: '#7c3aed' } },
+        { id: 'timehall_3', name: '태엽 로봇', hp: 1948, gold: 923, exp: 1718, art: { kind: 'robot', c: '#c4b5fd', d: '#5b21b6' } }
+      ],
+      boss: { id: 'timehall_boss', name: '시간의 수호자', hp: 3426, gold: 7594, exp: 7198, boss: true, art: { kind: 'sphinx', c: '#e9d5ff', d: '#6d28d9', crown: true, big: true } }
+    },
+    {
+      id: 'ghosthouse', name: '유령의 저택', emoji: '👻', need: 'timehall', hit: 188,
+      ground: '#3f3f5e', ground2: '#373754', art: 'ghost',
+      monsters: [
+        { id: 'ghosthouse_1', name: '유령', hp: 1766, gold: 836, exp: 1619, art: { kind: 'ghost', c: '#e2e8f0', d: '#64748b' } },
+        { id: 'ghosthouse_2', name: '저택 박쥐', hp: 1879, gold: 899, exp: 1705, art: { kind: 'bat', c: '#a78bfa', d: '#4c1d95' } },
+        { id: 'ghosthouse_3', name: '촛불 정령', hp: 2029, gold: 962, exp: 1790, art: { kind: 'whirl', c: '#fde68a', d: '#f59e0b' } }
+      ],
+      boss: { id: 'ghosthouse_boss', name: '유령 저택의 주인', hp: 3570, gold: 7913, exp: 7500, boss: true, art: { kind: 'ghost', c: '#cbd5e1', d: '#1e293b', crown: true, big: true } }
+    },
+    {
+      id: 'witchkitchen', name: '마녀의 부엌', emoji: '🧙‍♀️', need: 'ghosthouse', hit: 194,
+      ground: '#4a3b62', ground2: '#40325a', art: 'ghost',
+      monsters: [
+        { id: 'witchkitchen_1', name: '독약 슬라임', hp: 1840, gold: 871, exp: 1687, art: { kind: 'slime', c: '#86efac', d: '#15803d' } },
+        { id: 'witchkitchen_2', name: '마법 버섯', hp: 1958, gold: 937, exp: 1776, art: { kind: 'shroom', c: '#a3e635', d: '#3f6212' } },
+        { id: 'witchkitchen_3', name: '마녀 까마귀', hp: 2115, gold: 1003, exp: 1865, art: { kind: 'bird', c: '#4b5563', d: '#7c3aed' } }
+      ],
+      boss: { id: 'witchkitchen_boss', name: '마녀 여왕', hp: 3720, gold: 8246, exp: 7815, boss: true, art: { kind: 'icequeen', c: '#c4b5fd', d: '#5b21b6', crown: true, big: true } }
+    },
+    {
+      id: 'dracula', name: '드라큘라 성', emoji: '🧛', need: 'witchkitchen', hit: 199,
+      ground: '#3b2a4a', ground2: '#33243f', art: 'ghost',
+      monsters: [
+        { id: 'dracula_1', name: '아기 박쥐', hp: 1918, gold: 908, exp: 1758, art: { kind: 'bat', c: '#ef4444', d: '#7f1d1d' } },
+        { id: 'dracula_2', name: '갑옷 병사', hp: 2040, gold: 976, exp: 1851, art: { kind: 'robot', c: '#94a3b8', d: '#475569' } },
+        { id: 'dracula_3', name: '핏빛 슬라임', hp: 2203, gold: 1045, exp: 1943, art: { kind: 'slime', c: '#f87171', d: '#991b1b' } }
+      ],
+      boss: { id: 'dracula_boss', name: '드라큘라 백작', hp: 3876, gold: 8592, exp: 8143, boss: true, art: { kind: 'ghost', c: '#e11d48', d: '#4c0519', crown: true, big: true } }
+    },
+    {
+      id: 'wolfwood', name: '늑대 숲', emoji: '🐺', need: 'dracula', hit: 205,
+      ground: '#8fa9a8', ground2: '#829d9b', art: 'forest',
+      monsters: [
+        { id: 'wolfwood_1', name: '아기 늑대', hp: 1998, gold: 946, exp: 1832, art: { kind: 'lizard', c: '#94a3b8', d: '#334155' } },
+        { id: 'wolfwood_2', name: '숲의 부엉이', hp: 2126, gold: 1017, exp: 1928, art: { kind: 'bird', c: '#a16207', d: '#322006' } },
+        { id: 'wolfwood_3', name: '가시덤불 슬라임', hp: 2296, gold: 1089, exp: 2025, art: { kind: 'slime', c: '#84cc16', d: '#3f6212' } }
+      ],
+      boss: { id: 'wolfwood_boss', name: '늑대 대왕', hp: 4039, gold: 8953, exp: 8485, boss: true, art: { kind: 'lizard', c: '#64748b', d: '#0f172a', crown: true, big: true } }
+    },
+    {
+      id: 'pumpkinroad', name: '호박 마차 길', emoji: '🎃', need: 'wolfwood', hit: 211,
+      ground: '#c98b52', ground2: '#bb7d45', art: 'pumpkin',
+      monsters: [
+        { id: 'pumpkinroad_1', name: '호박 유령', hp: 2082, gold: 986, exp: 1909, art: { kind: 'ghost', c: '#fdba74', d: '#c2410c' } },
+        { id: 'pumpkinroad_2', name: '촛불 박쥐', hp: 2215, gold: 1060, exp: 2009, art: { kind: 'bat', c: '#fbbf24', d: '#b45309' } },
+        { id: 'pumpkinroad_3', name: '마차 바퀴 골렘', hp: 2392, gold: 1134, exp: 2110, art: { kind: 'golem', c: '#b45309', d: '#78350f' } }
+      ],
+      boss: { id: 'pumpkinroad_boss', name: '호박 마차 대왕', hp: 4209, gold: 9329, exp: 8841, boss: true, art: { kind: 'pumpkin', c: '#fb923c', d: '#7c2d12', crown: true, big: true } }
+    },
+    {
+      id: 'candyfall', name: '사탕 폭포', emoji: '🍬', need: 'pumpkinroad', hit: 217,
+      ground: '#ffe0f0', ground2: '#f9cfe6', art: 'candy',
+      monsters: [
+        { id: 'candyfall_1', name: '젤리 슬라임', hp: 2170, gold: 1027, exp: 1989, art: { kind: 'slime', c: '#f9a8d4', d: '#db2777' } },
+        { id: 'candyfall_2', name: '솜사탕 양', hp: 2308, gold: 1105, exp: 2094, art: { kind: 'sheep', c: '#fce7f3', d: '#f472b6' } },
+        { id: 'candyfall_3', name: '젤리 곰', hp: 2493, gold: 1182, exp: 2199, art: { kind: 'slime', c: '#fde047', d: '#eab308' } }
+      ],
+      boss: { id: 'candyfall_boss', name: '사탕 폭포의 여왕', hp: 4385, gold: 9721, exp: 9213, boss: true, art: { kind: 'cake', c: '#f472b6', d: '#fef3c7', crown: true, big: true } }
+    },
+    {
+      id: 'chocolate', name: '초콜릿 공장', emoji: '🍫', need: 'candyfall', hit: 223,
+      ground: '#8b5a3c', ground2: '#7c4e33', art: 'candy',
+      monsters: [
+        { id: 'chocolate_1', name: '초콜릿 진저', hp: 2261, gold: 1070, exp: 2073, art: { kind: 'ginger', c: '#92400e', d: '#451a03' } },
+        { id: 'chocolate_2', name: '카카오 슬라임', hp: 2405, gold: 1151, exp: 2182, art: { kind: 'slime', c: '#a16207', d: '#3f2d0a' } },
+        { id: 'chocolate_3', name: '포장 로봇', hp: 2597, gold: 1232, exp: 2291, art: { kind: 'robot', c: '#cbd5e1', d: '#f97316' } }
+      ],
+      boss: { id: 'chocolate_boss', name: '초콜릿 대왕', hp: 4570, gold: 10129, exp: 9600, boss: true, art: { kind: 'ginger', c: '#7c2d12', d: '#fbbf24', crown: true, big: true } }
+    },
+    {
+      id: 'cookieville', name: '쿠키 마을', emoji: '🍪', need: 'chocolate', hit: 229,
+      ground: '#f3d5a5', ground2: '#e8c68f', art: 'candy',
+      monsters: [
+        { id: 'cookieville_1', name: '쿠키 병사', hp: 2356, gold: 1115, exp: 2160, art: { kind: 'ginger', c: '#d97706', d: '#7c2d12' } },
+        { id: 'cookieville_2', name: '우유 슬라임', hp: 2506, gold: 1199, exp: 2273, art: { kind: 'slime', c: '#f8fafc', d: '#cbd5e1' } },
+        { id: 'cookieville_3', name: '초코칩 박쥐', hp: 2707, gold: 1283, exp: 2387, art: { kind: 'bat', c: '#78350f', d: '#f59e0b' } }
+      ],
+      boss: { id: 'cookieville_boss', name: '쿠키 성주', hp: 4762, gold: 10554, exp: 10003, boss: true, art: { kind: 'ginger', c: '#b45309', d: '#fef3c7', crown: true, big: true } }
+    },
+    {
+      id: 'icecream', name: '아이스크림 산', emoji: '🍨', need: 'cookieville', hit: 235,
+      ground: '#fde8f5', ground2: '#fbd5ea', art: 'ice',
+      monsters: [
+        { id: 'icecream_1', name: '아이스크림 슬라임', hp: 2455, gold: 1162, exp: 2250, art: { kind: 'slime', c: '#fbcfe8', d: '#60a5fa' } },
+        { id: 'icecream_2', name: '젤라토 양', hp: 2611, gold: 1250, exp: 2369, art: { kind: 'sheep', c: '#fef3c7', d: '#f472b6' } },
+        { id: 'icecream_3', name: '콘 유령', hp: 2820, gold: 1337, exp: 2487, art: { kind: 'ghost', c: '#fcd34d', d: '#d97706' } }
+      ],
+      boss: { id: 'icecream_boss', name: '아이스크림 여왕', hp: 4962, gold: 10998, exp: 10423, boss: true, art: { kind: 'icequeen', c: '#fbcfe8', d: '#be185d', crown: true, big: true } }
+    },
+    {
+      id: 'toyland', name: '장난감 왕국', emoji: '🧸', need: 'icecream', hit: 241,
+      ground: '#ffe9b8', ground2: '#ffde9e', art: 'toy',
+      monsters: [
+        { id: 'toyland_1', name: '곰 인형', hp: 2558, gold: 1211, exp: 2345, art: { kind: 'sheep', c: '#d6a373', d: '#8b5a2b' } },
+        { id: 'toyland_2', name: '태엽 병사', hp: 2721, gold: 1302, exp: 2468, art: { kind: 'robot', c: '#fbbf24', d: '#b45309' } },
+        { id: 'toyland_3', name: '블록 골렘', hp: 2939, gold: 1393, exp: 2592, art: { kind: 'golem', c: '#ef4444', d: '#1d4ed8' } }
+      ],
+      boss: { id: 'toyland_boss', name: '장난감 대왕', hp: 5170, gold: 11459, exp: 10861, boss: true, art: { kind: 'robot', c: '#f472b6', d: '#7c3aed', crown: true, big: true } }
+    },
+    {
+      id: 'blockcastle', name: '블록 성', emoji: '🧱', need: 'toyland', hit: 247,
+      ground: '#c7e3ff', ground2: '#b5d8fb', art: 'toy',
+      monsters: [
+        { id: 'blockcastle_1', name: '블록 슬라임', hp: 2665, gold: 1262, exp: 2443, art: { kind: 'slime', c: '#ef4444', d: '#b91c1c' } },
+        { id: 'blockcastle_2', name: '블록 로봇', hp: 2835, gold: 1357, exp: 2572, art: { kind: 'robot', c: '#fde047', d: '#1d4ed8' } },
+        { id: 'blockcastle_3', name: '장난감 박쥐', hp: 3062, gold: 1452, exp: 2701, art: { kind: 'bat', c: '#22c55e', d: '#15803d' } }
+      ],
+      boss: { id: 'blockcastle_boss', name: '블록 성의 왕', hp: 5387, gold: 11941, exp: 11317, boss: true, art: { kind: 'robot', c: '#f97316', d: '#7c2d12', crown: true, big: true } }
+    },
+    {
+      id: 'robotfactory', name: '로봇 공장', emoji: '🤖', need: 'blockcastle', hit: 253,
+      ground: '#334155', ground2: '#2b384b', art: 'station',
+      monsters: [
+        { id: 'robotfactory_1', name: '조립 로봇', hp: 2777, gold: 1315, exp: 2546, art: { kind: 'robot', c: '#94a3b8', d: '#ef4444' } },
+        { id: 'robotfactory_2', name: '용접 드론', hp: 2954, gold: 1414, exp: 2680, art: { kind: 'drone', c: '#f97316', d: '#7c2d12' } },
+        { id: 'robotfactory_3', name: '톱니 벌레', hp: 3191, gold: 1513, exp: 2814, art: { kind: 'bug', c: '#fbbf24', d: '#92400e' } }
+      ],
+      boss: { id: 'robotfactory_boss', name: '거대 조립 로봇', hp: 5613, gold: 12442, exp: 11792, boss: true, art: { kind: 'robot', c: '#475569', d: '#22d3ee', crown: true, big: true } }
+    },
+    {
+      id: 'racetrack', name: '자동차 경주장', emoji: '🏎️', need: 'robotfactory', hit: 259,
+      ground: '#3f4a5a', ground2: '#374151', art: 'race',
+      monsters: [
+        { id: 'racetrack_1', name: '오토바이 봇', hp: 2894, gold: 1370, exp: 2653, art: { kind: 'drone', c: '#ef4444', d: '#991b1b' } },
+        { id: 'racetrack_2', name: '랩카 로봇', hp: 3078, gold: 1473, exp: 2793, art: { kind: 'robot', c: '#ef4444', d: '#fbbf24' } },
+        { id: 'racetrack_3', name: '신호등 박쥐', hp: 3325, gold: 1576, exp: 2932, art: { kind: 'bat', c: '#22c55e', d: '#fbbf24' } }
+      ],
+      boss: { id: 'racetrack_boss', name: '레이싱 챔피언', hp: 5849, gold: 12965, exp: 12288, boss: true, art: { kind: 'robot', c: '#f97316', d: '#1d4ed8', crown: true, big: true } }
+    },
+    {
+      id: 'runway', name: '비행기 활주로', emoji: '✈️', need: 'racetrack', hit: 265,
+      ground: '#bcd3e8', ground2: '#acc7df', art: 'race',
+      monsters: [
+        { id: 'runway_1', name: '활주로 드론', hp: 3015, gold: 1428, exp: 2764, art: { kind: 'drone', c: '#ffffff', d: '#0ea5e9' } },
+        { id: 'runway_2', name: '하늘 제비', hp: 3208, gold: 1535, exp: 2910, art: { kind: 'bird', c: '#f8fafc', d: '#38bdf8' } },
+        { id: 'runway_3', name: '관제사 로봇', hp: 3464, gold: 1643, exp: 3055, art: { kind: 'robot', c: '#cbd5e1', d: '#0ea5e9' } }
+      ],
+      boss: { id: 'runway_boss', name: '하늘의 제왕 비행기', hp: 6095, gold: 13509, exp: 12804, boss: true, art: { kind: 'griffin', c: '#38bdf8', d: '#1d4ed8', crown: true, big: true } }
+    },
+    {
+      id: 'traintunnel', name: '기차 터널', emoji: '🚂', need: 'runway', hit: 271,
+      ground: '#5a4a3f', ground2: '#4f4036', art: 'cave',
+      monsters: [
+        { id: 'traintunnel_1', name: '증기 로봇', hp: 3142, gold: 1488, exp: 2881, art: { kind: 'robot', c: '#94a3b8', d: '#f97316' } },
+        { id: 'traintunnel_2', name: '터널 박쥐', hp: 3342, gold: 1600, exp: 3032, art: { kind: 'bat', c: '#78716c', d: '#292524' } },
+        { id: 'traintunnel_3', name: '석탄 골렘', hp: 3610, gold: 1712, exp: 3184, art: { kind: 'golem', c: '#1f2937', d: '#f97316' } }
+      ],
+      boss: { id: 'traintunnel_boss', name: '증기 기관차 괴물', hp: 6351, gold: 14077, exp: 13341, boss: true, art: { kind: 'robot', c: '#ef4444', d: '#111827', crown: true, big: true } }
+    },
+    {
+      id: 'treasure', name: '보물섬', emoji: '🗺️', need: 'traintunnel', hit: 277,
+      ground: '#f0d9a4', ground2: '#e3c98d', art: 'beach',
+      monsters: [
+        { id: 'treasure_1', name: '보물 상자 유령', hp: 3274, gold: 1550, exp: 3002, art: { kind: 'ghost', c: '#fbbf24', d: '#b45309' } },
+        { id: 'treasure_2', name: '해적 앵무', hp: 3483, gold: 1667, exp: 3159, art: { kind: 'bird', c: '#22c55e', d: '#dc2626' } },
+        { id: 'treasure_3', name: '모래 골렘', hp: 3762, gold: 1783, exp: 3317, art: { kind: 'golem', c: '#eab308', d: '#a16207' } }
+      ],
+      boss: { id: 'treasure_boss', name: '황금 해적룡', hp: 6617, gold: 14668, exp: 13902, boss: true, art: { kind: 'dragon', c: '#fbbf24', d: '#92400e', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'golddesert', name: '황금 사막', emoji: '🏜️', need: 'treasure', hit: 283,
+      ground: '#f2d38a', ground2: '#e6c477', art: 'desert',
+      monsters: [
+        { id: 'golddesert_1', name: '황금 전갈', hp: 3411, gold: 1615, exp: 3128, art: { kind: 'scorpion', c: '#fbbf24', d: '#92400e' } },
+        { id: 'golddesert_2', name: '모래 미라', hp: 3629, gold: 1737, exp: 3292, art: { kind: 'mummy', c: '#fde68a', d: '#a16207' } },
+        { id: 'golddesert_3', name: '사막 독수리', hp: 3919, gold: 1858, exp: 3457, art: { kind: 'bird', c: '#b45309', d: '#78350f' } }
+      ],
+      boss: { id: 'golddesert_boss', name: '황금 스핑크스 왕', hp: 6895, gold: 15284, exp: 14486, boss: true, art: { kind: 'sphinx', c: '#fde047', d: '#b45309', crown: true, big: true } }
+    },
+    {
+      id: 'pyramidin', name: '피라미드 속', emoji: '✨', need: 'golddesert', hit: 289,
+      ground: '#c9a96b', ground2: '#bd9b5d', art: 'temple',
+      monsters: [
+        { id: 'pyramidin_1', name: '미라 병사', hp: 3555, gold: 1683, exp: 3259, art: { kind: 'mummy', c: '#e7d3a9', d: '#a8a29e' } },
+        { id: 'pyramidin_2', name: '파라오 박쥐', hp: 3782, gold: 1810, exp: 3430, art: { kind: 'bat', c: '#fbbf24', d: '#4c1d95' } },
+        { id: 'pyramidin_3', name: '저주 골렘', hp: 4084, gold: 1936, exp: 3602, art: { kind: 'golem', c: '#a16207', d: '#451a03' } }
+      ],
+      boss: { id: 'pyramidin_boss', name: '파라오 미라 왕', hp: 7185, gold: 15926, exp: 15094, boss: true, art: { kind: 'mummy', c: '#fde68a', d: '#92400e', crown: true, big: true } }
+    },
+    {
+      id: 'jungle', name: '정글 탐험대', emoji: '🌴', need: 'pyramidin', hit: 296,
+      ground: '#5fa85f', ground2: '#539653', art: 'dino',
+      monsters: [
+        { id: 'jungle_1', name: '독사', hp: 3704, gold: 1754, exp: 3396, art: { kind: 'lizard', c: '#22c55e', d: '#14532d' } },
+        { id: 'jungle_2', name: '정글 앵무', hp: 3940, gold: 1886, exp: 3575, art: { kind: 'bird', c: '#ef4444', d: '#fde047' } },
+        { id: 'jungle_3', name: '괴물꽃', hp: 4256, gold: 2018, exp: 3753, art: { kind: 'pumpkin', c: '#f472b6', d: '#be185d' } }
+      ],
+      boss: { id: 'jungle_boss', name: '정글의 왕', hp: 7487, gold: 16595, exp: 15728, boss: true, art: { kind: 'golem', c: '#166534', d: '#84cc16', crown: true, big: true } }
+    },
+    {
+      id: 'mushcave', name: '거대 버섯 동굴', emoji: '🍄', need: 'jungle', hit: 302,
+      ground: '#3f4d3a', ground2: '#374432', art: 'cave',
+      monsters: [
+        { id: 'mushcave_1', name: '거대 버섯몬', hp: 3860, gold: 1827, exp: 3538, art: { kind: 'shroom', c: '#f472b6', d: '#be185d' } },
+        { id: 'mushcave_2', name: '동굴 버섯몬', hp: 4106, gold: 1965, exp: 3725, art: { kind: 'shroom', c: '#38bdf8', d: '#0369a1' } },
+        { id: 'mushcave_3', name: '반딧불 박쥐', hp: 4434, gold: 2103, exp: 3911, art: { kind: 'bat', c: '#fde047', d: '#ca8a04' } }
+      ],
+      boss: { id: 'mushcave_boss', name: '버섯 여왕', hp: 7801, gold: 17292, exp: 16388, boss: true, art: { kind: 'shroom', c: '#fbbf24', d: '#b45309', crown: true, big: true } }
+    },
+    {
+      id: 'flowergarden', name: '꽃밭 정원', emoji: '🌸', need: 'mushcave', hit: 308,
+      ground: '#d8f0b0', ground2: '#cae79f', art: 'meadow',
+      monsters: [
+        { id: 'flowergarden_1', name: '꽃 요정', hp: 4022, gold: 1904, exp: 3687, art: { kind: 'ghost', c: '#fbcfe8', d: '#f472b6' } },
+        { id: 'flowergarden_2', name: '꿀벌', hp: 4278, gold: 2048, exp: 3881, art: { kind: 'bug', c: '#fde047', d: '#78350f' } },
+        { id: 'flowergarden_3', name: '꽃 버섯', hp: 4621, gold: 2191, exp: 4075, art: { kind: 'shroom', c: '#fb7185', d: '#be123c' } }
+      ],
+      boss: { id: 'flowergarden_boss', name: '꽃의 여왕', hp: 8129, gold: 18018, exp: 17077, boss: true, art: { kind: 'icequeen', c: '#f9a8d4', d: '#db2777', crown: true, big: true } }
+    },
+    {
+      id: 'butterfly', name: '나비 계곡', emoji: '🦋', need: 'flowergarden', hit: 314,
+      ground: '#e0f4ff', ground2: '#cfeafc', art: 'meadow',
+      monsters: [
+        { id: 'butterfly_1', name: '반짝 나비', hp: 4191, gold: 1984, exp: 3842, art: { kind: 'bug', c: '#c4b5fd', d: '#7c3aed' } },
+        { id: 'butterfly_2', name: '꽃가루 정령', hp: 4458, gold: 2133, exp: 4044, art: { kind: 'whirl', c: '#fbcfe8', d: '#f472b6' } },
+        { id: 'butterfly_3', name: '애벌레', hp: 4815, gold: 2283, exp: 4246, art: { kind: 'slime', c: '#86efac', d: '#15803d' } }
+      ],
+      boss: { id: 'butterfly_boss', name: '무지개 나비 여왕', hp: 8470, gold: 18775, exp: 17794, boss: true, art: { kind: 'icequeen', c: '#fde047', d: '#7c3aed', crown: true, big: true } }
+    },
+    {
+      id: 'honeytown', name: '벌꿀 마을', emoji: '🐝', need: 'butterfly', hit: 320,
+      ground: '#ffe9a8', ground2: '#f9dd90', art: 'honey',
+      monsters: [
+        { id: 'honeytown_1', name: '꿀벌', hp: 4367, gold: 2067, exp: 4003, art: { kind: 'bug', c: '#fbbf24', d: '#78350f' } },
+        { id: 'honeytown_2', name: '꿀 슬라임', hp: 4645, gold: 2223, exp: 4214, art: { kind: 'slime', c: '#f59e0b', d: '#b45309' } },
+        { id: 'honeytown_3', name: '벌집 골렘', hp: 5017, gold: 2379, exp: 4425, art: { kind: 'golem', c: '#fbbf24', d: '#92400e' } }
+      ],
+      boss: { id: 'honeytown_boss', name: '벌꿀 여왕', hp: 8826, gold: 19563, exp: 18541, boss: true, art: { kind: 'bug', c: '#f59e0b', d: '#78350f', crown: true, big: true } }
+    },
+    {
+      id: 'anthood', name: '개미 지하 왕국', emoji: '🐜', need: 'honeytown', hit: 326,
+      ground: '#6b4f3a', ground2: '#5f4633', art: 'cave',
+      monsters: [
+        { id: 'anthood_1', name: '개미 병사', hp: 4550, gold: 2154, exp: 4171, art: { kind: 'bug', c: '#b45309', d: '#451a03' } },
+        { id: 'anthood_2', name: '흙 골렘', hp: 4840, gold: 2316, exp: 4391, art: { kind: 'golem', c: '#92400e', d: '#78350f' } },
+        { id: 'anthood_3', name: '버섯 농부', hp: 5228, gold: 2479, exp: 4610, art: { kind: 'shroom', c: '#fcd34d', d: '#a16207' } }
+      ],
+      boss: { id: 'anthood_boss', name: '개미 여왕', hp: 9197, gold: 20385, exp: 19320, boss: true, art: { kind: 'bug', c: '#78350f', d: '#fbbf24', crown: true, big: true } }
+    },
+    {
+      id: 'birdfort', name: '새들의 성채', emoji: '🐦', need: 'anthood', hit: 332,
+      ground: '#c9e6f7', ground2: '#b5d8ee', art: 'cloud',
+      monsters: [
+        { id: 'birdfort_1', name: '독수리 병사', hp: 4741, gold: 2245, exp: 4347, art: { kind: 'bird', c: '#a16207', d: '#57340a' } },
+        { id: 'birdfort_2', name: '참새 정찰병', hp: 5044, gold: 2414, exp: 4575, art: { kind: 'bird', c: '#d6a373', d: '#78350f' } },
+        { id: 'birdfort_3', name: '부엉이 현자', hp: 5447, gold: 2583, exp: 4804, art: { kind: 'bird', c: '#c4b5fd', d: '#4c1d95' } }
+      ],
+      boss: { id: 'birdfort_boss', name: '하늘의 새 왕', hp: 9583, gold: 21241, exp: 20132, boss: true, art: { kind: 'griffin', c: '#38bdf8', d: '#1e3a8a', crown: true, big: true } }
+    },
+    {
+      id: 'dragontower', name: '용의 하늘성', emoji: '🐲', need: 'birdfort', hit: 339,
+      ground: '#9ec5ef', ground2: '#8ab5e0', art: 'temple',
+      monsters: [
+        { id: 'dragontower_1', name: '아기 하늘룡', hp: 4940, gold: 2339, exp: 4529, art: { kind: 'dragon', c: '#38bdf8', d: '#1d4ed8', horn: '#fde047' } },
+        { id: 'dragontower_2', name: '비룡 기사', hp: 5256, gold: 2515, exp: 4768, art: { kind: 'griffin', c: '#e2e8f0', d: '#475569' } },
+        { id: 'dragontower_3', name: '하늘 박쥐', hp: 5676, gold: 2691, exp: 5006, art: { kind: 'bat', c: '#60a5fa', d: '#1e40af' } }
+      ],
+      boss: { id: 'dragontower_boss', name: '하늘성의 용왕', hp: 9986, gold: 22133, exp: 20977, boss: true, art: { kind: 'dragon', c: '#fbbf24', d: '#b45309', horn: '#fde047', crown: true, big: true } }
+    },
+    {
+      id: 'dawn', name: '여명의 신전', emoji: '🌅', need: 'dragontower', hit: 345,
+      ground: '#f5d7c4', ground2: '#ecc7b0', art: 'temple',
+      monsters: [
+        { id: 'dawn_1', name: '여명의 수호자', hp: 5148, gold: 2437, exp: 4719, art: { kind: 'golem', c: '#fbbf24', d: '#f472b6' } },
+        { id: 'dawn_2', name: '빛의 새', hp: 5476, gold: 2621, exp: 4968, art: { kind: 'phoenix', c: '#fde047', d: '#f97316' } },
+        { id: 'dawn_3', name: '새벽 정령', hp: 5914, gold: 2804, exp: 5216, art: { kind: 'whirl', c: '#fbcfe8', d: '#f472b6' } }
+      ],
+      boss: { id: 'dawn_boss', name: '여명의 대신', hp: 10405, gold: 23063, exp: 21858, boss: true, art: { kind: 'griffin', c: '#fde047', d: '#7c3aed', crown: true, big: true } }
     }
   ];
+
+  // v11: 스테이지(존 번호)가 올라갈수록 몬스터 공격력(ATK)·방어력(DEF)이 뚜렷하게 상승한다.
+  //  - 공격력(ATK): z.hit 기준. 일반 몬스터 ×[0.92, 1.0, 1.08], 보스 ×1.35 (1번 마을 9~14 → 64번 317~466)
+  //  - 방어력(DEF): (stage-1)*3.6 + (stage-1)^1.35*0.35. 일반 ×[0.9, 1.0, 1.1], 보스 ×1.35 (0 → 425)
+  //  - stage = ZONES 0-based index (마을 0, 슬라임 들판 1, ..., 여명의 신전 63)
+  const STAGE_ATK_VAR = [0.92, 1.0, 1.08];
+  const STAGE_DEF_VAR = [0.9, 1.0, 1.1];
+  function stageDefBase(stage) {
+    const k = Math.max(0, stage - 1);
+    return Math.round(k * 3.6 + Math.pow(k, 1.35) * 0.35);
+  }
+  ZONES.forEach(function (z, zi) {
+    if (zi === 0) return;
+    const hit = z.hit || 10;
+    z.monsters.forEach(function (m, mi) {
+      m.atk = Math.round(hit * (STAGE_ATK_VAR[mi] || 1));
+      m.defense = Math.round(stageDefBase(zi) * (STAGE_DEF_VAR[mi] || 1));
+    });
+    if (z.boss) {
+      z.boss.atk = Math.round(hit * 1.35);
+      z.boss.defense = Math.round(stageDefBase(zi) * 1.35);
+    }
+  });
 
   const MONSTER_ART = {
     slime_g: { kind: 'slime', c: '#7ddb5f', d: '#43a047' },
@@ -1244,6 +1831,12 @@
     space_jelly: { kind: 'jelly', c: '#a78bfa', d: '#4c1d95' },
     galaxy_dragon: { kind: 'dragon', c: '#6366f1', d: '#312e81', horn: '#fde047', big: true, crown: true, stars: true }
   };
+  // v11: 새로 추가한 50개 사냥터 몬스터의 아트를 MONSTER_ART에 등록
+  ZONES.forEach(function (z) {
+    z.monsters.concat(z.boss ? [z.boss] : []).forEach(function (m) {
+      if (m.art && !MONSTER_ART[m.id]) MONSTER_ART[m.id] = m.art;
+    });
+  });
 
   /* ---------- costume slots ---------- */
   const SLOTS = [
@@ -9399,17 +9992,19 @@
   let profiles = [loadProfile(0), loadProfile(1), loadProfile(2)];
   let mode = localStorage.getItem('kids_rpg_mode') || 'mix';
   let parentMode = localStorage.getItem('kids_rpg_mode_parent') || 'mix';
-  // 슬롯별 문제 과목: 누나·동생은 종합/한글/숫자, 부모 모드는 종합/수학/과학/역사
+  // 슬롯별 문제 과목: 누나·동생은 종합/한글/숫자/영어, 부모 모드는 종합/수학/과학/역사/영어
   const KID_MODES = [
     { id: 'mix', label: '🌟 종합' },
     { id: 'hangul', label: '🔤 한글' },
-    { id: 'math', label: '🔢 숫자' }
+    { id: 'math', label: '🔢 숫자' },
+    { id: 'english', label: '📘 영어' }
   ];
   const PARENT_MODES = [
     { id: 'mix', label: '🌟 종합' },
     { id: 'math', label: '🧮 수학' },
     { id: 'science', label: '🔬 과학' },
-    { id: 'history', label: '🏛️ 역사' }
+    { id: 'history', label: '🏛️ 역사' },
+    { id: 'english', label: '📘 영어' }
   ];
   function isParentSlot() { return activeSlot === 2; }
   function activeMode() {
@@ -9517,6 +10112,23 @@
       u.lang = 'ko-KR';
       u.rate = 0.92;
       u.pitch = 1.12;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // v11: 영어 단어·문장 읽어주기 (en-US 음성)
+  function speakEnglish(text) {
+    if (!soundOn || !text || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US';
+      u.rate = 0.8;
+      u.pitch = 1.05;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      for (let i = 0; i < voices.length; i++) {
+        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf('en') === 0) { u.voice = voices[i]; break; }
+      }
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -9855,6 +10467,371 @@
       };
     });
     return pickFromPool(pool, p, remember);
+  }
+
+  /* ---------- v11: 영어 공부 (듣고 뜻 맞추기 · 첫소리 파닉스 · 그림 보고 단어 고르기 · 생활 영어 문장) ---------- */
+  // tier 1: 6살 동생(동물·과일·색깔·숫자·가족), tier 2: 7살 누나(+일상 사물·동작·형용사·자연), tier 3: 부모(+초등·생활 영단어)
+  const EN_WORDS = [
+    // tier 1 · 6살 동생 — 기초 (동물·과일·색깔·숫자·가족)
+    { en: "cat", ko: "고양이", emoji: "🐱", tier: 1 },
+    { en: "dog", ko: "강아지", emoji: "🐶", tier: 1 },
+    { en: "bird", ko: "새", emoji: "🐦", tier: 1 },
+    { en: "fish", ko: "물고기", emoji: "🐟", tier: 1 },
+    { en: "duck", ko: "오리", emoji: "🦆", tier: 1 },
+    { en: "pig", ko: "돼지", emoji: "🐷", tier: 1 },
+    { en: "cow", ko: "소", emoji: "🐮", tier: 1 },
+    { en: "horse", ko: "말", emoji: "🐴", tier: 1 },
+    { en: "lion", ko: "사자", emoji: "🦁", tier: 1 },
+    { en: "tiger", ko: "호랑이", emoji: "🐯", tier: 1 },
+    { en: "bear", ko: "곰", emoji: "🐻", tier: 1 },
+    { en: "rabbit", ko: "토끼", emoji: "🐰", tier: 1 },
+    { en: "monkey", ko: "원숭이", emoji: "🐵", tier: 1 },
+    { en: "elephant", ko: "코끼리", emoji: "🐘", tier: 1 },
+    { en: "apple", ko: "사과", emoji: "🍎", tier: 1 },
+    { en: "banana", ko: "바나나", emoji: "🍌", tier: 1 },
+    { en: "grape", ko: "포도", emoji: "🍇", tier: 1 },
+    { en: "strawberry", ko: "딸기", emoji: "🍓", tier: 1 },
+    { en: "orange", ko: "오렌지", emoji: "🍊", tier: 1 },
+    { en: "watermelon", ko: "수박", emoji: "🍉", tier: 1 },
+    { en: "milk", ko: "우유", emoji: "🥛", tier: 1 },
+    { en: "bread", ko: "빵", emoji: "🍞", tier: 1 },
+    { en: "egg", ko: "달걀", emoji: "🥚", tier: 1 },
+    { en: "cake", ko: "케이크", emoji: "🎂", tier: 1 },
+    { en: "red", ko: "빨간색", emoji: "🔴", tier: 1 },
+    { en: "blue", ko: "파란색", emoji: "🔵", tier: 1 },
+    { en: "yellow", ko: "노란색", emoji: "🟡", tier: 1 },
+    { en: "green", ko: "초록색", emoji: "🟢", tier: 1 },
+    { en: "purple", ko: "보라색", emoji: "🟣", tier: 1 },
+    { en: "black", ko: "검은색", emoji: "⚫", tier: 1 },
+    { en: "white", ko: "하얀색", emoji: "⚪", tier: 1 },
+    { en: "one", ko: "하나", emoji: "1️⃣", tier: 1 },
+    { en: "two", ko: "둘", emoji: "2️⃣", tier: 1 },
+    { en: "three", ko: "셋", emoji: "3️⃣", tier: 1 },
+    { en: "four", ko: "넷", emoji: "4️⃣", tier: 1 },
+    { en: "five", ko: "다섯", emoji: "5️⃣", tier: 1 },
+    { en: "mom", ko: "엄마", emoji: "👩", tier: 1 },
+    { en: "dad", ko: "아빠", emoji: "👨", tier: 1 },
+    { en: "baby", ko: "아기", emoji: "👶", tier: 1 },
+    { en: "family", ko: "가족", emoji: "👨‍👩‍👧‍👦", tier: 1 },
+    { en: "sun", ko: "해", emoji: "☀️", tier: 1 },
+    { en: "moon", ko: "달", emoji: "🌙", tier: 1 },
+    { en: "star", ko: "별", emoji: "⭐", tier: 1 },
+    { en: "car", ko: "자동차", emoji: "🚗", tier: 1 },
+    { en: "ball", ko: "공", emoji: "⚽", tier: 1 },
+    // tier 2 · 7살 누나 — 일상 사물·동작·형용사·자연
+    { en: "book", ko: "책", emoji: "📖", tier: 2 },
+    { en: "pencil", ko: "연필", emoji: "✏️", tier: 2 },
+    { en: "scissors", ko: "가위", emoji: "✂️", tier: 2 },
+    { en: "clock", ko: "시계", emoji: "⏰", tier: 2 },
+    { en: "key", ko: "열쇠", emoji: "🔑", tier: 2 },
+    { en: "door", ko: "문", emoji: "🚪", tier: 2 },
+    { en: "window", ko: "창문", emoji: "🪟", tier: 2 },
+    { en: "bed", ko: "침대", emoji: "🛏️", tier: 2 },
+    { en: "cup", ko: "컵", emoji: "🥤", tier: 2 },
+    { en: "spoon", ko: "숟가락", emoji: "🥄", tier: 2 },
+    { en: "shoes", ko: "신발", emoji: "👟", tier: 2 },
+    { en: "hat", ko: "모자", emoji: "🧢", tier: 2 },
+    { en: "socks", ko: "양말", emoji: "🧦", tier: 2 },
+    { en: "shirt", ko: "셔츠", emoji: "👕", tier: 2 },
+    { en: "umbrella", ko: "우산", emoji: "☂️", tier: 2 },
+    { en: "phone", ko: "전화기", emoji: "📱", tier: 2 },
+    { en: "computer", ko: "컴퓨터", emoji: "💻", tier: 2 },
+    { en: "bicycle", ko: "자전거", emoji: "🚲", tier: 2 },
+    { en: "bus", ko: "버스", emoji: "🚌", tier: 2 },
+    { en: "train", ko: "기차", emoji: "🚂", tier: 2 },
+    { en: "airplane", ko: "비행기", emoji: "✈️", tier: 2 },
+    { en: "boat", ko: "배", emoji: "⛵", tier: 2 },
+    { en: "tree", ko: "나무", emoji: "🌳", tier: 2 },
+    { en: "flower", ko: "꽃", emoji: "🌸", tier: 2 },
+    { en: "rain", ko: "비", emoji: "🌧️", tier: 2 },
+    { en: "snow", ko: "눈", emoji: "❄️", tier: 2 },
+    { en: "cloud", ko: "구름", emoji: "☁️", tier: 2 },
+    { en: "rainbow", ko: "무지개", emoji: "🌈", tier: 2 },
+    { en: "fire", ko: "불", emoji: "🔥", tier: 2 },
+    { en: "water", ko: "물", emoji: "💧", tier: 2 },
+    { en: "run", ko: "달리다", emoji: "🏃", tier: 2 },
+    { en: "jump", ko: "뛰다", emoji: "🤸", tier: 2 },
+    { en: "walk", ko: "걷다", emoji: "🚶", tier: 2 },
+    { en: "sleep", ko: "자다", emoji: "😴", tier: 2 },
+    { en: "eat", ko: "먹다", emoji: "🍽️", tier: 2 },
+    { en: "drink", ko: "마시다", emoji: "🧃", tier: 2 },
+    { en: "sing", ko: "노래하다", emoji: "🎤", tier: 2 },
+    { en: "dance", ko: "춤추다", emoji: "💃", tier: 2 },
+    { en: "read", ko: "읽다", emoji: "📚", tier: 2 },
+    { en: "write", ko: "쓰다", emoji: "✍️", tier: 2 },
+    { en: "draw", ko: "그리다", emoji: "🎨", tier: 2 },
+    { en: "play", ko: "놀다", emoji: "🎮", tier: 2 },
+    { en: "swim", ko: "수영하다", emoji: "🏊", tier: 2 },
+    { en: "happy", ko: "행복한", emoji: "😊", tier: 2 },
+    { en: "sad", ko: "슬픈", emoji: "😢", tier: 2 },
+    { en: "hot", ko: "뜨거운", emoji: "🥵", tier: 2 },
+    { en: "cold", ko: "차가운", emoji: "🥶", tier: 2 },
+    { en: "fast", ko: "빠른", emoji: "🏎️", tier: 2 },
+    { en: "slow", ko: "느린", emoji: "🐌", tier: 2 },
+    { en: "frog", ko: "개구리", emoji: "🐸", tier: 2 },
+    { en: "butterfly", ko: "나비", emoji: "🦋", tier: 2 },
+    { en: "turtle", ko: "거북이", emoji: "🐢", tier: 2 },
+    { en: "whale", ko: "고래", emoji: "🐳", tier: 2 },
+    { en: "dinosaur", ko: "공룡", emoji: "🦖", tier: 2 },
+    { en: "robot", ko: "로봇", emoji: "🤖", tier: 2 },
+    { en: "balloon", ko: "풍선", emoji: "🎈", tier: 2 },
+    { en: "candy", ko: "사탕", emoji: "🍬", tier: 2 },
+    { en: "ice cream", ko: "아이스크림", emoji: "🍦", tier: 2 },
+    { en: "pizza", ko: "피자", emoji: "🍕", tier: 2 },
+    { en: "cookie", ko: "쿠키", emoji: "🍪", tier: 2 },
+    // tier 3 · 부모 — 초등·생활 영단어
+    { en: "school", ko: "학교", emoji: "🏫", tier: 3 },
+    { en: "teacher", ko: "선생님", emoji: "👩‍🏫", tier: 3 },
+    { en: "student", ko: "학생", emoji: "🎒", tier: 3 },
+    { en: "library", ko: "도서관", emoji: "📚", tier: 3 },
+    { en: "hospital", ko: "병원", emoji: "🏥", tier: 3 },
+    { en: "airport", ko: "공항", emoji: "🛫", tier: 3 },
+    { en: "restaurant", ko: "식당", emoji: "🍽️", tier: 3 },
+    { en: "market", ko: "시장", emoji: "🛒", tier: 3 },
+    { en: "weather", ko: "날씨", emoji: "🌤️", tier: 3 },
+    { en: "spring", ko: "봄", emoji: "🌷", tier: 3 },
+    { en: "summer", ko: "여름", emoji: "🏖️", tier: 3 },
+    { en: "autumn", ko: "가을", emoji: "🍂", tier: 3 },
+    { en: "winter", ko: "겨울", emoji: "⛄", tier: 3 },
+    { en: "morning", ko: "아침", emoji: "🌅", tier: 3 },
+    { en: "evening", ko: "저녁", emoji: "🌆", tier: 3 },
+    { en: "night", ko: "밤", emoji: "🌃", tier: 3 },
+    { en: "breakfast", ko: "아침 식사", emoji: "🥞", tier: 3 },
+    { en: "lunch", ko: "점심", emoji: "🍱", tier: 3 },
+    { en: "dinner", ko: "저녁 식사", emoji: "🍲", tier: 3 },
+    { en: "homework", ko: "숙제", emoji: "📝", tier: 3 },
+    { en: "vacation", ko: "방학", emoji: "🧳", tier: 3 },
+    { en: "present", ko: "선물", emoji: "🎁", tier: 3 },
+    { en: "doctor", ko: "의사", emoji: "👨‍⚕️", tier: 3 },
+    { en: "nurse", ko: "간호사", emoji: "👩‍⚕️", tier: 3 },
+    { en: "farmer", ko: "농부", emoji: "👨‍🌾", tier: 3 },
+    { en: "cook", ko: "요리사", emoji: "👨‍🍳", tier: 3 },
+    { en: "police officer", ko: "경찰관", emoji: "👮", tier: 3 },
+    { en: "firefighter", ko: "소방관", emoji: "👨‍🚒", tier: 3 },
+    { en: "mountain", ko: "산", emoji: "⛰️", tier: 3 },
+    { en: "river", ko: "강", emoji: "🏞️", tier: 3 },
+    { en: "ocean", ko: "바다", emoji: "🌊", tier: 3 },
+    { en: "forest", ko: "숲", emoji: "🌲", tier: 3 },
+    { en: "island", ko: "섬", emoji: "🏝️", tier: 3 },
+    { en: "bridge", ko: "다리", emoji: "🌉", tier: 3 },
+    { en: "castle", ko: "성", emoji: "🏰", tier: 3 },
+    { en: "brave", ko: "용감한", emoji: "🦸", tier: 3 },
+    { en: "smart", ko: "똑똑한", emoji: "🧠", tier: 3 },
+    { en: "kind", ko: "친절한", emoji: "🤝", tier: 3 },
+    { en: "dangerous", ko: "위험한", emoji: "⚠️", tier: 3 },
+    { en: "delicious", ko: "맛있는", emoji: "😋", tier: 3 },
+    { en: "difficult", ko: "어려운", emoji: "😓", tier: 3 },
+    { en: "important", ko: "중요한", emoji: "❗", tier: 3 },
+    { en: "remember", ko: "기억하다", emoji: "💭", tier: 3 },
+    { en: "practice", ko: "연습하다", emoji: "🏋️", tier: 3 },
+    { en: "dictionary", ko: "사전", emoji: "📕", tier: 3 },
+    { en: "journey", ko: "여행", emoji: "🧭", tier: 3 },
+    { en: "medicine", ko: "약", emoji: "💊", tier: 3 },
+    { en: "ticket", ko: "표", emoji: "🎫", tier: 3 },
+    { en: "wallet", ko: "지갑", emoji: "👛", tier: 3 },
+    { en: "blanket", ko: "담요", emoji: "🛌", tier: 3 },
+  ];
+
+  // 생활 영어 인사·짧은 문장 (tier 1: 아주 쉬운 인사말, tier 2: 일상 문장, tier 3: 숙어·생활 문장)
+  const EN_PHRASES = [
+    { en: "Hello!", ko: "안녕하세요!", tier: 1 },
+    { en: "Hi!", ko: "안녕!", tier: 1 },
+    { en: "Bye-bye!", ko: "안녕히 가세요!", tier: 1 },
+    { en: "Thank you!", ko: "고마워요!", tier: 1 },
+    { en: "Good morning!", ko: "좋은 아침이에요!", tier: 1 },
+    { en: "Good night!", ko: "잘 자요!", tier: 1 },
+    { en: "Yes", ko: "응, 그래", tier: 1 },
+    { en: "No", ko: "아니요", tier: 1 },
+    { en: "Sorry!", ko: "미안해요!", tier: 1 },
+    { en: "I love you.", ko: "사랑해요", tier: 1 },
+    { en: "What's your name?", ko: "이름이 뭐예요?", tier: 1 },
+    { en: "Nice to meet you.", ko: "만나서 반가워요", tier: 1 },
+    { en: "I'm hungry.", ko: "배고파요", tier: 1 },
+    { en: "I'm sleepy.", ko: "졸려요", tier: 1 },
+    { en: "See you!", ko: "또 만나요!", tier: 1 },
+    { en: "Good job!", ko: "잘했어요!", tier: 1 },
+    { en: "How are you?", ko: "어떻게 지내요?", tier: 2 },
+    { en: "I'm fine.", ko: "잘 지내요", tier: 2 },
+    { en: "Excuse me.", ko: "실례합니다", tier: 2 },
+    { en: "I'm thirsty.", ko: "목말라요", tier: 2 },
+    { en: "I'm happy.", ko: "기뻐요", tier: 2 },
+    { en: "I'm sad.", ko: "슬퍼요", tier: 2 },
+    { en: "I like apples.", ko: "사과를 좋아해요", tier: 2 },
+    { en: "I don't like carrots.", ko: "당근을 싫어해요", tier: 2 },
+    { en: "Can I help you?", ko: "도와드릴까요?", tier: 2 },
+    { en: "What time is it?", ko: "몇 시예요?", tier: 2 },
+    { en: "It's sunny.", ko: "날씨가 화창해요", tier: 2 },
+    { en: "It's raining.", ko: "비가 와요", tier: 2 },
+    { en: "Let's go!", ko: "가자!", tier: 2 },
+    { en: "Good luck!", ko: "행운을 빌어요!", tier: 2 },
+    { en: "Happy birthday!", ko: "생일 축하해요!", tier: 2 },
+    { en: "Wash your hands.", ko: "손을 씻으세요", tier: 2 },
+    { en: "Brush your teeth.", ko: "이를 닦으세요", tier: 2 },
+    { en: "Be careful!", ko: "조심해요!", tier: 2 },
+    { en: "What's this?", ko: "이게 뭐예요?", tier: 2 },
+    { en: "Break a leg!", ko: "잘해 봐요!", tier: 3 },
+    { en: "Once in a blue moon.", ko: "아주 가끔", tier: 3 },
+    { en: "Piece of cake.", ko: "아주 쉬운 일", tier: 3 },
+    { en: "Hold your horses.", ko: "잠깐 기다려요", tier: 3 },
+    { en: "I'm on cloud nine.", ko: "정말 기뻐요", tier: 3 },
+    { en: "It's raining cats and dogs.", ko: "비가 억수같이 와요", tier: 3 },
+    { en: "Time flies.", ko: "시간이 빨리 가요", tier: 3 },
+    { en: "Better late than never.", ko: "늦어도 하는 게 좋아요", tier: 3 },
+    { en: "Practice makes perfect.", ko: "연습이 최고예요", tier: 3 },
+    { en: "Where there is a will, there is a way.", ko: "뜻이 있으면 길이 있어요", tier: 3 },
+    { en: "How much is it?", ko: "얼마예요?", tier: 3 },
+    { en: "Have a nice day!", ko: "좋은 하루 보내세요", tier: 3 },
+    { en: "What do you do?", ko: "무슨 일을 하세요?", tier: 3 },
+    { en: "I'm looking forward to it.", ko: "정말 기대돼요", tier: 3 },
+    { en: "It's up to you.", ko: "네가 정해", tier: 3 },
+    { en: "Take your time.", ko: "천천히 해도 돼요", tier: 3 },
+    { en: "Don't worry.", ko: "걱정하지 마세요", tier: 3 },
+    { en: "Can you help me?", ko: "도와줄 수 있나요?", tier: 3 },
+    { en: "I have a cold.", ko: "감기에 걸렸어요", tier: 3 },
+    { en: "See you later.", ko: "나중에 봐요", tier: 3 },
+  ];
+  const EN_ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
+
+  function enMinDiff(item) { return item.minDiff || (item.tier >= 3 ? 2 : 1); }
+  function enMaxTierForSlot(slot) { return slot === 1 ? 1 : (slot === 0 ? 2 : 3); }
+  function enSlotNow() { return questionSlotOverride == null ? activeSlot : questionSlotOverride; }
+  function enWordPoolFor(slot, lv) {
+    const maxTier = enMaxTierForSlot(slot);
+    return EN_WORDS.filter(function (w) { return w.tier <= maxTier && enMinDiff(w) <= lv; });
+  }
+  function enPhrasePoolFor(slot, lv) {
+    const maxTier = enMaxTierForSlot(slot);
+    return EN_PHRASES.filter(function (ph) { return ph.tier <= maxTier && enMinDiff(ph) <= lv; });
+  }
+
+  // 1) 영어 단어 듣고 뜻 맞추기 — 영단어를 en-US 음성으로 읽어 주고 한국어 뜻 4개 중 고른다.
+  function makeEnListenQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const words = enWordPoolFor(enSlotNow(), lv);
+    const pool = words.map(function (w) {
+      return {
+        qid: 'en_listen:' + w.en,
+        build: function () {
+          const others = shuffle(words.filter(function (x) { return x.ko !== w.ko; })).slice(0, 3).map(function (x) { return x.ko; });
+          return {
+            qid: 'en_listen:' + w.en,
+            pill: '🎧 영어 듣기', emoji: '🔊',
+            prompt: '잘 듣고 뜻을 골라 보세요!',
+            visual: '영어 단어를 듣고 알맞은 뜻을 골라요.',
+            speak: '영어 단어를 듣고 알맞은 뜻을 골라 보세요.',
+            enSpeak: w.en, enSpeakOnShow: true, hintWord: w.en, meaning: w.ko,
+            answer: w.ko, choices: shuffle([w.ko].concat(others))
+          };
+        }
+      };
+    });
+    return pickFromPool(pool, p, remember) || makeEnPickQuestion(p, remember);
+  }
+
+  // 2) 파닉스 · 첫소리 알파벳 맞추기 — 첫 글자가 빈칸(_ p p l e)인 단어를 듣고 알맞은 알파벳을 고른다.
+  function makeEnPhonicsQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const words = enWordPoolFor(enSlotNow(), lv).filter(function (w) {
+      return /^[a-z]+$/i.test(w.en) && w.en.length >= 3;
+    });
+    const pool = words.map(function (w) {
+      return {
+        qid: 'en_phonics:' + w.en,
+        build: function () {
+          const first = w.en.charAt(0).toLowerCase();
+          const rest = w.en.slice(1).split('').join(' ');
+          const wrong = shuffle(EN_ALPHABET.filter(function (ch) { return ch !== first; })).slice(0, 3);
+          return {
+            qid: 'en_phonics:' + w.en,
+            pill: '🔡 첫소리 파닉스', emoji: w.emoji || '🔤',
+            prompt: '_ ' + rest,
+            visual: '뜻: ' + w.ko + ' · 첫 글자 알파벳을 골라 보세요!',
+            speak: w.ko + '. 첫 글자 알파벳은 무엇일까요?',
+            enSpeak: w.en, enSpeakOnShow: true, hintWord: w.en, meaning: w.ko,
+            answer: first, choices: shuffle([first].concat(wrong))
+          };
+        }
+      };
+    });
+    return pickFromPool(pool, p, remember) || makeEnListenQuestion(p, remember);
+  }
+
+  // 3) 그림·뜻 보고 영어 단어 고르기 — 이모지 그림 + 한국어 뜻을 보고 4개 영단어 중 고른다. (정답 후 단어 읽어주기)
+  function makeEnPickQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const words = enWordPoolFor(enSlotNow(), lv).filter(function (w) { return !!w.emoji; });
+    const pool = words.map(function (w) {
+      return {
+        qid: 'en_pick:' + w.en,
+        build: function () {
+          const others = shuffle(words.filter(function (x) { return x.en !== w.en; })).slice(0, 3).map(function (x) { return x.en; });
+          return {
+            qid: 'en_pick:' + w.en,
+            pill: '🖼️ 그림 보고 영어 단어', emoji: w.emoji,
+            prompt: '영어 단어는 무엇일까요?',
+            visual: '뜻: ' + w.ko,
+            speak: w.ko + '는 영어로 무엇일까요?',
+            enSpeak: w.en, enSpeakOnShow: false, enSpeakOnCorrect: true, meaning: w.ko,
+            answer: w.en, choices: shuffle([w.en].concat(others))
+          };
+        }
+      };
+    });
+    return pickFromPool(pool, p, remember);
+  }
+
+  // 4) 생활 영어 인사·짧은 문장 듣기 — Good morning! 같은 표현을 읽어 주고 뜻을 고른다.
+  function makeEnPhraseQuestion(p, remember) {
+    p = p || getProfile();
+    const lv = clampDiff(p.diffLevel);
+    const phrases = enPhrasePoolFor(enSlotNow(), lv);
+    const pool = phrases.map(function (ph) {
+      return {
+        qid: 'en_phrase:' + ph.en,
+        build: function () {
+          const others = shuffle(phrases.filter(function (x) { return x.ko !== ph.ko; })).slice(0, 3).map(function (x) { return x.ko; });
+          return {
+            qid: 'en_phrase:' + ph.en,
+            pill: '💬 생활 영어', emoji: '💬',
+            prompt: '잘 듣고 뜻을 골라 보세요!',
+            visual: '영어 문장을 듣고 알맞은 뜻을 골라요.',
+            speak: '영어 문장을 잘 듣고 알맞은 뜻을 골라 보세요.',
+            enSpeak: ph.en, enSpeakOnShow: true, hintWord: ph.en, meaning: ph.ko,
+            answer: ph.ko, choices: shuffle([ph.ko].concat(others))
+          };
+        }
+      };
+    });
+    return pickFromPool(pool, p, remember) || makeEnListenQuestion(p, remember);
+  }
+
+  // 프로필별 영어 문제 비율
+  //  - 6살 동생(slot 1): 듣기 42% · 그림단어 36% · 파닉스 15% · 쉬운 인사말 7%
+  //  - 7살 누나(slot 0): 듣기 30% · 그림단어 24% · 파닉스 24% · 생활 문장 22%
+  //  - 부모(slot 2): 듣기 22% · 그림단어 16% · 파닉스 12% · 문장·숙어 50%
+  function makeEnglishQuestion(p, remember) {
+    p = p || getProfile();
+    const slot = enSlotNow();
+    const r = Math.random();
+    if (slot === 1) {
+      if (r < 0.42) return makeEnListenQuestion(p, remember);
+      if (r < 0.78) return makeEnPickQuestion(p, remember);
+      if (r < 0.93) return makeEnPhonicsQuestion(p, remember);
+      return makeEnPhraseQuestion(p, remember);
+    }
+    if (slot === 2) {
+      if (r < 0.22) return makeEnListenQuestion(p, remember);
+      if (r < 0.38) return makeEnPickQuestion(p, remember);
+      if (r < 0.50) return makeEnPhonicsQuestion(p, remember);
+      return makeEnPhraseQuestion(p, remember);
+    }
+    if (r < 0.30) return makeEnListenQuestion(p, remember);
+    if (r < 0.54) return makeEnPickQuestion(p, remember);
+    if (r < 0.78) return makeEnPhonicsQuestion(p, remember);
+    return makeEnPhraseQuestion(p, remember);
   }
 
   function makeBasicHangulQuestion(easy, p, remember, minLength) {
@@ -10961,12 +11938,23 @@
     const slot = questionSlotOverride == null ? activeSlot : questionSlotOverride;
     const m = activeMode();
     let q;
-    if (slot === 2) {
-      // 부모 모드: 초등 수학·과학·역사
-      q = makeParentQuestion(p, true);
+    if (m === 'english') {
+      // 영어 집중 모드 (모든 프로필)
+      q = makeEnglishQuestion(p, true);
+    } else if (slot === 2) {
+      // 부모 모드: 초등 수학·과학·역사 (+ 종합에는 영어 22%)
+      if (m === 'mix' && Math.random() < 0.22) q = makeEnglishQuestion(p, true);
+      else q = makeParentQuestion(p, true);
+    } else if (m === 'hangul') {
+      q = makeHangulQuestion(p, true);
+    } else if (m === 'math') {
+      q = makeMathQuestion(p, true);
     } else {
-      const useHangul = m === 'hangul' || (m === 'mix' && Math.random() < 0.5);
-      q = useHangul ? makeHangulQuestion(p, true) : makeMathQuestion(p, true);
+      // 아이들 종합: 한글 40% · 숫자 40% · 영어 20%
+      const r = Math.random();
+      if (r < 0.20) q = makeEnglishQuestion(p, true);
+      else if (r < 0.60) q = makeHangulQuestion(p, true);
+      else q = makeMathQuestion(p, true);
     }
     save();
     renderStatus();
@@ -11520,6 +12508,115 @@
         g.fillStyle = 'rgba(253,224,71,' + (0.4 + rand() * 0.5) + ')';
         g.fillRect(x, y, 1, 5); g.fillRect(x - 2, y + 2, 5, 1);
       }
+    } else if (z.art === 'meadow') {
+      for (let i = 0; i < 34; i++) bgFlower(g, 8 + Math.floor(rand() * (WORLD.w - 16)), 185 + Math.floor(rand() * 230), ['#f472b6', '#fbbf24', '#ffffff', '#a78bfa', '#38bdf8'][Math.floor(rand() * 5)]);
+      bgTree(g, 36, 162); bgTree(g, 324, 162);
+      bgBush(g, 110, 168); bgBush(g, 250, 168);
+      bgRock(g, 70, 438); bgRock(g, 292, 440);
+      for (let i = 0; i < 18; i++) { const x = 10 + Math.floor(rand() * (WORLD.w - 20)), y = 180 + Math.floor(rand() * 230); P(g, x, y, 2, 2, 'rgba(255,255,255,0.85)'); }
+      const decM = (cx, cy, s2, c) => { P(g, cx - 1, cy - s2, 2, s2 * 2, c); P(g, cx - s2, cy - 1, s2 * 2, 2, c); P(g, cx - 1, cy - 1, 2, 2, '#ffffff'); };
+      decM(30, 300, 5, '#fde047'); decM(330, 320, 5, '#fde047'); decM(180, 210, 4, '#fbcfe8');
+    } else if (z.art === 'rainbow') {
+      const rb2 = ['#f472b6', '#fb923c', '#fde047', '#4ade80', '#38bdf8', '#a78bfa'];
+      for (let i = 0; i < 6; i++) { g.strokeStyle = rb2[i]; g.lineWidth = 6; g.beginPath(); g.arc(180, 400, 150 - i * 7, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); }
+      bgCloudPuff(g, 40, 385, 90, 40, '#ffffff'); bgCloudPuff(g, 322, 385, 90, 40, '#ffffff');
+      bgCloudPuff(g, 60, 170, 70, 30, '#ffffff'); bgCloudPuff(g, 300, 165, 76, 32, '#fff7fb');
+      for (let i = 0; i < 16; i++) bgFlower(g, 10 + Math.floor(rand() * (WORLD.w - 20)), 300 + Math.floor(rand() * 120), rb2[Math.floor(rand() * rb2.length)]);
+      for (let i = 0; i < 14; i++) { const x = Math.floor(rand() * WORLD.w), y = 180 + Math.floor(rand() * 220); P(g, x, y, 2, 2, 'rgba(255,255,255,0.9)'); }
+    } else if (z.art === 'crystal') {
+      P(g, 0, 0, WORLD.w, 16, '#241f38');
+      bgStalagmite(g, 50, 172); bgStalagmite(g, 160, 166); bgStalagmite(g, 280, 168); bgStalagmite(g, 336, 172);
+      bgCrystal(g, 30, 300, '#7dd3fc'); bgCrystal(g, 330, 250, '#c4b5fd'); bgCrystal(g, 18, 390, '#f9a8d4'); bgCrystal(g, 344, 350, '#67e8f9');
+      bgCrystal(g, 120, 440, '#a78bfa'); bgCrystal(g, 240, 442, '#7dd3fc');
+      bgRock(g, 70, 440); bgRock(g, 296, 442);
+      for (let i = 0; i < 24; i++) { const x = Math.floor(rand() * WORLD.w), y = 175 + Math.floor(rand() * 240); P(g, x, y, 2, 2, rand() < 0.5 ? 'rgba(224,242,254,0.9)' : 'rgba(196,181,253,0.85)'); }
+    } else if (z.art === 'dino') {
+      bgTree(g, 30, 168); bgTree(g, 330, 166); bgTree(g, 14, 330); bgTree(g, 346, 380);
+      bgBigShroom(g, 80, 170); bgBigShroom(g, 290, 168);
+      bgRock(g, 60, 438); bgRock(g, 180, 440); bgRock(g, 310, 438);
+      for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(70 + i * 55, 260 + (i % 2) * 90, 10, 6, 0.3, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = '#7a4a20'; g.beginPath(); g.ellipse(250, 395, 34, 14, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff7e6'; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(236 + i * 14, 386 - (i % 2) * 4, 9, 11, 0, 0, Math.PI * 2); g.fill(); }
+    } else if (z.art === 'music') {
+      for (let i = 0; i < 5; i++) P(g, 0, 210 + i * 12, WORLD.w, 2, 'rgba(180,83,9,0.25)');
+      for (let i = 0; i < 14; i++) { const x = 16 + Math.floor(rand() * (WORLD.w - 32)), y = 186 + Math.floor(rand() * 220); P(g, x, y, 3, 14, '#7c3aed'); P(g, x + 3, y, 7, 3, '#7c3aed'); P(g, x - 3, y + 11, 8, 5, '#7c3aed'); if (i % 3 === 0) P(g, x, y, 3, 12, '#db2777'); }
+      bgServerTower(g, 46, 180, 50); bgServerTower(g, 314, 180, 50);
+      P(g, 150, 158, 60, 28, 'rgba(124,58,237,0.85)'); P(g, 156, 164, 48, 6, '#fde047'); P(g, 156, 173, 48, 6, '#f472b6');
+      bgCloudPuff(g, 60, 400, 80, 34, 'rgba(255,255,255,0.75)'); bgCloudPuff(g, 300, 410, 80, 34, 'rgba(255,255,255,0.75)');
+      for (let i = 0; i < 16; i++) bgFlower(g, 10 + Math.floor(rand() * (WORLD.w - 20)), 330 + Math.floor(rand() * 90), ['#f472b6', '#fbbf24', '#a78bfa'][Math.floor(rand() * 3)]);
+    } else if (z.art === 'storm') {
+      bgCloudPuff(g, 50, 165, 100, 42, '#cbd5e1'); bgCloudPuff(g, 180, 158, 110, 46, '#94a3b8'); bgCloudPuff(g, 320, 166, 96, 40, '#cbd5e1');
+      for (let i = 0; i < 3; i++) { const x = 70 + i * 110, y = 190; g.fillStyle = '#fde047'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y + 26); g.lineTo(x + 4, y + 26); g.lineTo(x + 12, y + 50); g.lineTo(x - 8, y + 20); g.lineTo(x + 2, y + 20); g.closePath(); g.fill(); }
+      bgDeadTree(g, 40, 172, '#334155', '#1e293b'); bgDeadTree(g, 320, 172, '#334155', '#1e293b');
+      bgRock(g, 60, 440); bgRock(g, 300, 442);
+      for (let i = 0; i < 40; i++) { const x = Math.floor(rand() * WORLD.w), y = 190 + Math.floor(rand() * 230); P(g, x, y, 1, 7, 'rgba(191,219,254,0.55)'); }
+    } else if (z.art === 'beach') {
+      g.fillStyle = '#6fd3f5'; g.fillRect(0, 150, WORLD.w, 70);
+      for (let i = 0; i < 12; i++) P(g, 10 + Math.floor(rand() * (WORLD.w - 30)), 158 + Math.floor(rand() * 52), 16, 2, 'rgba(255,255,255,0.6)');
+      for (let i = 0; i < 24; i++) { const x = Math.floor(rand() * WORLD.w), y = 230 + Math.floor(rand() * 210); P(g, x, y, 5, 2, 'rgba(180,140,70,0.35)'); }
+      g.fillStyle = '#fde047'; g.beginPath(); g.arc(300, 190, 18, 0, Math.PI * 2); g.fill();
+      P(g, 76, 322, 3, 34, '#78350f'); g.fillStyle = '#ef4444'; g.beginPath(); g.arc(78, 318, 26, Math.PI, 0); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(88, 318, 26, Math.PI * 1.5, 0); g.lineTo(88, 318); g.fill();
+      P(g, 240, 356, 46, 28, '#fcd34d'); P(g, 248, 342, 10, 14, '#fcd34d'); P(g, 268, 342, 10, 14, '#fcd34d'); P(g, 258, 334, 8, 8, '#f59e0b'); P(g, 262, 300, 2, 34, '#ef4444'); P(g, 262, 300, 14, 8, '#ef4444');
+      bgRock(g, 30, 440); bgRock(g, 332, 438);
+    } else if (z.art === 'coral') {
+      for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(125,211,252,0.10)'; g.beginPath(); g.moveTo(30 + i * 70, 150); g.lineTo(80 + i * 70, 150); g.lineTo(120 + i * 60, 430); g.lineTo(20 + i * 60, 430); g.closePath(); g.fill(); }
+      bgCoral(g, 40, 430, '#f472b6'); bgCoral(g, 322, 420, '#fb923c'); bgCoral(g, 140, 440, '#a78bfa'); bgCoral(g, 250, 438, '#fde047');
+      bgKelp(g, 24, 430, 56); bgKelp(g, 62, 440, 40); bgKelp(g, 336, 440, 60); bgKelp(g, 300, 436, 44); bgKelp(g, 180, 442, 36);
+      for (let i = 0; i < 24; i++) { const x = 10 + Math.floor(rand() * (WORLD.w - 20)), y = 180 + Math.floor(rand() * 220), r = 2 + Math.floor(rand() * 4); g.strokeStyle = 'rgba(186,230,253,0.55)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); }
+      P(g, 0, 330, WORLD.w, 4, 'rgba(125,211,252,0.25)');
+    } else if (z.art === 'moon') {
+      bgStarField(g, rand, 150, WORLD.h);
+      bgPlanet(g, 300, 200, 24, '#60a5fa', '#22c55e');
+      g.fillStyle = '#e2e8f0'; g.beginPath(); g.arc(60, 190, 20, 0, Math.PI * 2); g.fill(); g.fillStyle = '#cbd5e1'; g.beginPath(); g.arc(66, 196, 16, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 8; i++) { const x = 20 + Math.floor(rand() * (WORLD.w - 40)), y = 230 + Math.floor(rand() * 190), r = 4 + Math.floor(rand() * 8); g.fillStyle = 'rgba(148,163,184,0.4)'; g.beginPath(); g.ellipse(x, y, r * 1.6, r * 0.7, 0, 0, Math.PI * 2); g.fill(); }
+      for (let i = 0; i < 18; i++) { const x = Math.floor(rand() * WORLD.w), y = 180 + Math.floor(rand() * 240); P(g, x, y, 2, 2, 'rgba(253,224,71,0.85)'); }
+    } else if (z.art === 'station') {
+      for (let x = 0; x <= WORLD.w; x += 60) P(g, x, 150, 2, WORLD.h - 150, 'rgba(148,163,184,0.25)');
+      for (let y = 156; y < WORLD.h; y += 60) P(g, 0, y, WORLD.w, 2, 'rgba(148,163,184,0.22)');
+      P(g, 118, 168, 124, 46, '#0b1220'); P(g, 118, 168, 124, 3, '#38bdf8'); P(g, 118, 211, 124, 3, '#38bdf8');
+      for (let i = 0; i < 10; i++) P(g, 126 + Math.floor(rand() * 100), 176 + Math.floor(rand() * 30), 2, 2, '#e0e7ff');
+      bgPlanet(g, 200, 192, 9, '#f472b6', '#be185d');
+      bgServerTower(g, 40, 190, 56); bgServerTower(g, 320, 190, 56);
+      P(g, 46, 420, 268, 6, '#475569'); P(g, 46, 420, 268, 2, '#94a3b8');
+      for (let i = 0; i < 4; i++) { const x = 70 + i * 74; g.fillStyle = 'rgba(34,211,238,0.35)'; g.beginPath(); g.ellipse(x, 300 + (i % 2) * 60, 20, 8, 0, 0, Math.PI * 2); g.fill(); }
+      P(g, 0, 330, WORLD.w, 3, 'rgba(56,189,248,0.25)');
+      for (let i = 0; i < 16; i++) { const x = Math.floor(rand() * WORLD.w), y = 225 + Math.floor(rand() * 140); P(g, x, y, 2, 2, rand() < 0.5 ? '#22d3ee' : '#4ade80'); }
+    } else if (z.art === 'ghost') {
+      const mist2 = g.createLinearGradient(0, 150, 0, WORLD.h); mist2.addColorStop(0, 'rgba(120,90,180,0.28)'); mist2.addColorStop(1, 'rgba(20,10,40,0.25)'); g.fillStyle = mist2; g.fillRect(0, 150, WORLD.w, WORLD.h - 150);
+      bgDeadTree(g, 44, 168, '#3b2a4a', '#2c1f39'); bgDeadTree(g, 200, 162, '#3b2a4a', '#2c1f39'); bgDeadTree(g, 320, 168, '#3b2a4a', '#2c1f39');
+      bgDeadTree(g, 20, 420, '#3b2a4a', '#2c1f39'); bgDeadTree(g, 344, 320, '#3b2a4a', '#2c1f39');
+      const tomb = (x, base) => { P(g, x - 11, base - 18, 22, 18, '#94a3b8'); P(g, x - 8, base - 24, 16, 6, '#cbd5e1'); P(g, x - 2, base - 16, 4, 10, '#64748b'); P(g, x - 6, base - 12, 12, 3, '#64748b'); };
+      tomb(90, 436); tomb(268, 440);
+      for (let i = 0; i < 6; i++) { const x = 30 + i * 60, y = 300 + (i % 3) * 34; P(g, x, y, 4, 10, '#f8fafc'); g.fillStyle = 'rgba(253,224,71,0.85)'; g.beginPath(); g.arc(x + 2, y - 4, 3, 0, Math.PI * 2); g.fill(); }
+      for (let i = 0; i < 12; i++) { const x = 16 + Math.floor(rand() * (WORLD.w - 32)), y = 185 + Math.floor(rand() * 210); g.fillStyle = 'rgba(167,139,250,0.55)'; g.beginPath(); g.arc(x, y, 2, 0, Math.PI * 2); g.fill(); }
+    } else if (z.art === 'toy') {
+      const blk = (x, base, w, h, c, c2) => { P(g, x, base - h, w, h, c); P(g, x, base - h, w, 4, c2); P(g, x + w - 4, base - h, 4, h, c2); };
+      blk(40, 440, 30, 30, '#ef4444', '#fca5a5'); blk(74, 440, 26, 24, '#3b82f6', '#93c5fd'); blk(300, 440, 34, 34, '#fbbf24', '#fde68a'); blk(258, 440, 24, 22, '#22c55e', '#86efac');
+      blk(150, 180, 30, 26, '#a78bfa', '#ddd6fe'); blk(186, 180, 24, 20, '#38bdf8', '#bae6fd');
+      const ballT = (x, y, r, c, c2) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.fillStyle = c2; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.28, 0, Math.PI * 2); g.fill(); };
+      ballT(40, 200, 14, '#f472b6', '#ffffff'); ballT(322, 260, 16, '#fde047', '#ffffff'); ballT(200, 420, 15, '#38bdf8', '#ffffff');
+      for (let i = 0; i < 14; i++) { const x = 14 + Math.floor(rand() * (WORLD.w - 28)), y = 170 + Math.floor(rand() * 220); P(g, x, y, 2, 2, ['#ffffff', '#fde047', '#f9a8d4'][Math.floor(rand() * 3)]); }
+    } else if (z.art === 'race') {
+      P(g, 0, 330, WORLD.w, 120, '#475569'); P(g, 0, 330, WORLD.w, 4, '#94a3b8'); P(g, 0, 446, WORLD.w, 4, '#94a3b8');
+      for (let x = 10; x < WORLD.w; x += 44) P(g, x, 388, 22, 6, '#f8fafc');
+      for (let y = 220; y < 260; y += 10) for (let x = 0; x < 40; x += 10) P(g, x, y, 10, 10, ((x / 10 + y / 10) % 2 === 0) ? '#111827' : '#ffffff');
+      for (let i = 0; i < 4; i++) { const x = 70 + i * 78; P(g, x, 170, 3, 44, '#e2e8f0'); g.fillStyle = ['#ef4444', '#fbbf24', '#3b82f6', '#22c55e'][i]; g.beginPath(); g.moveTo(x + 3, 172); g.lineTo(x + 26, 180); g.lineTo(x + 3, 190); g.closePath(); g.fill(); }
+      P(g, 150, 300, 60, 22, '#1e293b'); P(g, 156, 305, 48, 4, '#fde047'); P(g, 156, 312, 32, 4, '#ef4444');
+      bgRock(g, 30, 290); bgRock(g, 330, 300);
+    } else if (z.art === 'honey') {
+      for (let y = 176; y < 320; y += 26) for (let x = 10 + ((Math.floor(y / 26) % 2) * 15); x < WORLD.w; x += 30) { g.strokeStyle = 'rgba(180,83,9,0.28)'; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + Math.PI / 6; const px = x + Math.cos(a) * 11, py = y + Math.sin(a) * 11; if (k === 0) g.moveTo(px, py); else g.lineTo(px, py); } g.closePath(); g.stroke(); }
+      bgFlower(g, 40, 430, '#fbbf24'); bgFlower(g, 110, 438, '#f472b6'); bgFlower(g, 280, 436, '#fbbf24'); bgFlower(g, 330, 428, '#a78bfa');
+      bgTree(g, 30, 166); bgTree(g, 330, 166);
+      P(g, 220, 390, 34, 34, '#f59e0b'); P(g, 216, 384, 42, 8, '#fbbf24'); P(g, 226, 398, 6, 10, '#fef3c7');
+      for (let i = 0; i < 10; i++) { const x = 20 + Math.floor(rand() * (WORLD.w - 40)), y = 185 + Math.floor(rand() * 190); P(g, x, y, 4, 3, '#fde047'); P(g, x + 1, y - 1, 2, 2, '#111827'); }
+    } else if (z.art === 'temple') {
+      for (let i = 0; i < 5; i++) P(g, 120 - i * 12, 410 + i * 8, 120 + i * 24, 8, i % 2 ? '#cbd5e1' : '#e2e8f0');
+      const colT = (x) => { P(g, x - 8, 190, 16, 200, '#e2e8f0'); P(g, x - 8, 190, 5, 200, '#f8fafc'); P(g, x + 3, 190, 5, 200, '#cbd5e1'); P(g, x - 12, 182, 24, 10, '#f1f5f9'); P(g, x - 12, 382, 24, 8, '#cbd5e1'); };
+      colT(60); colT(300); colT(110); colT(250);
+      for (let i = 0; i < 12; i++) P(g, 180 - (110 - i * 8), 152 + i * 3, (110 - i * 8) * 2, 3, i % 2 ? '#f8fafc' : '#e2e8f0');
+      for (let i = 0; i < 8; i++) { g.strokeStyle = 'rgba(253,224,71,0.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(180, 190); g.lineTo(180 + Math.cos(i / 8 * Math.PI * 2) * 90, 190 + Math.sin(i / 8 * Math.PI * 2) * 90); g.stroke(); }
+      g.fillStyle = '#fde047'; g.beginPath(); g.arc(180, 190, 22, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 14; i++) { const x = 20 + Math.floor(rand() * (WORLD.w - 40)), y = 200 + Math.floor(rand() * 190); P(g, x, y, 2, 2, 'rgba(253,224,71,0.85)'); }
     }
 
     // 위·아래 어두운 테두리로 깊이감
@@ -12079,6 +13176,8 @@
     hpChip: $('hpChip'), topHpFill: $('topHpFill'),
     diffChip: $('diffChip'), diffFill: $('diffFill'), diffText: $('diffText'), battleDiffChip: $('battleDiffChip'),
     zoneRow: $('zoneRow'), fieldToast: $('fieldToast'), banner: $('banner'),
+    veilMap: $('veilMap'), mapClose: $('mapClose'), mapProgress: $('mapProgress'), mapNow: $('mapNow'),
+    mapSearch: $('mapSearch'), mapChapters: $('mapChapters'), mapGrid: $('mapGrid'),
     openDress: $('openDress'), openShop: $('openShop'), openQuest: $('openQuest'), questBadge: $('questBadge'),
     openPuzzle: $('openPuzzle'), puzzleBadge: $('puzzleBadge'),
     openCar: $('openCar'), carBadge: $('carBadge'),
@@ -12098,12 +13197,12 @@
     pzDoneSub: $('pzDoneSub'), pzDoneRows: $('pzDoneRows'), pzNext: $('pzNext'), pzDoneClose: $('pzDoneClose'),
 
     veilBattle: $('veilBattle'), battleTitle: $('battleTitle'), battleFlee: $('battleFlee'),
-    battleMonName: $('battleMonName'), battleHpFill: $('battleHpFill'), battleHpText: $('battleHpText'),
+    battleMonName: $('battleMonName'), battleHpFill: $('battleHpFill'), battleHpText: $('battleHpText'), battleMonStats: $('battleMonStats'),
     battleHeroCv: $('battleHeroCv'), battleMonCv: $('battleMonCv'), battleDmg: $('battleDmg'),
     battleHeroDmg: $('battleHeroDmg'), battleHeroHpFill: $('battleHeroHpFill'), battleHeroHpText: $('battleHeroHpText'),
     faintBox: $('faintBox'), faintBtn: $('faintBtn'), faintHpText: $('faintHpText'),
     modeRow: $('modeRow'), questionArea: $('questionArea'),
-    qPill: $('qPill'), qEmoji: $('qEmoji'), qClock: $('qClock'), qPrompt: $('qPrompt'), qVisual: $('qVisual'), qSpeak: $('qSpeak'),
+    qPill: $('qPill'), qEmoji: $('qEmoji'), qClock: $('qClock'), qPrompt: $('qPrompt'), qVisual: $('qVisual'), qSpeak: $('qSpeak'), qHintBtn: $('qHintBtn'), qHintText: $('qHintText'),
     choices: $('choices'), battleFb: $('battleFb'),
     victoryBox: $('victoryBox'), vTitle: $('vTitle'), vRewards: $('vRewards'), vDrop: $('vDrop'), vContinue: $('vContinue'),
 
@@ -12214,25 +13313,148 @@
     if (battle && !battle.ended) nextBattleQuestion();
   }
 
+  // v11: 64개 사냥터 — 상단 존 바(현재 위치 · 이전/다음 · 월드맵) + 월드맵 시트(8개 챕터 · 검색 · 현재 위치)
+  let mapChapter = 0;
+  let mapSearchTerm = '';
+
   function renderZoneRow() {
     const p = getProfile();
     const unlocked = unlockedZones(p);
+    const zi = Math.max(0, ZONES.findIndex(function (z) { return z.id === field.zone; }));
+    const z = ZONES[zi] || ZONES[0];
+    if (!el.zoneRow) return;
     el.zoneRow.innerHTML = '';
-    ZONES.forEach(z => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'zbtn' + (field.zone === z.id ? ' active' : '') + (unlocked[z.id] ? '' : ' locked');
-      const bd = document.createElement('b');
-      bd.textContent = unlocked[z.id] ? z.emoji : '🔒';
-      const sp = document.createElement('span');
-      sp.textContent = z.name;
-      b.appendChild(bd); b.appendChild(sp);
-      b.addEventListener('click', () => enterZone(z.id));
-      el.zoneRow.appendChild(b);
+    const prev = ZONES[zi - 1];
+    const next = ZONES[zi + 1];
+    if (prev) {
+      const pb = document.createElement('button');
+      pb.type = 'button';
+      pb.className = 'znav';
+      pb.title = prev.name;
+      pb.textContent = '◀';
+      pb.disabled = !unlocked[prev.id];
+      pb.addEventListener('click', function () { enterZone(prev.id); });
+      el.zoneRow.appendChild(pb);
+    }
+    const cur = document.createElement('button');
+    cur.type = 'button';
+    cur.className = 'znow';
+    cur.id = 'zoneNowBtn';
+    cur.title = '월드맵 열기';
+    const em = document.createElement('b'); em.textContent = z.emoji;
+    const nm = document.createElement('span'); nm.className = 'znow-name'; nm.textContent = z.name;
+    const num = document.createElement('span'); num.className = 'znow-num'; num.textContent = (zi + 1) + '/' + ZONES.length;
+    cur.appendChild(em); cur.appendChild(nm); cur.appendChild(num);
+    cur.addEventListener('click', openMap);
+    el.zoneRow.appendChild(cur);
+    if (next) {
+      const nb = document.createElement('button');
+      nb.type = 'button';
+      nb.className = 'znav';
+      nb.title = next.name;
+      nb.textContent = unlocked[next.id] ? '▶' : '🔒';
+      nb.addEventListener('click', function () { enterZone(next.id); });
+      el.zoneRow.appendChild(nb);
+    }
+    const mb = document.createElement('button');
+    mb.type = 'button';
+    mb.className = 'zmap-btn';
+    mb.id = 'openMapBtn';
+    mb.textContent = '🗺️ 월드맵';
+    mb.addEventListener('click', openMap);
+    el.zoneRow.appendChild(mb);
+  }
+
+  function mapChapterCount() { return Math.ceil(ZONES.length / 8); }
+
+  function openMap() {
+    field.frozen = true;
+    mapSearchTerm = '';
+    if (el.mapSearch) el.mapSearch.value = '';
+    const zi = Math.max(0, ZONES.findIndex(function (z) { return z.id === field.zone; }));
+    mapChapter = Math.floor(zi / 8);
+    el.veilMap.classList.add('open');
+    renderMap();
+  }
+
+  function closeMap() {
+    el.veilMap.classList.remove('open');
+    const anyOpen = document.querySelector('.veil.open');
+    if (!anyOpen) field.frozen = false;
+  }
+
+  function renderMap() {
+    if (!el.mapGrid) return;
+    const p = getProfile();
+    const unlocked = unlockedZones(p);
+    const curIdx = Math.max(0, ZONES.findIndex(function (z) { return z.id === field.zone; }));
+    const curZone = ZONES[curIdx];
+    let cleared = 0;
+    ZONES.forEach(function (z, i) { if (i > 0 && p.zoneProgress[z.id] && p.zoneProgress[z.id].boss) cleared++; });
+    el.mapProgress.textContent = '👑 정복 ' + cleared + '/' + (ZONES.length - 1);
+    el.mapNow.textContent = '📍 현재 위치: ' + (curIdx + 1) + '번 ' + curZone.emoji + ' ' + curZone.name + ' · 전체 ' + ZONES.length + '개 맵';
+
+    const q = (mapSearchTerm || '').trim().toLowerCase();
+    el.mapChapters.innerHTML = '';
+    el.mapChapters.style.display = q ? 'none' : '';
+    if (!q) {
+      const totalCh = mapChapterCount();
+      for (let c = 0; c < totalCh; c++) {
+        const a = c * 8, b = Math.min(ZONES.length, a + 8) - 1;
+        const bt = document.createElement('button');
+        bt.type = 'button';
+        bt.className = 'chapbtn' + (c === mapChapter ? ' on' : '') + (curIdx >= a && curIdx <= b ? ' has-now' : '');
+        bt.dataset.chap = String(c);
+        bt.textContent = (a + 1) + '~' + (b + 1);
+        el.mapChapters.appendChild(bt);
+      }
+    }
+
+    el.mapGrid.innerHTML = '';
+    let list = [];
+    if (q) {
+      ZONES.forEach(function (z, i) {
+        if (z.name.toLowerCase().indexOf(q) >= 0 || z.emoji.indexOf(q) >= 0 || String(i + 1) === q || ((i + 1) + '번').indexOf(q) >= 0) list.push(i);
+      });
+    } else {
+      const a = mapChapter * 8;
+      for (let i = a; i < Math.min(ZONES.length, a + 8); i++) list.push(i);
+    }
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'map-empty';
+      empty.textContent = '🔍 "' + mapSearchTerm + '" 와 맞는 맵이 없어요.';
+      el.mapGrid.appendChild(empty);
+      return;
+    }
+    let nowCard = null;
+    list.forEach(function (i) {
+      const z = ZONES[i];
+      const isNow = i === curIdx;
+      const ok = !!unlocked[z.id];
+      const prog = p.zoneProgress[z.id];
+      const isCleared = !!(prog && prog.boss);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'zonecard' + (isNow ? ' now' : '') + (ok ? '' : ' locked') + (isCleared ? ' cleared' : '');
+      card.dataset.zone = z.id;
+      const em = document.createElement('span'); em.className = 'zc-emoji'; em.textContent = ok ? z.emoji : '🔒';
+      const info = document.createElement('span'); info.className = 'zc-info';
+      const num = document.createElement('span'); num.className = 'zc-num'; num.textContent = (i + 1) + '번 맵';
+      const nm = document.createElement('span'); nm.className = 'zc-name'; nm.textContent = z.name;
+      const tag = document.createElement('span'); tag.className = 'zc-tag';
+      if (isNow) tag.textContent = '📍 현재 위치';
+      else if (!ok) tag.textContent = '🔒 앞 맵 보스 격파 필요';
+      else if (isCleared) tag.textContent = '👑 보스 격파 완료';
+      else if (i === 0) tag.textContent = '🏡 시작 마을';
+      else tag.textContent = '⚔️ 사냥 가능';
+      info.appendChild(num); info.appendChild(nm); info.appendChild(tag);
+      card.appendChild(em); card.appendChild(info);
+      el.mapGrid.appendChild(card);
+      if (isNow) nowCard = card;
     });
-    const act = el.zoneRow.querySelector('.zbtn.active');
-    if (act && act.scrollIntoView) {
-      try { act.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    if (nowCard && nowCard.scrollIntoView) {
+      try { nowCard.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }
   }
 
@@ -12300,14 +13522,28 @@
     el.battleHeroHpText.textContent = '❤️ HP ' + p.hp + ' / ' + p.maxHp;
   }
 
-  // 몬스터 반격 데미지: 존이 뒤로 갈수록 커진다 (10 → 55, 보스는 +5)
+  // v11: 몬스터 스탯 — 스테이지(존 번호)가 올라갈수록 공격력·방어력이 뚜렷하게 상승한다.
+  function monAtkOf(mon) {
+    if (!mon) return 10;
+    if (mon.def && typeof mon.def.atk === 'number') return mon.def.atk;
+    return zoneHitBase(field.zone, !!mon.isBoss);
+  }
+  function monDefOf(mon) {
+    if (!mon || !mon.def) return 0;
+    return Math.max(0, Math.round(mon.def.defense || 0));
+  }
+  function updateMonsterStats(mon) {
+    if (!el.battleMonStats) return;
+    el.battleMonStats.innerHTML = '<span>⚔️ 공격력 ' + monAtkOf(mon) + '</span><span>🛡️ 방어력 ' + monDefOf(mon) + '</span>';
+  }
   function zoneHitBase(zoneId, isBoss) {
     const z = ZONES.find(x => x.id === zoneId) || ZONES[0];
-    return Math.max(0, (z.hit || 10) + (isBoss ? 5 : 0));
+    return Math.max(0, Math.round((z.hit || 10) * (isBoss ? 1.35 : 1)));
   }
   function enemyHitDamage() {
-    const base = zoneHitBase(field.zone, !!(battle && battle.mon && battle.mon.isBoss));
-    return Math.min(75, base + rnd(0, 2));
+    const mon = battle && battle.mon;
+    const base = mon ? monAtkOf(mon) : zoneHitBase(field.zone, false);
+    return Math.max(1, Math.round(base) + rnd(0, 2));
   }
 
   function openBattle(mon) {
@@ -12323,6 +13559,7 @@
     };
     field.frozen = true;
     el.battleMonName.textContent = mon.name;
+    updateMonsterStats(mon);
     el.battleTitle.textContent = (mon.isBoss ? '👑 보스 전투' : '⚔️ 퀴즈 전투');
     el.victoryBox.classList.add('hidden');
     el.faintBox.classList.add('hidden');
@@ -12346,7 +13583,7 @@
     if (!battle || battle.ended) return;
     showQuestion(nextQuestionObj());
     if (first && soundOn) {
-      setTimeout(() => { if (battle && !battle.ended) speakText(battle.q.speak); }, 380);
+      setTimeout(() => { if (battle && !battle.ended && !battle.q.enSpeak) speakText(battle.q.speak); }, 380);
     }
   }
 
@@ -12373,10 +13610,38 @@
       b.type = 'button';
       b.className = 'choice';
       b.textContent = c;
+      if (c.length > 10) b.style.fontSize = '17px';
+      else if (c.length > 7) b.style.fontSize = '20px';
       b.dataset.val = c;
       b.addEventListener('click', () => chooseAnswer(b, c));
       el.choices.appendChild(b);
     });
+    // v11: 영어 문제 도구 — 다시 듣기 버튼 · 단어 힌트 토글 · 자동 읽어주기
+    if (el.qPrompt) {
+      const plen = (q.prompt || '').length;
+      el.qPrompt.style.fontSize = plen > 16 ? '19px' : (plen > 11 ? '21px' : '');
+    }
+    const hasEn = !!q.enSpeak;
+    if (el.qSpeak) {
+      el.qSpeak.textContent = hasEn ? (q.enSpeakOnShow ? '🔊 다시 듣기' : '🔊 단어 듣기') : '🔈 문제 읽어주기';
+      el.qSpeak.classList.toggle('en-listen', hasEn && !!q.enSpeakOnShow);
+    }
+    if (el.qHintBtn && el.qHintText) {
+      if (q.hintWord) {
+        el.qHintBtn.classList.remove('hidden');
+        el.qHintBtn.textContent = '💡 단어 힌트 보기';
+        el.qHintText.classList.add('hidden');
+        el.qHintText.textContent = '💡 ' + q.hintWord;
+      } else {
+        el.qHintBtn.classList.add('hidden');
+        el.qHintText.classList.add('hidden');
+      }
+    }
+    if (hasEn && q.enSpeakOnShow) {
+      setTimeout(function () {
+        if (battle && battle.q === q && !battle.ended) speakEnglish(q.enSpeak);
+      }, 360);
+    }
   }
 
   function chooseAnswer(btn, val) {
@@ -12387,8 +13652,12 @@
     if (val === q.answer) {
       battle.locked = true;
       btn.classList.add('correct');
-      const dmg = getAtk(p) + Math.floor(Math.random() * 3);
+      // v11: 플레이어 공격력 − 몬스터 방어력 (최소 1 데미지 보장)
+      const pAtk = getAtk(p);
+      const mDef = monDefOf(battle.mon);
+      const dmg = Math.max(1, pAtk - mDef + Math.floor(Math.random() * 3));
       battle.hp -= dmg;
+      if (q.enSpeakOnCorrect && q.enSpeak) speakEnglish(q.enSpeak);
       p.streak += 1;
       p.counters.correct += 1;
       questEvent('correct', 1);
@@ -12420,7 +13689,8 @@
         save();
         renderStatus();
         announceDifficulty(diffOut);
-        el.battleFb.textContent = '⚡ 멋져요! ' + dmg + ' 데미지!';
+        const enNote = (q.enSpeak && q.meaning) ? (' · ' + q.enSpeak + ' = ' + q.meaning) : '';
+        el.battleFb.textContent = '⚡ 멋져요! ' + dmg + ' 데미지! (공격력 ' + pAtk + ' − 방어력 ' + mDef + ')' + enNote;
         setTimeout(() => { if (battle && !battle.ended) nextBattleQuestion(); }, 780);
       }
       return;
@@ -14386,7 +15656,41 @@
     });
     el.faintBtn.addEventListener('click', returnToVillage);
     el.vContinue.addEventListener('click', () => closeBattle(false));
-    el.qSpeak.addEventListener('click', () => { if (battle && battle.q) speakText(battle.q.speak); });
+    el.qSpeak.addEventListener('click', () => {
+      if (!battle || !battle.q) return;
+      if (battle.q.enSpeak) speakEnglish(battle.q.enSpeak);
+      else speakText(battle.q.speak);
+    });
+    if (el.qHintBtn) el.qHintBtn.addEventListener('click', () => {
+      if (!battle || !battle.q || !battle.q.hintWord) return;
+      const showHint = el.qHintText.classList.contains('hidden');
+      el.qHintText.textContent = '💡 ' + battle.q.hintWord;
+      el.qHintText.classList.toggle('hidden', !showHint);
+      el.qHintBtn.textContent = showHint ? '🙈 힌트 숨기기' : '💡 단어 힌트 보기';
+    });
+    if (el.mapClose) el.mapClose.addEventListener('click', closeMap);
+    if (el.veilMap) el.veilMap.addEventListener('click', (e) => { if (e.target === el.veilMap) closeMap(); });
+    if (el.mapSearch) {
+      el.mapSearch.addEventListener('input', () => { mapSearchTerm = el.mapSearch.value || ''; renderMap(); });
+      el.mapSearch.addEventListener('search', () => { mapSearchTerm = el.mapSearch.value || ''; renderMap(); });
+    }
+    if (el.mapChapters) el.mapChapters.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.chapbtn') : null;
+      if (b && b.dataset.chap != null) { mapChapter = parseInt(b.dataset.chap, 10) || 0; renderMap(); }
+    });
+    if (el.mapGrid) el.mapGrid.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('.zonecard') : null;
+      if (!b || !b.dataset.zone) return;
+      const id = b.dataset.zone;
+      if (!unlockedZones(getProfile())[id]) {
+        const zi = ZONES.findIndex(x => x.id === id);
+        const prev = zi > 0 ? ZONES[zi - 1] : null;
+        banner('🔒 ' + (prev ? prev.name : '앞 사냥터') + ' 보스를 먼저 물리쳐야 열려요!');
+        return;
+      }
+      closeMap();
+      enterZone(id);
+    });
 
     el.modeRow.addEventListener('click', (e) => {
       let node = e.target;
@@ -14430,7 +15734,7 @@
   }
 
   window.__kidsRpgDebug = {
-    version: 9,
+    version: 11,
     car: {
       count: function () { return CAR_PARTS.length; },
       slots: function () { return CAR_SLOTS.map(function (s) { return s.key; }); },
@@ -14495,6 +15799,7 @@
         slots: SLOTS.map(function (s) { return s.key + ':' + s.label + ':' + COSTUMES[s.key].length; }),
         weapons: WEAPONS.length, pets: PETS.length, dinos: DINO_PETS.length,
         zones: ZONES.length, monsters: Object.keys(MONSTER_ART).length,
+        englishWords: EN_WORDS.length, englishPhrases: EN_PHRASES.length,
         inference: INFERENCE_Q.length, batchim: BATCHIM_Q.length, opposite: OPPOSITE_Q.length,
         hangulWords: HANGUL_WORDS.length, jamo: JAMO_ITEMS.length,
         elemMath: ELEM_MATH_Q.length, science: SCIENCE_Q.length, history: HISTORY_Q.length,
@@ -14503,8 +15808,29 @@
     },
     zones: function () {
       return ZONES.map(function (z, i) {
-        return { i: i, id: z.id, name: z.name, emoji: z.emoji, need: z.need || null, hit: z.hit || 0, bossHit: (z.hit || 0) + (z.boss ? 5 : 0), monsters: z.monsters.map(function (m) { return m.name; }), boss: z.boss ? z.boss.name : null };
+        return {
+          i: i, num: i + 1, id: z.id, name: z.name, emoji: z.emoji, need: z.need || null, hit: z.hit || 0, art: z.art || '',
+          monsters: z.monsters.map(function (m) { return { id: m.id, name: m.name, hp: m.hp, atk: m.atk, defense: m.defense }; }),
+          boss: z.boss ? { id: z.boss.id, name: z.boss.name, hp: z.boss.hp, atk: z.boss.atk, defense: z.boss.defense } : null
+        };
       });
+    },
+    englishStats: function () {
+      return {
+        words: EN_WORDS.length, phrases: EN_PHRASES.length,
+        wordTiers: [1, 2, 3].map(function (t) { return EN_WORDS.filter(function (w) { return w.tier === t; }).length; }),
+        phraseTiers: [1, 2, 3].map(function (t) { return EN_PHRASES.filter(function (p) { return p.tier === t; }).length; })
+      };
+    },
+    openMap: function () { openMap(); return { chapters: mapChapterCount(), chapter: mapChapter }; },
+    closeMap: function () { closeMap(); return true; },
+    mapState: function () {
+      const cards = Array.prototype.slice.call(el.mapGrid.querySelectorAll('.zonecard'));
+      return {
+        open: el.veilMap.classList.contains('open'), chapter: mapChapter, search: mapSearchTerm,
+        chapters: Array.prototype.slice.call(el.mapChapters.querySelectorAll('.chapbtn')).map(function (b) { return b.textContent; }),
+        cards: cards.map(function (c) { return { zone: c.dataset.zone, text: c.textContent, now: c.classList.contains('now'), locked: c.classList.contains('locked') }; })
+      };
     },
     unlocked: function () { return unlockedZones(getProfile()); },
     hitFor: function (zoneId, isBoss) { return zoneHitBase(zoneId, !!isBoss); },
@@ -14514,6 +15840,8 @@
         inference: makeInferenceQuestion, batchim: makeBatchimQuestion, opposite: makeOppositeQuestion,
         pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion,
         hangul: makeHangulQuestion, math: makeMathQuestion,
+        english: makeEnglishQuestion, enListen: makeEnListenQuestion, enPick: makeEnPickQuestion,
+        enPhonics: makeEnPhonicsQuestion, enPhrase: makeEnPhraseQuestion,
         basicHangul: function (p, rem) { return makeBasicHangulQuestion(false, p, rem); },
         sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion,
         elemMath: makeElemMathQuestion, science: makeScienceQuestion, history: makeHistoryQuestion,
@@ -14620,6 +15948,8 @@
         inference: makeInferenceQuestion, batchim: makeBatchimQuestion, opposite: makeOppositeQuestion,
         pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion,
         hangul: makeHangulQuestion, math: makeMathQuestion,
+        english: makeEnglishQuestion, enListen: makeEnListenQuestion, enPick: makeEnPickQuestion,
+        enPhonics: makeEnPhonicsQuestion, enPhrase: makeEnPhraseQuestion,
         basicHangul: function (p, rem) { return makeBasicHangulQuestion(false, p, rem); },
         sevenMath: makeSevenMathQuestion, sixMath: makeSixMathQuestion,
         elemMath: makeElemMathQuestion, science: makeScienceQuestion, history: makeHistoryQuestion,
@@ -14645,13 +15975,14 @@
     },
     normalize: function (raw, idx) { return normalizeProfile(raw || null, idx || 0); },
     testQuestion: function (kind) {
-      var fns = { inference: makeInferenceQuestion, batchim: makeBatchimQuestion, opposite: makeOppositeQuestion, pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion, hangul: makeHangulQuestion, math: makeMathQuestion };
+      var fns = { inference: makeInferenceQuestion, batchim: makeBatchimQuestion, opposite: makeOppositeQuestion, pattern: makePatternQuestion, tenpair: makeTenPairQuestion, clock: makeClockQuestion, hangul: makeHangulQuestion, math: makeMathQuestion, english: makeEnglishQuestion, enListen: makeEnListenQuestion, enPick: makeEnPickQuestion, enPhonics: makeEnPhonicsQuestion, enPhrase: makeEnPhraseQuestion };
       var fn = fns[kind] || makeClockQuestion;
       closeAllSheets();
-      battle = { mon: { id: 'slime_g', name: '연습 몬스터', hp: 999, maxHp: 999, isBoss: false, def: { gold: 0, exp: 0 } }, hp: 999, maxHp: 999, q: null, locked: false, wrong: 0, ended: false, fainting: false };
+      battle = { mon: { id: 'slime_g', name: '연습 몬스터', hp: 999, maxHp: 999, isBoss: false, def: { gold: 0, exp: 0, atk: 10, defense: 0 } }, hp: 999, maxHp: 999, q: null, locked: false, wrong: 0, ended: false, fainting: false };
       field.frozen = true;
       el.battleTitle.textContent = '🧪 유형 확인';
       el.battleMonName.textContent = '연습 몬스터';
+      updateMonsterStats(battle.mon);
       el.victoryBox.classList.add('hidden');
       el.faintBox.classList.add('hidden');
       el.questionArea.classList.remove('hidden');
@@ -14700,8 +16031,8 @@
         frozen: field.frozen,
         diffLevel: clampDiff(p.diffLevel), diffWindow: p.diffWindow.slice(-20), recentQids: p.recentQids.slice(-15),
         questionCorrectCounts: Object.assign({}, p.questionCorrectCounts),
-        question: battle && battle.q ? { qid: battle.q.qid, pill: battle.q.pill, prompt: battle.q.prompt, answer: battle.q.answer, choices: battle.q.choices, clock: battle.q.clock || null } : null,
-        battle: battle ? { mon: battle.mon.name, hp: battle.hp, maxHp: battle.maxHp, isBoss: !!battle.mon.isBoss, ended: !!battle.ended } : null,
+        question: battle && battle.q ? { qid: battle.q.qid, pill: battle.q.pill, prompt: battle.q.prompt, answer: battle.q.answer, choices: battle.q.choices, clock: battle.q.clock || null, enSpeak: battle.q.enSpeak || null, hintWord: battle.q.hintWord || null, meaning: battle.q.meaning || null, enSpeakOnShow: !!battle.q.enSpeakOnShow } : null,
+        battle: battle ? { mon: battle.mon.name, hp: battle.hp, maxHp: battle.maxHp, isBoss: !!battle.mon.isBoss, ended: !!battle.ended, atk: monAtkOf(battle.mon), defense: monDefOf(battle.mon) } : null,
         world: { w: WORLD.w, h: WORLD.h }
       };
     }
