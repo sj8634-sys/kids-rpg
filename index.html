@@ -13431,7 +13431,7 @@
     list.forEach(function (i) {
       const z = ZONES[i];
       const isNow = i === curIdx;
-      const ok = !!unlocked[z.id];
+      const ok = !!unlocked[z.id] || isNow;
       const prog = p.zoneProgress[z.id];
       const isCleared = !!(prog && prog.boss);
       const card = document.createElement('button');
