@@ -662,10 +662,216 @@
     .mon-stats span { font-family: 'Jua', sans-serif; font-size: 10.5px; line-height: 1.25; color: #7c2d12; background: rgba(255,255,255,.82); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
     .monbar-wrap { width: 140px; z-index: 3; }
     @media (min-width: 640px) { .map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .map-chapters { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+
+    /* ---------- v12: 시작 마을 집 꾸미기 · 채소·동물 농장 ---------- */
+    .village-bar { display: flex; gap: 7px; }
+    .vbar-btn {
+      flex: 1; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 5px;
+      border-radius: 13px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--card);
+      font-family: 'Jua', sans-serif; font-size: 14px; color: var(--text); cursor: pointer; min-width: 0;
+    }
+    .vbar-btn:active { transform: translateY(1px); border-bottom-width: 3px; }
+    .vbar-btn.house { background: linear-gradient(180deg, #fff1f5, #ffe0ec); border-color: #f9a8d4; color: #9d174d; }
+    .vbar-btn.farm { background: linear-gradient(180deg, #f0fdf4, #dcfce7); border-color: #86efac; color: #166534; }
+    @media (prefers-color-scheme: dark) {
+      .vbar-btn.house { background: linear-gradient(180deg, #3b2233, #2a1825); color: #fbcfe8; border-color: #9d174d; }
+      .vbar-btn.farm { background: linear-gradient(180deg, #173222, #10251a); color: #bbf7d0; border-color: #166534; }
+    }
+
+    .house-sheet { gap: 8px; }
+    .house-room {
+      position: relative; width: 100%; aspect-ratio: 1 / 0.95; border-radius: 17px; overflow: hidden;
+      border: 3px solid #b98a58; background: #ffe9d2;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 5px 14px rgba(90,60,30,.18);
+    }
+    .hr-wall, .hr-floor { position: absolute; left: 0; right: 0; }
+    .hr-wall { top: 0; height: 42%; }
+    .hr-wall::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px;
+      background: linear-gradient(180deg, #fff7ea, #d9b98f); box-shadow: 0 -2px 0 rgba(120,80,40,.18);
+    }
+    .hr-floor { top: 42%; bottom: 0; }
+    .hr-slots { position: absolute; display: grid; z-index: 2; }
+    .hr-slots.wall { top: 9%; left: 4%; right: 4%; height: 27%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .hr-slots.floor { top: 45%; left: 4%; right: 4%; height: 29%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .hr-slot {
+      min-width: 0; min-height: 0; border-radius: 10px; border: 1.5px dashed rgba(120,80,40,.28);
+      background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center;
+      position: relative; cursor: pointer; padding: 0; color: var(--text); font-family: 'Jua', sans-serif;
+    }
+    .hr-slots.wall .hr-slot { border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.18); }
+    .hr-slot .hr-empty { font-size: 14px; opacity: .32; line-height: 1; pointer-events: none; }
+    .hr-slot .hr-item { font-size: clamp(22px, 8vw, 34px); line-height: 1; filter: drop-shadow(0 3px 2px rgba(60,40,20,.25)); transition: transform .15s ease; pointer-events: none; }
+    .hr-slot.filled { border-style: solid; border-color: rgba(255,255,255,.75); background: rgba(255,255,255,.36); box-shadow: 0 2px 6px rgba(80,50,20,.12); }
+    .hr-slot.sel { border-color: #f97316; box-shadow: 0 0 0 2px rgba(249,115,22,.45), 0 0 0 4px rgba(255,255,255,.7); background: rgba(255,237,213,.72); }
+    .hr-slot.target { animation: hrPulse 1s ease-in-out infinite; border-color: #16a34a; }
+    @keyframes hrPulse { 0%,100% { box-shadow: 0 0 0 1px rgba(22,163,74,.35); } 50% { box-shadow: 0 0 0 4px rgba(22,163,74,.35); } }
+    .hr-avatar-wrap {
+      position: absolute; left: 50%; bottom: 1%; transform: translateX(-50%); z-index: 3;
+      display: flex; flex-direction: column; align-items: center; pointer-events: none;
+    }
+    .hr-avatar-wrap canvas { display: block; filter: drop-shadow(0 4px 5px rgba(70,45,20,.25)); transition: transform .25s ease; }
+    .hr-avatar-wrap.sit canvas { transform: translateY(14%) scaleY(.86) scaleX(1.06); }
+    .hr-avatar-wrap.sit::before {
+      content: ''; position: absolute; bottom: 18%; width: 84%; height: 22%; border-radius: 50%;
+      background: radial-gradient(ellipse at center, #f472b6 0%, #f9a8d4 65%, rgba(249,168,212,0) 100%); opacity: .75; z-index: -1;
+    }
+    .hr-avname {
+      font-family: 'Jua', sans-serif; font-size: 11px; color: #7c2d12; background: rgba(255,255,255,.82);
+      border-radius: 999px; padding: 1px 8px; white-space: nowrap; box-shadow: 0 1px 3px rgba(80,50,20,.15);
+    }
+    .hr-posebtn {
+      position: absolute; right: 4%; bottom: 5%; z-index: 4; border: 1.5px solid var(--line); background: rgba(255,255,255,.92);
+      color: #7c2d12; border-radius: 999px; font-family: 'Jua', sans-serif; font-size: 11px; padding: 5px 9px; cursor: pointer; min-height: 32px;
+    }
+    .house-selbar {
+      border-radius: 11px; border: 1.5px solid var(--line); background: var(--card2); padding: 6px 9px;
+      font-family: 'Jua', sans-serif; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px;
+      flex-wrap: wrap; min-height: 42px; line-height: 1.3;
+    }
+    .house-selbar.active { border-color: #f97316; background: var(--accent-soft); color: var(--accent-d); }
+    .house-selbar .sel-actions { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+    .house-selbar .sel-btn {
+      border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 9px;
+      padding: 5px 8px; font-family: 'Jua', sans-serif; font-size: 12px; cursor: pointer; min-height: 34px;
+    }
+    .house-selbar .sel-btn.danger { color: #be123c; border-color: #fda4af; }
+    .house-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+    .htab {
+      border: 1.5px solid var(--line); background: var(--card2); color: var(--muted); border-radius: 10px;
+      padding: 7px 1px; font-family: 'Jua', sans-serif; font-size: 11.5px; cursor: pointer; min-height: 40px; white-space: nowrap;
+    }
+    .htab.on { background: var(--hero-soft); border-color: var(--hero); color: var(--text); }
+    .house-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 640px) { .house-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .hcard {
+      border: 1.5px solid var(--line); background: var(--card2); border-radius: 12px; padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer;
+      font-family: 'Jua', sans-serif; color: var(--text); min-height: 82px; position: relative;
+    }
+    .hcard .hemoji { font-size: 26px; line-height: 1.15; }
+    .hcard .hname { font-size: 11.5px; line-height: 1.2; text-align: center; }
+    .hcard .hcost { font-size: 10.5px; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .hcard.own { background: var(--card); }
+    .hcard.own .hcost { color: var(--good); }
+    .hcard.sel { border-color: #f97316; background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(249,115,22,.2); }
+    .hcard.active { border-color: #ec4899; background: var(--hero-soft); box-shadow: 0 0 0 2px rgba(236,72,153,.18); }
+    .hcard.poor { opacity: .72; }
+    .hcard .hcheck { position: absolute; right: 4px; top: 4px; background: #16a34a; color: #fff; font-size: 9px; border-radius: 999px; padding: 1px 4px; }
+    .hwall-swatch { width: 100%; height: 28px; border-radius: 7px; border: 1.5px solid rgba(120,90,50,.25); }
+    .house-tip { font-size: 11.5px; color: var(--muted); line-height: 1.35; text-align: center; }
+
+    .farm-sheet { gap: 8px; }
+    .farm-scene {
+      position: relative; height: 128px; border-radius: 16px; overflow: hidden; border: 2.5px solid #86b35a;
+      background: linear-gradient(180deg, #bfe9ff 0%, #e5f8ff 52%, #8fd36b 52%, #69b84b 100%);
+    }
+    .farm-scene .fs-sun { position: absolute; right: 10px; top: 6px; font-size: 28px; animation: fsFloat 3.2s ease-in-out infinite; }
+    .fs-cloud { position: absolute; font-size: 24px; opacity: .85; animation: fsDrift 9s ease-in-out infinite alternate; }
+    .fs-cloud.c1 { left: 8%; top: 7px; }
+    .fs-cloud.c2 { left: 46%; top: 20px; font-size: 19px; animation-duration: 12s; }
+    @keyframes fsDrift { from { transform: translateX(-6px); } to { transform: translateX(10px); } }
+    @keyframes fsFloat { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-4px) rotate(4deg); } }
+    .fs-barn { position: absolute; left: 8px; bottom: 34px; font-size: 38px; filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); }
+    .fs-scarecrow { position: absolute; right: 12px; bottom: 34px; font-size: 30px; }
+    .fs-animals { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; align-items: flex-end; gap: 5px; padding: 0 6px; pointer-events: none; }
+    .fs-animal { font-size: 27px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(40,30,10,.22)); animation: fsBob 2.4s ease-in-out infinite; }
+    .fs-animal:nth-child(2n) { animation-delay: -.7s; }
+    .fs-animal:nth-child(3n) { animation-delay: -1.3s; }
+    @keyframes fsBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .fs-sign {
+      position: absolute; left: 10px; top: 7px; background: #fff7e6; border: 1.5px solid #b98a58; border-radius: 8px;
+      padding: 1px 7px; font-family: 'Jua', sans-serif; font-size: 11.5px; color: #7c4a1e; transform: rotate(-2deg);
+    }
+    .farm-burst {
+      position: absolute; z-index: 5; font-family: 'Jua', sans-serif; font-size: 15px; color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,.45); pointer-events: none; animation: farmPop 1s ease-out forwards; white-space: nowrap;
+    }
+    @keyframes farmPop { from { transform: translate(-50%, 0) scale(.7); opacity: 0; } 25% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); } to { transform: translate(-50%, -34px) scale(1); opacity: 0; } }
+    .farm-sum { display: flex; gap: 5px; flex-wrap: wrap; font-family: 'Jua', sans-serif; font-size: 11.5px; color: var(--muted); }
+    .farm-sum span { background: var(--card2); border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+    .farm-section { display: flex; flex-direction: column; gap: 6px; }
+    .fs-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-family: 'Jua', sans-serif; font-size: 14.5px; }
+    .fs-head .fs-hint { font-size: 10.5px; color: var(--muted); font-weight: 400; }
+    .fs-head .fs-sellall { border: 1.5px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 4px 10px; font-family: 'Jua', sans-serif; font-size: 11.5px; cursor: pointer; min-height: 32px; }
+    @media (prefers-color-scheme: dark) { .fs-head .fs-sellall { background: rgba(146,64,14,.35); color: #fde68a; border-color: #b45309; } }
+    .farm-plots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .plotcard {
+      border: 2px solid #c49a62; border-bottom-width: 4px; border-radius: 12px;
+      background: linear-gradient(180deg, #f6e2bf, #e9cb9a); padding: 5px 3px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; font-family: 'Jua', sans-serif; color: #5b3a17; min-width: 0; min-height: 86px; position: relative; overflow: hidden;
+    }
+    .plotcard.empty { border-style: dashed; border-bottom-style: dashed; background: rgba(210,170,110,.26); color: var(--muted); }
+    .plotcard .pemoji { font-size: 23px; line-height: 1.1; }
+    .plotcard .pname { font-size: 10.5px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .plotcard .pbar { width: 92%; height: 6px; border-radius: 999px; background: rgba(255,255,255,.65); overflow: hidden; border: 1px solid rgba(120,80,30,.18); }
+    .plotcard .pbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #86efac, #22c55e); }
+    .plotcard .pact { font-size: 9.5px; line-height: 1.15; white-space: nowrap; }
+    .plotcard.ready { border-color: #16a34a; background: linear-gradient(180deg, #dcfce7, #bbf7d0); color: #14532d; animation: plotReady 1.1s ease-in-out infinite; }
+    @keyframes plotReady { 0%,100% { box-shadow: 0 0 0 0 rgba(22,163,74,.35); } 50% { box-shadow: 0 0 0 4px rgba(22,163,74,.28); } }
+    .plotcard .pwater { position: absolute; right: 4px; top: 4px; font-size: 9px; background: rgba(255,255,255,.75); border-radius: 999px; padding: 0 4px; color: #1d4ed8; }
+    .seed-title { display: flex; align-items: center; gap: 5px; font-family: 'Jua', sans-serif; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+    .seed-title b { color: var(--accent-d); }
+    .farm-seeds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .seedcell { border: 1.5px solid var(--line); border-radius: 11px; background: var(--card2); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    .seedcell.sel { border-color: #16a34a; box-shadow: 0 0 0 2px rgba(22,163,74,.22); background: var(--good-soft); }
+    .seedmain { border: none; background: transparent; padding: 4px 1px 1px; display: flex; flex-direction: column; align-items: center; gap: 0; cursor: pointer; font-family: 'Jua', sans-serif; color: var(--text); min-height: 44px; }
+    .seedmain .semoji { font-size: 19px; line-height: 1.1; }
+    .seedmain .sname { font-size: 10px; line-height: 1.1; white-space: nowrap; }
+    .seedmain .scount { font-size: 9px; color: var(--muted); line-height: 1.1; }
+    .seedbuy { border: none; border-top: 1px solid var(--line); background: rgba(255,255,255,.45); padding: 2px 0; font-family: 'Jua', sans-serif; font-size: 9.5px; color: var(--gold); cursor: pointer; min-height: 24px; }
+    @media (prefers-color-scheme: dark) { .seedbuy { background: rgba(255,255,255,.06); } .plotcard { color: #4a2c0e; } }
+    .farm-quiz { border: 2px solid #93c5fd; background: linear-gradient(180deg, #eff6ff, #dbeafe); border-radius: 14px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; color: #1e3a8a; }
+    @media (prefers-color-scheme: dark) { .farm-quiz { background: rgba(30,58,138,.28); border-color: #1d4ed8; color: #dbeafe; } }
+    .fq-head { display: flex; align-items: center; justify-content: space-between; font-family: 'Jua', sans-serif; font-size: 13.5px; gap: 4px; }
+    .fq-head span { font-size: 10.5px; color: #1d4ed8; background: rgba(255,255,255,.7); border-radius: 999px; padding: 1px 7px; }
+    .fq-pill { align-self: flex-start; font-family: 'Jua', sans-serif; font-size: 10.5px; background: #3b82f6; color: #fff; border-radius: 999px; padding: 1px 8px; }
+    .fq-prompt { font-family: 'Jua', sans-serif; font-size: 18px; text-align: center; line-height: 1.3; }
+    .fq-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .fq-choice { border: 1.5px solid #93c5fd; background: #fff; color: #1e3a8a; border-radius: 11px; padding: 8px 4px; font-family: 'Jua', sans-serif; font-size: 15px; cursor: pointer; min-height: 44px; }
+    .fq-choice.correct { background: #16a34a; border-color: #15803d; color: #fff; }
+    .fq-choice.wrong { background: #ffe4e6; border-color: #e11d48; color: #be123c; opacity: .75; }
+    .fq-choice:disabled { cursor: default; }
+    .fq-feedback { font-family: 'Jua', sans-serif; font-size: 12px; min-height: 16px; text-align: center; color: #1d4ed8; }
+    @media (prefers-color-scheme: dark) { .fq-choice { background: #1e293b; color: #dbeafe; border-color: #3b82f6; } .fq-feedback { color: #93c5fd; } }
+    .farm-animals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 640px) { .farm-animals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .acard { border: 2px solid var(--line); background: var(--card2); border-radius: 13px; padding: 7px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-family: 'Jua', sans-serif; min-width: 0; position: relative; }
+    .acard.owned { background: var(--card); }
+    .acard.locked { opacity: .84; }
+    .acard .aemoji { font-size: 34px; line-height: 1.15; }
+    .acard .aname { font-size: 13px; line-height: 1.2; }
+    .acard .adesc { font-size: 10px; color: var(--muted); line-height: 1.2; }
+    .acard .abar { width: 100%; height: 7px; border-radius: 999px; background: rgba(120,120,120,.16); overflow: hidden; margin-top: 1px; }
+    .acard .abar i { display: block; height: 100%; background: linear-gradient(90deg, #fbbf24, #f97316); border-radius: 999px; }
+    .acard .abar.love i { background: linear-gradient(90deg, #f9a8d4, #ec4899); }
+    .acard .astat { display: flex; width: 100%; justify-content: space-between; font-size: 9.5px; color: var(--muted); }
+    .acard .arow { display: flex; gap: 4px; width: 100%; margin-top: 2px; }
+    .acard .abtn2 { flex: 1; border: none; border-radius: 9px; background: var(--accent); color: #fff; font-family: 'Jua', sans-serif; font-size: 10.5px; padding: 6px 1px; cursor: pointer; min-height: 36px; line-height: 1.1; }
+    .acard .abtn2.pet { background: #ec4899; }
+    .acard .abtn2.collect { background: #16a34a; animation: plotReady 1.1s ease-in-out infinite; }
+    .acard .abtn2.adopt { background: #7c3aed; }
+    .acard .abtn2:disabled { opacity: .45; }
+    .farm-heart { position: absolute; right: 8px; top: 6px; font-size: 16px; pointer-events: none; animation: farmPop 1s ease-out forwards; }
+    .farm-products { display: flex; flex-direction: column; gap: 5px; }
+    .prow { display: flex; align-items: center; gap: 7px; background: var(--card2); border: 1.5px solid var(--line); border-radius: 11px; padding: 5px 8px; font-family: 'Jua', sans-serif; font-size: 12.5px; }
+    .prow .pemoji2 { font-size: 22px; }
+    .prow .pinfo { flex: 1; min-width: 0; text-align: left; line-height: 1.25; }
+    .prow .pinfo small { display: block; font-size: 10px; color: var(--muted); }
+    .prow .psell { border: none; background: #16a34a; color: #fff; border-radius: 9px; padding: 7px 10px; font-family: 'Jua', sans-serif; font-size: 11.5px; cursor: pointer; min-height: 36px; white-space: nowrap; }
+    .farm-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 8px 4px; font-family: 'Jua', sans-serif; }
+    .modal-toast {
+      position: fixed; left: 50%; top: 14px; transform: translateX(-50%) translateY(-8px);
+      background: rgba(30,41,59,.92); color: #fff; font-family: 'Jua', sans-serif; font-size: 13px;
+      padding: 8px 15px; border-radius: 999px; opacity: 0; transition: all .25s ease; pointer-events: none;
+      max-width: 90vw; text-align: center; line-height: 1.35; z-index: 120; box-shadow: 0 5px 16px rgba(0,0,0,.25);
+    }
+    .modal-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div class="banner" id="banner"></div>
+  <div class="modal-toast" id="modalToast"></div>
 
   <div class="app">
     <div class="topbar">
@@ -701,6 +907,11 @@
     </div>
 
     <div class="zonebar" id="zoneRow"></div>
+
+    <div class="village-bar" id="villageBar">
+      <button class="vbar-btn house" id="openHouseQuick" type="button">🏠 집 꾸미기</button>
+      <button class="vbar-btn farm" id="openFarmQuick" type="button">🌾 채소·동물 농장</button>
+    </div>
 
     <div class="field-shell">
       <canvas id="field"></canvas>
@@ -931,6 +1142,79 @@
       <div class="row2">
         <button class="ghostbtn" id="nameCancel" type="button">취소</button>
         <button class="bigbtn" id="nameSave" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOUSE (v12: 집 꾸미기) ============ -->
+  <div class="veil" id="veilHouse">
+    <div class="sheet house-sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">🏠 내 집 꾸미기</div>
+        <span class="chip gold" id="houseGold">🪙 0</span>
+        <button class="xbtn" id="houseClose" type="button">✕</button>
+      </div>
+      <div class="house-room" id="houseRoom">
+        <div class="hr-wall" id="hrWall"></div>
+        <div class="hr-floor" id="hrFloor"></div>
+        <div class="hr-slots wall" id="hrWallSlots"></div>
+        <div class="hr-slots floor" id="hrFloorSlots"></div>
+        <div class="hr-avatar-wrap" id="hrAvatarWrap">
+          <canvas id="hrAvatarCv" width="160" height="207"></canvas>
+          <span class="hr-avname" id="hrAvatarName">7살 누나</span>
+        </div>
+        <button class="hr-posebtn" id="hrPoseBtn" type="button">🪑 앉아 쉬기</button>
+      </div>
+      <div class="house-selbar" id="houseSelBar">아래에서 가구를 고른 뒤 방 칸을 톡 눌러 주세요!</div>
+      <div class="house-tabs" id="houseTabs">
+        <button class="htab on" data-tab="furniture" type="button">🛋️ 가구</button>
+        <button class="htab" data-tab="deco" type="button">✨ 소품</button>
+        <button class="htab" data-tab="wall" type="button">🎨 벽지</button>
+        <button class="htab" data-tab="floor" type="button">🧱 바닥</button>
+      </div>
+      <div class="house-grid" id="houseGrid"></div>
+      <div class="house-tip">💡 놓인 가구를 누르면 🔄 돌리기 · ↔️ 옮기기 · 🧹 치우기를 할 수 있어요.</div>
+    </div>
+  </div>
+
+  <!-- ============ FARM (v12: 채소·동물 농장) ============ -->
+  <div class="veil" id="veilFarm">
+    <div class="sheet farm-sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">🌾 채소·동물 농장</div>
+        <span class="chip gold" id="farmGold">🪙 0</span>
+        <button class="xbtn" id="farmClose" type="button">✕</button>
+      </div>
+      <div class="farm-scene" id="farmScene">
+        <div class="fs-sign">🌈 우리 농장</div>
+        <div class="fs-sun">☀️</div>
+        <div class="fs-cloud c1">☁️</div>
+        <div class="fs-cloud c2">☁️</div>
+        <div class="fs-barn">🏠</div>
+        <div class="fs-scarecrow">🌻</div>
+        <div class="fs-animals" id="fsAnimals"></div>
+      </div>
+      <div class="farm-sum" id="farmSummary"></div>
+      <div class="farm-section">
+        <div class="fs-head"><span>🌱 텃밭 <span id="plotCount"></span></span><span class="fs-hint">씨앗 고르고 밭을 톡!</span></div>
+        <div class="farm-plots" id="farmPlots"></div>
+        <div class="seed-title">🌰 씨앗 고르기 <b id="seedSelLabel">씨앗을 골라 주세요</b></div>
+        <div class="farm-seeds" id="farmSeeds"></div>
+      </div>
+      <div class="farm-quiz" id="farmQuiz">
+        <div class="fq-head">📚 퀴즈를 맞히면 밭이 쑥쑥! <span id="fqBoost">+35 성장</span></div>
+        <div class="fq-pill" id="fqPill">숫자 문제</div>
+        <div class="fq-prompt" id="fqPrompt"></div>
+        <div class="fq-choices" id="fqChoices"></div>
+        <div class="fq-feedback" id="fqFeedback"></div>
+      </div>
+      <div class="farm-section">
+        <div class="fs-head"><span>🐾 동물 친구들</span><span class="fs-hint">밥 주고 쓰다듬어요!</span></div>
+        <div class="farm-animals" id="farmAnimals"></div>
+      </div>
+      <div class="farm-section">
+        <div class="fs-head"><span>🧺 수확물 창고</span><button class="fs-sellall" id="farmSellAll" type="button">모두 팔기</button></div>
+        <div class="farm-products" id="farmProducts"></div>
       </div>
     </div>
   </div>
@@ -9801,6 +10085,223 @@
     }
   }
 
+  /* ---------- v12: 집 꾸미기 · 농장 데이터 ---------- */
+  const HOUSE_WALLPAPERS = [
+    { id: 'sky', name: '파스텔 하늘', emoji: '☁️', price: 0, bg: 'radial-gradient(circle at 18% 28%, rgba(255,255,255,.92) 0 9%, transparent 10%), radial-gradient(circle at 36% 34%, rgba(255,255,255,.85) 0 7%, transparent 8%), radial-gradient(circle at 74% 24%, rgba(255,255,255,.9) 0 10%, transparent 11%), radial-gradient(circle at 88% 44%, rgba(255,255,255,.7) 0 6%, transparent 7%), linear-gradient(180deg, #bde6ff 0%, #e7f7ff 100%)' },
+    { id: 'sakura', name: '벚꽃 핑크', emoji: '🌸', price: 0, bg: 'radial-gradient(circle at 16% 30%, rgba(255,255,255,.85) 0 5%, transparent 6%), radial-gradient(circle at 32% 20%, #f9a8d4 0 4%, transparent 5%), radial-gradient(circle at 58% 36%, #fbcfe8 0 5%, transparent 6%), radial-gradient(circle at 80% 22%, #f472b6 0 4%, transparent 5%), radial-gradient(circle at 90% 48%, rgba(255,255,255,.8) 0 4%, transparent 5%), linear-gradient(180deg, #ffe1ec 0%, #fff4f8 100%)' },
+    { id: 'star', name: '별빛 밤하늘', emoji: '🌌', price: 30, bg: 'radial-gradient(circle at 14% 24%, #fff 0 1.3px, transparent 1.8px), radial-gradient(circle at 30% 42%, #fde68a 0 1.5px, transparent 2px), radial-gradient(circle at 48% 18%, #fff 0 1.2px, transparent 1.8px), radial-gradient(circle at 66% 38%, #bae6fd 0 1.5px, transparent 2px), radial-gradient(circle at 82% 20%, #fff 0 1.4px, transparent 1.9px), radial-gradient(circle at 92% 46%, #fbcfe8 0 1.3px, transparent 1.8px), radial-gradient(circle at 22% 54%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 74% 56%, #fff 0 1.1px, transparent 1.6px), linear-gradient(180deg, #182044 0%, #3b3f7a 100%)' },
+    { id: 'forest', name: '숲속 초록', emoji: '🌿', price: 25, bg: 'radial-gradient(circle at 20% 26%, rgba(255,255,255,.55) 0 5%, transparent 6%), radial-gradient(circle at 66% 22%, #86efac 0 4%, transparent 5%), radial-gradient(circle at 84% 44%, rgba(255,255,255,.5) 0 4%, transparent 5%), radial-gradient(circle at 38% 44%, #4ade80 0 3.5%, transparent 4.5%), linear-gradient(180deg, #c9f0d2 0%, #effbf1 100%)' },
+    { id: 'wood', name: '따뜻한 나무', emoji: '🪵', price: 20, bg: 'repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 2px, transparent 2px 28px), linear-gradient(180deg, #d9a56b 0%, #c98d55 100%)' },
+    { id: 'rainbow', name: '무지개 벽', emoji: '🌈', price: 45, bg: 'linear-gradient(180deg, #ffd6e7 0 16%, #ffe7c7 16% 32%, #fff8c9 32% 48%, #d9f7e2 48% 66%, #d6ecff 66% 82%, #e7dcff 82% 100%)' }
+  ];
+  const HOUSE_WALLPAPER_BY_ID = {};
+  HOUSE_WALLPAPERS.forEach(function (w) { HOUSE_WALLPAPER_BY_ID[w.id] = w; });
+
+  const HOUSE_FLOORS = [
+    { id: 'wood', name: '원목 마루', emoji: '🪵', price: 0, bg: 'repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 2px, transparent 2px 34px), repeating-linear-gradient(0deg, rgba(110,65,25,.18) 0 1.5px, transparent 1.5px 34px), linear-gradient(180deg, #dca76e 0%, #c98d56 100%)' },
+    { id: 'check', name: '체크 타일', emoji: '🏁', price: 0, bg: 'conic-gradient(#fff4df 25%, #f2cf9b 0 50%, #fff4df 0 75%, #f2cf9b 0) 0 0 / 54px 54px' },
+    { id: 'carpet', name: '폭신 카펫', emoji: '🧶', price: 25, bg: 'radial-gradient(circle at 24% 28%, rgba(255,255,255,.65) 0 7%, transparent 8%), radial-gradient(circle at 72% 68%, rgba(255,255,255,.55) 0 8%, transparent 9%), linear-gradient(180deg, #f9cddd 0%, #f3b3ce 100%)' },
+    { id: 'grass', name: '잔디 러그', emoji: '🌿', price: 30, bg: 'radial-gradient(circle at 22% 30%, rgba(255,255,255,.24) 0 4%, transparent 5%), repeating-linear-gradient(90deg, #8ed36c 0 18px, #7ac65c 18px 36px)' },
+    { id: 'star', name: '별빛 타일', emoji: '✨', price: 35, bg: 'radial-gradient(circle at 18% 26%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 56% 64%, #fde68a 0 1.5px, transparent 2px), radial-gradient(circle at 82% 30%, #bae6fd 0 1.5px, transparent 2px), repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 38px), linear-gradient(180deg, #29315f 0%, #1c2347 100%)' },
+    { id: 'rainbowtile', name: '무지개 타일', emoji: '🌈', price: 50, bg: 'conic-gradient(from 0deg, #ffd6e7 0 25%, #d6f1ff 0 50%, #fff3c4 0 75%, #d9f7e2 0) 0 0 / 56px 56px' }
+  ];
+  const HOUSE_FLOOR_BY_ID = {};
+  HOUSE_FLOORS.forEach(function (f) { HOUSE_FLOOR_BY_ID[f.id] = f; });
+
+  const HOUSE_ITEMS = [
+    // 가구 15종
+    { id: 'bed', name: '포근 침대', emoji: '🛏️', price: 40, place: 'floor', cat: 'furniture' },
+    { id: 'sofa', name: '몽글 소파', emoji: '🛋️', price: 40, place: 'floor', cat: 'furniture' },
+    { id: 'dining', name: '식탁', emoji: '🍽️', price: 25, place: 'floor', cat: 'furniture' },
+    { id: 'chair', name: '의자', emoji: '🪑', price: 15, place: 'floor', cat: 'furniture' },
+    { id: 'bookshelf', name: '책장', emoji: '📚', price: 35, place: 'floor', cat: 'furniture' },
+    { id: 'wardrobe', name: '옷장', emoji: '🚪', price: 30, place: 'floor', cat: 'furniture' },
+    { id: 'computer', name: 'TV·컴퓨터', emoji: '🖥️', price: 45, place: 'floor', cat: 'furniture' },
+    { id: 'bathtub', name: '거품 욕조', emoji: '🛁', price: 50, place: 'floor', cat: 'furniture' },
+    { id: 'kitchen', name: '부엌 싱크대', emoji: '🍳', price: 45, place: 'floor', cat: 'furniture' },
+    { id: 'piano', name: '피아노', emoji: '🎹', price: 70, place: 'floor', cat: 'furniture' },
+    { id: 'desk', name: '공부 책상', emoji: '✏️', price: 30, place: 'floor', cat: 'furniture' },
+    { id: 'clock', name: '괘종시계', emoji: '🕰️', price: 35, place: 'floor', cat: 'furniture' },
+    { id: 'fireplace', name: '벽난로', emoji: '🔥', price: 60, place: 'floor', cat: 'furniture' },
+    { id: 'fishtank', name: '어항', emoji: '🐠', price: 55, place: 'floor', cat: 'furniture' },
+    { id: 'tent', name: '비밀 텐트', emoji: '⛺', price: 35, place: 'floor', cat: 'furniture' },
+    // 꾸미기 소품 15종 (벽 7 + 바닥 8)
+    { id: 'window', name: '아치 창문', emoji: '🪟', price: 30, place: 'wall', cat: 'deco' },
+    { id: 'frame', name: '액자', emoji: '🖼️', price: 15, place: 'wall', cat: 'deco' },
+    { id: 'garland', name: '별 가랜드', emoji: '✨', price: 20, place: 'wall', cat: 'deco' },
+    { id: 'mirror', name: '예쁜 거울', emoji: '🪞', price: 25, place: 'wall', cat: 'deco' },
+    { id: 'moonlamp', name: '달빛 무드등', emoji: '🌙', price: 25, place: 'wall', cat: 'deco' },
+    { id: 'ribbon', name: '리본 가랜드', emoji: '🎀', price: 10, place: 'wall', cat: 'deco' },
+    { id: 'art', name: '그림판', emoji: '🎨', price: 15, place: 'wall', cat: 'deco' },
+    { id: 'plant', name: '화분', emoji: '🪴', price: 20, place: 'floor', cat: 'deco' },
+    { id: 'teddy', name: '곰인형', emoji: '🧸', price: 20, place: 'floor', cat: 'deco' },
+    { id: 'rug', name: '무지개 러그', emoji: '🌈', price: 25, place: 'floor', cat: 'deco' },
+    { id: 'lamp', name: '무드등', emoji: '🪔', price: 25, place: 'floor', cat: 'deco' },
+    { id: 'cactus', name: '선인장', emoji: '🌵', price: 15, place: 'floor', cat: 'deco' },
+    { id: 'flowers', name: '꽃병', emoji: '💐', price: 15, place: 'floor', cat: 'deco' },
+    { id: 'balloon', name: '풍선', emoji: '🎈', price: 10, place: 'floor', cat: 'deco' },
+    { id: 'basket', name: '바구니', emoji: '🧺', price: 10, place: 'floor', cat: 'deco' }
+  ];
+  const HOUSE_ITEM_BY_ID = {};
+  HOUSE_ITEMS.forEach(function (it) { HOUSE_ITEM_BY_ID[it.id] = it; });
+  const HOUSE_STARTER_ITEMS = ['bed', 'chair', 'bookshelf', 'plant', 'teddy', 'window', 'frame'];
+  const HOUSE_STARTER_WALLS = ['sky', 'sakura'];
+  const HOUSE_STARTER_FLOORS = ['wood', 'check'];
+  const HOUSE_WALL_SLOT_COUNT = 4;
+  const HOUSE_FLOOR_SLOT_COUNT = 8;
+
+  const FARM_CROPS = [
+    { id: 'carrot', name: '당근', emoji: '🥕', seedPrice: 3, sell: 12 },
+    { id: 'tomato', name: '토마토', emoji: '🍅', seedPrice: 4, sell: 16 },
+    { id: 'strawberry', name: '딸기', emoji: '🍓', seedPrice: 4, sell: 17 },
+    { id: 'corn', name: '옥수수', emoji: '🌽', seedPrice: 5, sell: 20 },
+    { id: 'potato', name: '감자', emoji: '🥔', seedPrice: 3, sell: 13 },
+    { id: 'lettuce', name: '배추', emoji: '🥬', seedPrice: 3, sell: 12 },
+    { id: 'eggplant', name: '가지', emoji: '🍆', seedPrice: 4, sell: 16 },
+    { id: 'pumpkin', name: '호박', emoji: '🎃', seedPrice: 6, sell: 24 },
+    { id: 'watermelon', name: '수박', emoji: '🍉', seedPrice: 7, sell: 28 },
+    { id: 'sweetpotato', name: '고구마', emoji: '🍠', seedPrice: 5, sell: 21 }
+  ];
+  const FARM_CROP_BY_ID = {};
+  FARM_CROPS.forEach(function (c) { FARM_CROP_BY_ID[c.id] = c; });
+  const FARM_PLOT_COUNT = 8;
+
+  const FARM_PRODUCTS = {
+    milk: { name: '우유', emoji: '🥛', sell: 18 },
+    egg: { name: '달걀', emoji: '🥚', sell: 10 },
+    wool: { name: '양털', emoji: '🧶', sell: 20 },
+    truffle: { name: '송로버섯', emoji: '🍄', sell: 25 },
+    goldenApple: { name: '황금사과', emoji: '🍎', sell: 32 },
+    carrotBonus: { name: '당근 선물', emoji: '🥕', sell: 8 }
+  };
+
+  const FARM_ANIMALS = [
+    { id: 'cow', name: '젖소', emoji: '🐮', price: 45, product: 'milk', desc: '우유를 팡팡! 🥛' },
+    { id: 'chicken', name: '꼬꼬닭', emoji: '🐔', price: 0, product: 'egg', desc: '매일 달걀! 🥚' },
+    { id: 'sheep', name: '복슬양', emoji: '🐑', price: 40, product: 'wool', desc: '복슬복슬 양털! 🧶' },
+    { id: 'pig', name: '아기돼지', emoji: '🐷', price: 45, product: 'truffle', desc: '보물을 찾아요! 🍄' },
+    { id: 'rabbit', name: '토끼', emoji: '🐰', price: 0, product: 'carrotBonus', desc: '당근 보너스! 🥕' }
+  ];
+  const FARM_ANIMAL_BY_ID = {};
+  FARM_ANIMALS.forEach(function (a) { FARM_ANIMAL_BY_ID[a.id] = a; });
+
+  function makeEmptyPlot() { return { crop: '', progress: 0, waters: 0, lastAt: 0 }; }
+  function defaultFarmState() {
+    const seeds = {};
+    FARM_CROPS.forEach(function (c, i) { seeds[c.id] = i === 0 ? 3 : (i < 6 ? 2 : 1); });
+    const plots = [];
+    for (let i = 0; i < FARM_PLOT_COUNT; i++) plots.push(makeEmptyPlot());
+    const animals = {};
+    FARM_ANIMALS.forEach(function (a) {
+      animals[a.id] = { owned: a.price === 0, grow: 0, love: 0 };
+    });
+    animals.chicken.grow = 25; animals.chicken.love = 10;
+    animals.rabbit.grow = 25; animals.rabbit.love = 10;
+    return { plots: plots, seeds: seeds, animals: animals, products: {}, harvested: 0 };
+  }
+  function defaultHouseState() {
+    return {
+      wallpaper: 'sky',
+      floor: 'wood',
+      owned: HOUSE_STARTER_ITEMS.slice(),
+      ownedWalls: HOUSE_STARTER_WALLS.slice(),
+      ownedFloors: HOUSE_STARTER_FLOORS.slice(),
+      placed: {
+        wall: [{ id: 'window', rot: 0 }, null, { id: 'frame', rot: 0 }, null],
+        floor: [{ id: 'bed', rot: 0 }, null, null, { id: 'plant', rot: 0 }, null, null, null, { id: 'teddy', rot: 0 }]
+      },
+      pose: 'stand'
+    };
+  }
+  function normalizeHouseState(raw) {
+    const d = defaultHouseState();
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const out = defaultHouseState();
+    out.wallpaper = HOUSE_WALLPAPER_BY_ID[src.wallpaper] ? src.wallpaper : d.wallpaper;
+    out.floor = HOUSE_FLOOR_BY_ID[src.floor] ? src.floor : d.floor;
+    out.owned = HOUSE_STARTER_ITEMS.slice();
+    if (Array.isArray(src.owned)) {
+      src.owned.forEach(function (id) { if (HOUSE_ITEM_BY_ID[id] && out.owned.indexOf(id) < 0) out.owned.push(id); });
+    }
+    out.ownedWalls = HOUSE_STARTER_WALLS.slice();
+    if (Array.isArray(src.ownedWalls)) {
+      src.ownedWalls.forEach(function (id) { if (HOUSE_WALLPAPER_BY_ID[id] && out.ownedWalls.indexOf(id) < 0) out.ownedWalls.push(id); });
+    }
+    if (out.ownedWalls.indexOf(out.wallpaper) < 0) out.ownedWalls.push(out.wallpaper);
+    out.ownedFloors = HOUSE_STARTER_FLOORS.slice();
+    if (Array.isArray(src.ownedFloors)) {
+      src.ownedFloors.forEach(function (id) { if (HOUSE_FLOOR_BY_ID[id] && out.ownedFloors.indexOf(id) < 0) out.ownedFloors.push(id); });
+    }
+    if (out.ownedFloors.indexOf(out.floor) < 0) out.ownedFloors.push(out.floor);
+    function normSlots(arr, zone, count) {
+      const res = [];
+      for (let i = 0; i < count; i++) {
+        const cell = Array.isArray(arr) ? arr[i] : null;
+        if (cell && typeof cell === 'object' && HouseValidItem(cell.id, zone)) {
+          const rot = (parseInt(cell.rot, 10) || 0) % 360;
+          res.push({ id: cell.id, rot: rot < 0 ? rot + 360 : rot });
+        } else res.push(null);
+      }
+      return res;
+    }
+    if (src.placed && typeof src.placed === 'object') {
+      out.placed = {
+        wall: normSlots(src.placed.wall, 'wall', HOUSE_WALL_SLOT_COUNT),
+        floor: normSlots(src.placed.floor, 'floor', HOUSE_FLOOR_SLOT_COUNT)
+      };
+    }
+    out.pose = src.pose === 'sit' ? 'sit' : 'stand';
+    return out;
+  }
+  function HouseValidItem(id, zone) {
+    const it = HOUSE_ITEM_BY_ID[id];
+    return !!(it && it.place === zone);
+  }
+  function normalizeFarmState(raw) {
+    const d = defaultFarmState();
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const out = defaultFarmState();
+    if (Array.isArray(src.plots)) {
+      for (let i = 0; i < FARM_PLOT_COUNT; i++) {
+        const p0 = src.plots[i];
+        if (p0 && typeof p0 === 'object' && FARM_CROP_BY_ID[p0.crop]) {
+          out.plots[i] = {
+            crop: p0.crop,
+            progress: Math.max(0, Math.min(100, Math.round(Number(p0.progress) || 0))),
+            waters: Math.max(0, Math.min(3, parseInt(p0.waters, 10) || 0)),
+            lastAt: Math.max(0, Number(p0.lastAt) || 0)
+          };
+        } else out.plots[i] = makeEmptyPlot();
+      }
+    }
+    if (src.seeds && typeof src.seeds === 'object') {
+      FARM_CROPS.forEach(function (c) {
+        const n = Math.max(0, parseInt(src.seeds[c.id], 10) || 0);
+        out.seeds[c.id] = Math.min(999, n);
+      });
+    }
+    if (src.animals && typeof src.animals === 'object') {
+      FARM_ANIMALS.forEach(function (a) {
+        const ra = src.animals[a.id];
+        if (!ra || typeof ra !== 'object') return;
+        out.animals[a.id] = {
+          owned: a.price === 0 ? true : !!ra.owned,
+          grow: Math.max(0, Math.min(100, Math.round(Number(ra.grow) || 0))),
+          love: Math.max(0, Math.min(100, Math.round(Number(ra.love) || 0)))
+        };
+      });
+    }
+    out.products = {};
+    if (src.products && typeof src.products === 'object') {
+      Object.keys(FARM_PRODUCTS).forEach(function (id) {
+        const n = Math.max(0, parseInt(src.products[id], 10) || 0);
+        if (n > 0) out.products[id] = Math.min(999, n);
+      });
+    }
+    out.harvested = Math.max(0, parseInt(src.harvested, 10) || 0);
+    return out;
+  }
+
   function defaultProfile(idx) {
     const PARENT_NAMES = ['7살 누나', '6살 동생', '부모'];
     const PARENT_AVATARS = ['🧝‍♀️', '🧝‍♂️', '🧑‍🏫'];
@@ -9851,7 +10352,10 @@
       dinoOwned: true,
       dinoDrawing: '',
       dinoPartsOwned: [],
-      dinoPartsEquipped: { head: '', saddle: '', wing: '', tail: '', neck: '' }
+      dinoPartsEquipped: { head: '', saddle: '', wing: '', tail: '', neck: '' },
+      // v12: 집 꾸미기 · 채소·동물 농장 (기존 저장값은 normalizeProfile에서 안전하게 보완)
+      house: defaultHouseState(),
+      farm: defaultFarmState()
     };
   }
 
@@ -9956,6 +10460,9 @@
       const id = raw && raw.dinoPartsEquipped ? raw.dinoPartsEquipped[s.key] : '';
       p.dinoPartsEquipped[s.key] = (typeof id === 'string' && p.dinoPartsOwned.indexOf(id) >= 0 && DINO_PART_BY_ID[id] && DINO_PART_BY_ID[id].slot === s.key) ? id : '';
     });
+    // v12: 집 꾸미기·농장 — 기존 저장 데이터는 건드리지 않고 새 필드만 기본값과 함께 보완한다.
+    p.house = normalizeHouseState(raw && raw.house);
+    p.farm = normalizeFarmState(raw && raw.farm);
     return p;
   }
 
@@ -12675,6 +13182,7 @@
     }
     if (el.veilDress.classList.contains('open')) renderDress();
     if (el.veilShop.classList.contains('open')) renderShop();
+    if (el.veilHouse && el.veilHouse.classList.contains('open')) renderHouse();
   }
 
   function clampBounds(x, y) {
@@ -12740,6 +13248,8 @@
     let healed = false;
     if (zoneId === 'village') {
       field.npcs = [
+        { key: 'house', kind: 'house', name: '집 꾸미기', x: 76, y: 200 },
+        { key: 'farm', kind: 'farm', name: '채소·동물 농장', x: 286, y: 200 },
         { key: 'shop', kind: 'shop', name: '상점', x: 112, y: 258 },
         { key: 'quest', kind: 'quest', name: '퀘스트', x: 250, y: 258 }
       ];
@@ -12777,7 +13287,9 @@
     if (pend.type === 'monster') {
       if (pend.ref && !pend.ref.dead) openBattle(pend.ref);
     } else if (pend.type === 'npc') {
-      if (pend.ref.kind === 'shop') openShop();
+      if (pend.ref.kind === 'house') openHouse();
+      else if (pend.ref.kind === 'farm') openFarm();
+      else if (pend.ref.kind === 'shop') openShop();
       else openQuest();
     }
   }
@@ -12804,9 +13316,18 @@
         return;
       }
     }
-    // NPC
+    // NPC · 시작 마을 집 2채(집 꾸미기 / 농장)
     for (let i = 0; i < field.npcs.length; i++) {
       const n = field.npcs[i];
+      if (n.kind === 'house' || n.kind === 'farm') {
+        // 집(지붕 + 간판 말풍선) 전체를 톡 누르면 걸어가서 들어간다.
+        if (Math.abs(wx - n.x) < 46 && wy > 54 && wy < 206) {
+          field.pending = { type: 'npc', ref: n };
+          setTarget(n.x, n.y + 34);
+          return;
+        }
+        continue;
+      }
       if (Math.hypot(wx - n.x, wy - (n.y - 34)) < 40) {
         field.pending = { type: 'npc', ref: n };
         setTarget(n.x, n.y + 34);
@@ -13036,6 +13557,7 @@
   }
 
   function drawNpcEntity(g, n) {
+    if (n.kind === 'house' || n.kind === 'farm') return; // 집 2채는 배경 그림 + 위쪽 간판으로 표시
     const u = 2.0;
     drawShadow(g, n.x, n.y + 1, 13);
     if (n.kind === 'shop') {
@@ -13072,10 +13594,43 @@
     }
   }
 
+  function drawHouseLabel(g, x, label, color, bg, border) {
+    g.save();
+    g.font = "bold 11.5px 'Jua', 'Pretendard', sans-serif";
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const tw = g.measureText(label).width;
+    const w = Math.max(74, Math.ceil(tw) + 18);
+    const h = 23;
+    const bob = Math.sin(performance.now() / 520 + x) * 1.6;
+    const y = 58 + bob;
+    const rr = 9;
+    g.fillStyle = 'rgba(60,40,20,0.18)';
+    if (g.roundRect) { g.beginPath(); g.roundRect(x - w / 2, y + 3, w, h, rr); g.fill(); }
+    else g.fillRect(x - w / 2, y + 3, w, h);
+    g.fillStyle = bg;
+    g.strokeStyle = border;
+    g.lineWidth = 2;
+    if (g.roundRect) { g.beginPath(); g.roundRect(x - w / 2, y, w, h, rr); g.fill(); g.stroke(); }
+    else { g.fillRect(x - w / 2, y, w, h); g.strokeRect(x - w / 2, y, w, h); }
+    // 말풍선 꼬리
+    g.beginPath(); g.moveTo(x - 5, y + h); g.lineTo(x + 5, y + h); g.lineTo(x, y + h + 7); g.closePath();
+    g.fillStyle = bg; g.fill();
+    g.fillStyle = color;
+    g.fillText(label, x, y + h / 2 + 1);
+    g.restore();
+  }
+
   function renderField() {
     const g = fieldCtx;
     g.clearRect(0, 0, WORLD.w, WORLD.h);
     g.drawImage(buildZoneBg(field.zone), 0, 0, WORLD.w, WORLD.h);
+
+    // 시작 마을 집 2채 간판 말풍선 (집을 톡 누르면 들어가요)
+    if (field.zone === 'village') {
+      drawHouseLabel(g, 76, '🏠 집 꾸미기', '#9d174d', 'rgba(255,241,245,0.96)', '#f472b6');
+      drawHouseLabel(g, 286, '🌾 채소·동물 농장', '#166534', 'rgba(240,253,244,0.96)', '#4ade80');
+    }
 
     // 화면 맨 위 그늘
     g.fillStyle = 'rgba(0,0,0,0.05)';
@@ -13213,15 +13768,26 @@
 
     veilQuest: $('veilQuest'), questClose: $('questClose'), questBody: $('questBody'),
 
-    veilName: $('veilName'), nameInput: $('nameInput'), nameClose: $('nameClose'), nameCancel: $('nameCancel'), nameSave: $('nameSave')
+    veilName: $('veilName'), nameInput: $('nameInput'), nameClose: $('nameClose'), nameCancel: $('nameCancel'), nameSave: $('nameSave'),
+    veilHouse: $('veilHouse'), veilFarm: $('veilFarm'), villageBar: $('villageBar')
   };
 
   let toastTimer = 0;
   function toast(msg, ms) {
     el.fieldToast.textContent = msg;
     el.fieldToast.classList.add('show');
+    const mt = document.getElementById('modalToast');
+    if (mt) {
+      mt.textContent = msg;
+      if (document.querySelector('.veil.open')) mt.classList.add('show');
+      else mt.classList.remove('show');
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.fieldToast.classList.remove('show'), ms || 2200);
+    toastTimer = setTimeout(() => {
+      el.fieldToast.classList.remove('show');
+      const m = document.getElementById('modalToast');
+      if (m) m.classList.remove('show');
+    }, ms || 2200);
   }
   let bannerTimer = 0;
   function banner(msg) {
@@ -13322,6 +13888,7 @@
     const unlocked = unlockedZones(p);
     const zi = Math.max(0, ZONES.findIndex(function (z) { return z.id === field.zone; }));
     const z = ZONES[zi] || ZONES[0];
+    if (el.villageBar) el.villageBar.style.display = (field.zone === 'village') ? '' : 'none';
     if (!el.zoneRow) return;
     el.zoneRow.innerHTML = '';
     const prev = ZONES[zi - 1];
@@ -15535,6 +16102,796 @@
   }
 
   /* =========================================================
+     12.5 HOUSE & FARM (v12)
+     ========================================================= */
+
+  let houseTab = 'furniture';
+  let houseSelItem = null;
+  let houseSelSlot = null;
+  let houseMoveFrom = null;
+  let farmSeedSel = '';
+  let farmQuizState = { q: null, answered: false, feedback: '' };
+  let farmTimer = null;
+
+  /* ---------- 집 꾸미기 ---------- */
+  function openHouse() {
+    field.frozen = true;
+    houseSelItem = null; houseSelSlot = null; houseMoveFrom = null;
+    const v = document.getElementById('veilHouse');
+    if (v) v.classList.add('open');
+    renderHouse();
+  }
+  function closeHouse() {
+    const v = document.getElementById('veilHouse');
+    if (v) v.classList.remove('open');
+    field.frozen = false;
+  }
+
+  function houseSlotClass(zone, idx) {
+    const h = getProfile().house;
+    const cell = h.placed[zone] && h.placed[zone][idx];
+    let cls = 'hr-slot' + (cell ? ' filled' : '');
+    if (houseSelSlot && houseSelSlot.zone === zone && houseSelSlot.index === idx) cls += ' sel';
+    if (houseMoveFrom) cls += ' target';
+    return cls;
+  }
+
+  function renderHouse() {
+    const p = getProfile();
+    const h = p.house;
+    const gGold = document.getElementById('houseGold');
+    if (gGold) gGold.textContent = '🪙 ' + p.gold;
+    const wallEl = document.getElementById('hrWall');
+    const floorEl = document.getElementById('hrFloor');
+    const wp = HOUSE_WALLPAPER_BY_ID[h.wallpaper] || HOUSE_WALLPAPERS[0];
+    const fl = HOUSE_FLOOR_BY_ID[h.floor] || HOUSE_FLOORS[0];
+    if (wallEl) wallEl.style.background = wp.bg;
+    if (floorEl) floorEl.style.background = fl.bg;
+
+    function fillSlotZone(containerId, zone) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = '';
+      const count = zone === 'wall' ? HOUSE_WALL_SLOT_COUNT : HOUSE_FLOOR_SLOT_COUNT;
+      for (let i = 0; i < count; i++) {
+        const cell = h.placed[zone][i];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = houseSlotClass(zone, i);
+        b.dataset.houseSlot = zone;
+        b.dataset.idx = String(i);
+        if (cell) {
+          const it = HOUSE_ITEM_BY_ID[cell.id];
+          const sp = document.createElement('span');
+          sp.className = 'hr-item';
+          sp.textContent = it ? it.emoji : '❓';
+          sp.style.transform = 'rotate(' + (cell.rot || 0) + 'deg)';
+          b.title = it ? it.name : '';
+          b.setAttribute('aria-label', it ? it.name : '가구');
+          b.appendChild(sp);
+        } else {
+          const sp = document.createElement('span');
+          sp.className = 'hr-empty';
+          sp.textContent = '＋';
+          b.appendChild(sp);
+        }
+        box.appendChild(b);
+      }
+    }
+    fillSlotZone('hrWallSlots', 'wall');
+    fillSlotZone('hrFloorSlots', 'floor');
+
+    // 현재 내 아바타(장착 코스튬 그대로)가 꾸민 방에 놀러 옴
+    const wrap = document.getElementById('hrAvatarWrap');
+    const cv = document.getElementById('hrAvatarCv');
+    const room = document.getElementById('houseRoom');
+    if (wrap && cv) {
+      wrap.classList.toggle('sit', h.pose === 'sit');
+      const roomW = (room && room.clientWidth) ? room.clientWidth : 330;
+      const avW = Math.max(54, Math.round(roomW * 0.19));
+      const avH = Math.round(avW * 300 / 232);
+      hiDPI(cv, avW, avH);
+      paintAvatar(cv, p, activeSlot, {});
+    }
+    const avName = document.getElementById('hrAvatarName');
+    if (avName) avName.textContent = p.name + (h.pose === 'sit' ? ' 💤' : ' ✨');
+    const poseBtn = document.getElementById('hrPoseBtn');
+    if (poseBtn) poseBtn.textContent = h.pose === 'sit' ? '🧍 서 있기' : '🪑 앉아 쉬기';
+
+    // 선택/안내 바
+    const bar = document.getElementById('houseSelBar');
+    if (bar) {
+      bar.innerHTML = '';
+      bar.classList.toggle('active', !!(houseSelItem || houseSelSlot || houseMoveFrom));
+      if (houseMoveFrom) {
+        const s = document.createElement('span');
+        s.textContent = '↔️ 옮길 곳의 칸을 톡 눌러 주세요!';
+        bar.appendChild(s);
+        const acts = document.createElement('div'); acts.className = 'sel-actions';
+        const cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.className = 'sel-btn'; cancel.dataset.houseAct = 'cancel'; cancel.textContent = '취소';
+        acts.appendChild(cancel); bar.appendChild(acts);
+      } else if (houseSelItem) {
+        const it = HOUSE_ITEM_BY_ID[houseSelItem];
+        const s = document.createElement('span');
+        s.textContent = (it ? it.emoji + ' ' + it.name : '아이템') + ' 선택됨 — ' + (it && it.place === 'wall' ? '벽' : '바닥') + ' 칸을 톡 누르세요!';
+        bar.appendChild(s);
+        const acts = document.createElement('div'); acts.className = 'sel-actions';
+        const cancel = document.createElement('button');
+        cancel.type = 'button'; cancel.className = 'sel-btn'; cancel.dataset.houseAct = 'cancel'; cancel.textContent = '취소';
+        acts.appendChild(cancel); bar.appendChild(acts);
+      } else if (houseSelSlot) {
+        const cell = h.placed[houseSelSlot.zone] && h.placed[houseSelSlot.zone][houseSelSlot.index];
+        if (cell) {
+          const it = HOUSE_ITEM_BY_ID[cell.id];
+          const s = document.createElement('span');
+          s.textContent = (it ? it.emoji + ' ' + it.name : '가구') + ' 골랐어요';
+          bar.appendChild(s);
+          const acts = document.createElement('div'); acts.className = 'sel-actions';
+          [['rotate', '🔄 돌리기'], ['move', '↔️ 옮기기'], ['remove', '🧹 치우기']].forEach(function (pair) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'sel-btn' + (pair[0] === 'remove' ? ' danger' : '');
+            b.dataset.houseAct = pair[0]; b.textContent = pair[1];
+            acts.appendChild(b);
+          });
+          bar.appendChild(acts);
+        } else houseSelSlot = null;
+      }
+      if (!bar.children.length) {
+        const s = document.createElement('span');
+        s.textContent = '아래에서 가구를 고른 뒤 방 칸을 톡 눌러 주세요!';
+        bar.appendChild(s);
+      }
+    }
+
+    const tabs = document.getElementById('houseTabs');
+    if (tabs) {
+      Array.prototype.forEach.call(tabs.querySelectorAll('.htab'), function (b) {
+        b.classList.toggle('on', b.dataset.tab === houseTab);
+      });
+    }
+
+    const grid = document.getElementById('houseGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    if (houseTab === 'furniture' || houseTab === 'deco') {
+      HOUSE_ITEMS.filter(function (it) { return it.cat === houseTab; }).forEach(function (it) {
+        const owned = h.owned.indexOf(it.id) >= 0;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hcard' + (owned ? ' own' : '') + (houseSelItem === it.id ? ' sel' : '') + (!owned && p.gold < it.price ? ' poor' : '');
+        b.dataset.houseItem = it.id;
+        const em = document.createElement('span'); em.className = 'hemoji'; em.textContent = it.emoji;
+        const nm = document.createElement('span'); nm.className = 'hname'; nm.textContent = it.name;
+        const co = document.createElement('span'); co.className = 'hcost';
+        co.textContent = owned ? (houseSelItem === it.id ? '✨ 고르는 중' : (it.place === 'wall' ? '벽 · 놓기' : '바닥 · 놓기')) : ('🪙 ' + it.price);
+        b.appendChild(em); b.appendChild(nm); b.appendChild(co);
+        if (houseSelItem === it.id) { const ck = document.createElement('span'); ck.className = 'hcheck'; ck.textContent = '선택'; b.appendChild(ck); }
+        grid.appendChild(b);
+      });
+    } else if (houseTab === 'wall') {
+      HOUSE_WALLPAPERS.forEach(function (w) {
+        const owned = h.ownedWalls.indexOf(w.id) >= 0;
+        const active = h.wallpaper === w.id;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hcard' + (owned ? ' own' : '') + (active ? ' active' : '') + (!owned && p.gold < w.price ? ' poor' : '');
+        b.dataset.houseWall = w.id;
+        const sw = document.createElement('span'); sw.className = 'hwall-swatch'; sw.style.background = w.bg;
+        const nm = document.createElement('span'); nm.className = 'hname'; nm.textContent = w.emoji + ' ' + w.name;
+        const co = document.createElement('span'); co.className = 'hcost';
+        co.textContent = active ? '✨ 사용 중' : (owned ? '적용하기' : '🪙 ' + w.price);
+        b.appendChild(sw); b.appendChild(nm); b.appendChild(co);
+        if (active) { const ck = document.createElement('span'); ck.className = 'hcheck'; ck.textContent = '사용'; b.appendChild(ck); }
+        grid.appendChild(b);
+      });
+    } else {
+      HOUSE_FLOORS.forEach(function (f) {
+        const owned = h.ownedFloors.indexOf(f.id) >= 0;
+        const active = h.floor === f.id;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hcard' + (owned ? ' own' : '') + (active ? ' active' : '') + (!owned && p.gold < f.price ? ' poor' : '');
+        b.dataset.houseFloor = f.id;
+        const sw = document.createElement('span'); sw.className = 'hwall-swatch'; sw.style.background = f.bg;
+        const nm = document.createElement('span'); nm.className = 'hname'; nm.textContent = f.emoji + ' ' + f.name;
+        const co = document.createElement('span'); co.className = 'hcost';
+        co.textContent = active ? '✨ 사용 중' : (owned ? '적용하기' : '🪙 ' + f.price);
+        b.appendChild(sw); b.appendChild(nm); b.appendChild(co);
+        if (active) { const ck = document.createElement('span'); ck.className = 'hcheck'; ck.textContent = '사용'; b.appendChild(ck); }
+        grid.appendChild(b);
+      });
+    }
+  }
+
+  function selectOrBuyHouseItem(id) {
+    const it = HOUSE_ITEM_BY_ID[id];
+    if (!it) return;
+    const p = getProfile();
+    const h = p.house;
+    if (h.owned.indexOf(id) < 0) {
+      if (p.gold < it.price) { toast('🪙 골드가 부족해요! 농장·사냥으로 골드를 모아 보세요'); return; }
+      p.gold -= it.price;
+      h.owned.push(id);
+      save(); sfxChest(); renderStatus();
+      toast('🎉 ' + it.name + ' 구매 완료! 방에 놓아 보세요');
+    }
+    houseSelItem = (houseSelItem === id) ? null : id;
+    houseSelSlot = null; houseMoveFrom = null;
+    renderHouse();
+  }
+
+  function applyHouseSurface(kind, id) {
+    const p = getProfile();
+    const h = p.house;
+    const isWall = kind === 'wall';
+    const def = isWall ? HOUSE_WALLPAPER_BY_ID[id] : HOUSE_FLOOR_BY_ID[id];
+    if (!def) return;
+    const ownedList = isWall ? h.ownedWalls : h.ownedFloors;
+    let bought = false;
+    if (ownedList.indexOf(id) < 0) {
+      if (p.gold < def.price) { toast('🪙 골드가 부족해요! 농장·사냥으로 골드를 모아 보세요'); return; }
+      p.gold -= def.price;
+      ownedList.push(id);
+      bought = true;
+    }
+    if (isWall) h.wallpaper = id; else h.floor = id;
+    save(); sfxChest(); renderStatus(); renderHouse();
+    toast((bought ? '🎉 구매 완료! ' : '✨ ') + def.name + (isWall ? ' 벽지로 바꿨어요' : ' 바닥으로 바꿨어요'));
+  }
+
+  function handleHouseSlotClick(zone, idx) {
+    const p = getProfile();
+    const h = p.house;
+    if (houseMoveFrom) {
+      const from = houseMoveFrom;
+      if (from.zone === zone && from.index === idx) { houseMoveFrom = null; renderHouse(); return; }
+      const source = h.placed[from.zone][from.index];
+      if (!source) { houseMoveFrom = null; renderHouse(); return; }
+      const dest = h.placed[zone][idx];
+      h.placed[from.zone][from.index] = dest || null;
+      h.placed[zone][idx] = source;
+      houseMoveFrom = null;
+      houseSelSlot = { zone: zone, index: idx };
+      save(); sfxCorrect(); renderHouse();
+      toast('↔️ 가구를 옮겼어요!');
+      return;
+    }
+    if (houseSelItem) {
+      const it = HOUSE_ITEM_BY_ID[houseSelItem];
+      if (!it) { houseSelItem = null; renderHouse(); return; }
+      if (it.place !== zone) { toast(it.place === 'wall' ? '🪟 이 소품은 벽 칸에 놓는 거예요!' : '🪑 이 가구는 바닥 칸에 놓는 거예요!'); return; }
+      const old = h.placed[zone][idx];
+      h.placed[zone][idx] = { id: it.id, rot: (old && old.id === it.id) ? (old.rot || 0) : 0 };
+      houseSelItem = null;
+      houseSelSlot = { zone: zone, index: idx };
+      save(); playTone(660, 0.09, 'triangle'); renderHouse(); renderStatus();
+      toast(it.emoji + ' ' + it.name + '을(를) 놓았어요!');
+      return;
+    }
+    const cell = h.placed[zone][idx];
+    if (cell) { houseSelSlot = { zone: zone, index: idx }; renderHouse(); }
+    else toast('아래에서 가구나 소품을 고른 뒤 방 칸을 톡 눌러 주세요 ✨');
+  }
+
+  function handleHouseAction(act) {
+    const p = getProfile();
+    const h = p.house;
+    if (act === 'cancel') { houseSelItem = null; houseSelSlot = null; houseMoveFrom = null; renderHouse(); return; }
+    if (act === 'move' && houseSelSlot) {
+      houseMoveFrom = { zone: houseSelSlot.zone, index: houseSelSlot.index };
+      houseSelSlot = null;
+      renderHouse(); toast('↔️ 옮길 칸을 톡 눌러 주세요!'); return;
+    }
+    if (!houseSelSlot) return;
+    const cell = h.placed[houseSelSlot.zone] && h.placed[houseSelSlot.zone][houseSelSlot.index];
+    if (!cell) return;
+    if (act === 'rotate') {
+      cell.rot = ((parseInt(cell.rot, 10) || 0) + 90) % 360;
+      save(); playTone(560, 0.07, 'sine'); renderHouse();
+      toast('🔄 빙글 돌렸어요!');
+    } else if (act === 'remove') {
+      h.placed[houseSelSlot.zone][houseSelSlot.index] = null;
+      houseSelSlot = null; save(); playTone(320, 0.09, 'sine'); renderHouse();
+      toast('🧹 가구를 치웠어요!');
+    }
+  }
+
+  /* ---------- 채소·동물 농장 ---------- */
+  function openFarm() {
+    field.frozen = true;
+    if (!farmQuizState.q || farmQuizState.answered) { farmQuizState.q = makeFarmQuiz(); farmQuizState.answered = false; farmQuizState.feedback = ''; }
+    applyFarmTime(true);
+    const v = document.getElementById('veilFarm');
+    if (v) v.classList.add('open');
+    renderFarm();
+    if (farmTimer) clearInterval(farmTimer);
+    farmTimer = setInterval(function () {
+      if (document.hidden) return;
+      const vv = document.getElementById('veilFarm');
+      if (!vv || !vv.classList.contains('open')) return;
+      if (applyFarmTime(true)) renderFarm();
+    }, 12000);
+  }
+  function closeFarm() {
+    const v = document.getElementById('veilFarm');
+    if (v) v.classList.remove('open');
+    if (farmTimer) { clearInterval(farmTimer); farmTimer = null; }
+    if (farmQuizState.answered) { farmQuizState.q = makeFarmQuiz(); farmQuizState.answered = false; farmQuizState.feedback = ''; }
+    field.frozen = false;
+  }
+
+  function applyFarmTime(saveIt) {
+    const p = getProfile();
+    const now = Date.now();
+    let changed = false;
+    p.farm.plots.forEach(function (pl) {
+      if (!pl.crop || pl.progress >= 100) return;
+      if (!pl.lastAt) { pl.lastAt = now; changed = true; return; }
+      const elapsed = now - pl.lastAt;
+      if (elapsed >= 10000) {
+        const steps = Math.floor(elapsed / 10000);
+        pl.lastAt += steps * 10000;
+        const before = pl.progress;
+        pl.progress = Math.min(100, pl.progress + steps);
+        if (pl.progress !== before) changed = true;
+      }
+    });
+    if (changed && saveIt) save();
+    return changed;
+  }
+
+  function makeFarmQuiz() {
+    const slot = activeSlot;
+    const kinds = ['math', 'hangul', 'english'];
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    if (kind === 'math') {
+      let a, b, op, ans;
+      if (slot === 1) { a = rnd(1, 5); b = rnd(1, Math.max(1, 10 - a)); op = '+'; ans = a + b; }
+      else if (slot === 2) { a = rnd(2, 9); b = rnd(2, 9); op = '×'; ans = a * b; }
+      else {
+        if (Math.random() < 0.5) { a = rnd(10, 19); b = rnd(2, 9); op = '+'; ans = a + b; }
+        else { a = rnd(11, 20); b = rnd(2, 9); op = '-'; ans = a - b; }
+      }
+      const set = [ans];
+      const cand = [ans + 1, ans - 1, ans + 2, ans - 2, ans + 3, ans + 5, ans - 3, ans + 10];
+      for (let i = 0; i < cand.length && set.length < 4; i++) {
+        if (cand[i] >= 0 && set.indexOf(cand[i]) < 0) set.push(cand[i]);
+      }
+      let x = 1;
+      while (set.length < 4) { if (set.indexOf(ans + x) < 0) set.push(ans + x); x++; }
+      return { pill: '🔢 숫자 문제', prompt: '🍎 ' + a + ' ' + op + ' ' + b + ' = ?', choices: shuffle(set).map(String), answer: String(ans) };
+    }
+    if (kind === 'hangul') {
+      const words = ['사과', '바나나', '고양이', '강아지', '자동차', '토끼', '무지개', '하마', '나비', '포도', '수박', '딸기', '우유', '코끼리', '호랑이', '기린', '사자', '거북이', '펭귄', '비행기'];
+      const w = words[Math.floor(Math.random() * words.length)];
+      const ans = w.charAt(0);
+      const pool = [];
+      words.forEach(function (x) { if (x.charAt(0) !== ans && pool.indexOf(x.charAt(0)) < 0) pool.push(x.charAt(0)); });
+      const choices = [ans].concat(shuffle(pool).slice(0, 3));
+      return { pill: '🔤 한글 문제', prompt: '📖 \'' + w + '\'의 첫 글자는?', choices: shuffle(choices), answer: ans };
+    }
+    const enWords = [
+      { emoji: '🍎', ko: '사과', en: 'apple' }, { emoji: '🐱', ko: '고양이', en: 'cat' },
+      { emoji: '🐶', ko: '강아지', en: 'dog' }, { emoji: '🐟', ko: '물고기', en: 'fish' },
+      { emoji: '⭐', ko: '별', en: 'star' }, { emoji: '☀️', ko: '해', en: 'sun' },
+      { emoji: '🌙', ko: '달', en: 'moon' }, { emoji: '📕', ko: '책', en: 'book' },
+      { emoji: '🚗', ko: '자동차', en: 'car' }, { emoji: '🌸', ko: '꽃', en: 'flower' },
+      { emoji: '🐘', ko: '코끼리', en: 'elephant' }, { emoji: '🍌', ko: '바나나', en: 'banana' },
+      { emoji: '🥛', ko: '우유', en: 'milk' }, { emoji: '🏠', ko: '집', en: 'house' }
+    ];
+    const item = enWords[Math.floor(Math.random() * enWords.length)];
+    const others = enWords.filter(function (x) { return x.en !== item.en; });
+    const choices = [item.en].concat(shuffle(others).slice(0, 3).map(function (x) { return x.en; }));
+    return { pill: '📘 영어 문제', prompt: item.emoji + ' ' + item.ko + '은 영어로?', choices: shuffle(choices), answer: item.en };
+  }
+
+  function farmBurst(emoji, text) {
+    const scene = document.getElementById('farmScene');
+    if (!scene) return;
+    const b = document.createElement('div');
+    b.className = 'farm-burst';
+    b.textContent = emoji + ' ' + text;
+    b.style.left = (34 + Math.random() * 32) + '%';
+    b.style.top = '34%';
+    scene.appendChild(b);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1000);
+  }
+
+  function farmSeedBuy(id, selectAfter) {
+    const crop = FARM_CROP_BY_ID[id];
+    if (!crop) return false;
+    const p = getProfile();
+    if (p.gold < crop.seedPrice) { toast('🪙 골드가 부족해요! 농작물을 수확해 모아 보세요'); return false; }
+    const wasZero = (p.farm.seeds[id] || 0) <= 0;
+    p.gold -= crop.seedPrice;
+    p.farm.seeds[id] = Math.min(999, (p.farm.seeds[id] || 0) + 1);
+    if (selectAfter || wasZero) farmSeedSel = id;
+    save(); playTone(620, 0.08, 'triangle'); renderStatus(); renderFarm();
+    toast(crop.emoji + ' ' + crop.name + ' 씨앗을 샀어요! (-' + crop.seedPrice + '🪙)');
+    return true;
+  }
+
+  function farmSeedTap(id) {
+    const p = getProfile();
+    if (!FARM_CROP_BY_ID[id]) return;
+    if ((p.farm.seeds[id] || 0) > 0) {
+      farmSeedSel = (farmSeedSel === id) ? '' : id;
+      renderFarm();
+    } else {
+      farmSeedBuy(id, true);
+    }
+  }
+
+  function farmPlotTap(idx) {
+    const p = getProfile();
+    const plot = p.farm.plots[idx];
+    if (!plot) return;
+    if (!plot.crop) {
+      if (!farmSeedSel) { toast('🌰 아래 씨앗에서 심을 씨앗을 먼저 골라 주세요!'); return; }
+      const crop = FARM_CROP_BY_ID[farmSeedSel];
+      const have = p.farm.seeds[farmSeedSel] || 0;
+      if (have <= 0) { farmSeedSel = ''; renderFarm(); toast('씨앗이 없어요! 씨앗을 구매해 주세요'); return; }
+      p.farm.seeds[farmSeedSel] = have - 1;
+      p.farm.plots[idx] = { crop: crop.id, progress: 10, waters: 0, lastAt: Date.now() };
+      if (p.farm.seeds[farmSeedSel] <= 0) farmSeedSel = '';
+      save(); playTone(660, 0.08, 'triangle'); renderStatus(); renderFarm(); farmBurst('🌱', crop.name + ' 심기!');
+      toast(crop.emoji + ' ' + crop.name + '을(를) 심었어요! 💧 물을 주거나 📚 퀴즈를 풀어요');
+      return;
+    }
+    if (plot.progress >= 100) {
+      const crop = FARM_CROP_BY_ID[plot.crop] || { name: '채소', emoji: '🥬', sell: 10 };
+      p.gold += crop.sell;
+      p.farm.harvested = (p.farm.harvested || 0) + 1;
+      p.farm.plots[idx] = makeEmptyPlot();
+      save(); sfxChest(); renderStatus(); renderFarm(); farmBurst('🧺', '수확 성공!');
+      toast(crop.emoji + ' ' + crop.name + ' 수확! +' + crop.sell + '🪙');
+      return;
+    }
+    if (plot.waters >= 3) {
+      toast('💧 물은 벌써 3번 줬어요! 📚 퀴즈를 풀거나 조금 기다려요');
+      return;
+    }
+    plot.waters += 1;
+    plot.progress = Math.min(100, plot.progress + 30);
+    plot.lastAt = Date.now();
+    save();
+    if (plot.progress >= 100) { sfxChest(); toast('🎉 ' + (FARM_CROP_BY_ID[plot.crop] ? FARM_CROP_BY_ID[plot.crop].emoji + ' ' + FARM_CROP_BY_ID[plot.crop].name : '채소') + '이(가) 다 자랐어요! 🧺 수확하기를 눌러요!'); }
+    else { playTone(620, 0.08, 'sine'); toast('💧 물을 줬어요! 쑥쑥 자라요 (+30)'); }
+    renderFarm();
+  }
+
+  function farmAnimalCollectLabel(def) {
+    if (def.id === 'pig') return '🍄 보물 찾기';
+    if (def.id === 'rabbit') return '🥕 선물 받기';
+    const prod = FARM_PRODUCTS[def.product];
+    return (prod ? prod.emoji + ' ' + prod.name : '🎁') + ' 받기';
+  }
+
+  function farmAnimalAction(act, id) {
+    const p = getProfile();
+    const f = p.farm;
+    const def = FARM_ANIMAL_BY_ID[id];
+    const st = f.animals[id];
+    if (!def || !st) return;
+    if (act === 'adopt') {
+      if (st.owned) return;
+      if (p.gold < def.price) { toast('🪙 골드가 부족해요! 농작물을 수확해 모아 보세요'); return; }
+      p.gold -= def.price;
+      st.owned = true; st.grow = 15; st.love = 10;
+      save(); sfxChest(); renderStatus(); renderFarm(); farmBurst(def.emoji, def.name + ' 입양!');
+      toast('🎉 ' + def.name + '을(를) 가족으로 맞았어요!');
+      return;
+    }
+    if (!st.owned) return;
+    if (act === 'feed') {
+      if (st.grow >= 100) { toast(def.emoji + ' ' + def.name + '은(는) 배불러요! 수확물을 받아 주세요'); return; }
+      st.grow = Math.min(100, st.grow + 30); st.love = Math.min(100, st.love + 4);
+      save(); playTone(520, 0.08, 'triangle'); renderFarm(); farmBurst('🍎', '냠냠! 성장 +30');
+      if (st.grow >= 100) toast('🎉 ' + def.name + '이(가) 다 컸어요! 수확물을 받아요!');
+      else toast('🍎 ' + def.name + ' 냠냠! 성장 +30');
+      return;
+    }
+    if (act === 'pet') {
+      st.grow = Math.min(100, st.grow + 15); st.love = Math.min(100, st.love + 10);
+      save(); playTone(760, 0.08, 'sine'); renderFarm(); farmBurst('💖', '기분 좋아요! 성장 +15');
+      if (st.grow >= 100) toast('💖 ' + def.name + ' 쓰다듬기! 다 컸어요 — 수확물을 받아요!');
+      else toast('🤗 ' + def.name + ' 쓰다듬기! 성장 +15, 사랑 +10');
+      return;
+    }
+    if (act === 'collect') {
+      if (st.grow < 100) { toast('아직 자라는 중이에요! 🍎 밥이나 🤗 쓰다듬기를 해 주세요'); return; }
+      let pid = def.product;
+      if (id === 'pig') pid = Math.random() < 0.35 ? 'goldenApple' : 'truffle';
+      const prod = FARM_PRODUCTS[pid];
+      if (!prod) return;
+      f.products[pid] = Math.min(999, (f.products[pid] || 0) + 1);
+      if (id === 'rabbit') f.seeds.carrot = Math.min(999, (f.seeds.carrot || 0) + 1);
+      st.grow = 0; st.love = Math.min(100, st.love + 5);
+      save(); sfxChest(); renderFarm(); farmBurst(prod.emoji, prod.name + ' 획득!');
+      toast(prod.emoji + ' ' + prod.name + '을(를) 받았어요! 🧺 창고에서 팔면 ' + prod.sell + '🪙' + (id === 'rabbit' ? ' · 🥕 당근 씨앗 +1' : ''));
+      return;
+    }
+  }
+
+  function farmSellProduct(pid) {
+    const prod = FARM_PRODUCTS[pid];
+    if (!prod) return;
+    const p = getProfile();
+    const have = p.farm.products[pid] || 0;
+    if (have <= 0) return;
+    p.gold += prod.sell;
+    p.farm.products[pid] = have - 1;
+    if (p.farm.products[pid] <= 0) delete p.farm.products[pid];
+    save(); sfxChest(); renderStatus(); renderFarm();
+    toast('🧺 ' + prod.name + ' 팔기! +' + prod.sell + '🪙');
+  }
+
+  function farmSellAllProducts() {
+    const p = getProfile();
+    const f = p.farm;
+    let gain = 0, total = 0;
+    Object.keys(FARM_PRODUCTS).forEach(function (pid) {
+      const n = f.products[pid] || 0;
+      if (n > 0) { total += n; gain += n * FARM_PRODUCTS[pid].sell; delete f.products[pid]; }
+    });
+    if (total <= 0) { toast('🧺 수확물 창고가 비어 있어요! 동물을 돌봐 수확해 보세요'); return; }
+    p.gold += gain;
+    save(); sfxChest(); renderStatus(); renderFarm();
+    toast('🧺 수확물 ' + total + '개 모두 팔기! +' + gain + '🪙');
+  }
+
+  function farmQuizChoice(btn, val) {
+    if (farmQuizState.answered || !farmQuizState.q) return;
+    const q = farmQuizState.q;
+    if (val === q.answer) {
+      farmQuizState.answered = true;
+      btn.classList.add('correct');
+      const box = document.getElementById('fqChoices');
+      if (box) Array.prototype.forEach.call(box.children, function (b) { b.disabled = true; });
+      sfxCorrect();
+      const p = getProfile();
+      let boosted = 0, becameReady = false;
+      p.farm.plots.forEach(function (pl) {
+        if (pl.crop && pl.progress < 100) {
+          const before = pl.progress;
+          pl.progress = Math.min(100, pl.progress + 35);
+          pl.lastAt = Date.now();
+          if (pl.progress > before) boosted++;
+          if (before < 100 && pl.progress >= 100) becameReady = true;
+        }
+      });
+      if (boosted > 0) {
+        save(); renderStatus();
+        farmQuizState.feedback = becameReady ? '🎉 정답! 채소가 다 자랐어요! 수확해 보세요!' : '🎉 정답! 밭에 마법 물약! 채소 +35 성장';
+        toast('📚 정답! 밭이 쑥쑥 자랐어요 (+35)');
+      } else {
+        farmQuizState.feedback = '🎉 정답! 밭에 심은 채소가 있으면 다음엔 쑥쑥 자라요!';
+        toast('📚 정답! 아직 밭에 자라는 채소가 없어요');
+      }
+      renderFarm();
+      setTimeout(function () {
+        const v = document.getElementById('veilFarm');
+        if (v && v.classList.contains('open')) {
+          farmQuizState.q = makeFarmQuiz();
+          farmQuizState.answered = false;
+          farmQuizState.feedback = '';
+          renderFarm();
+        }
+      }, 900);
+    } else {
+      btn.classList.add('wrong');
+      btn.disabled = true;
+      sfxWrong();
+      farmQuizState.feedback = '아쉬워요! 다시 한번 골라 봐요 💪';
+      const fb = document.getElementById('fqFeedback');
+      if (fb) fb.textContent = farmQuizState.feedback;
+    }
+  }
+
+  function cropStageEmoji(plot, crop) {
+    if (plot.progress >= 100) return crop.emoji;
+    if (plot.progress >= 65) return '🌿';
+    if (plot.progress >= 30) return '🌱';
+    return '🌰';
+  }
+
+  function renderFarm() {
+    const p = getProfile();
+    const f = p.farm;
+    const gGold = document.getElementById('farmGold');
+    if (gGold) gGold.textContent = '🪙 ' + p.gold;
+
+    // 농장 풍경 속 동물 친구들
+    const sceneAnimals = document.getElementById('fsAnimals');
+    if (sceneAnimals) {
+      sceneAnimals.innerHTML = '';
+      FARM_ANIMALS.forEach(function (a) {
+        if (!f.animals[a.id] || !f.animals[a.id].owned) return;
+        const s = document.createElement('span');
+        s.className = 'fs-animal';
+        s.textContent = a.emoji;
+        s.title = a.name;
+        sceneAnimals.appendChild(s);
+      });
+    }
+
+    let growing = 0, ownedAnimals = 0, productTotal = 0;
+    f.plots.forEach(function (pl) { if (pl.crop) growing++; });
+    FARM_ANIMALS.forEach(function (a) { if (f.animals[a.id] && f.animals[a.id].owned) ownedAnimals++; });
+    Object.keys(f.products).forEach(function (k) { productTotal += (f.products[k] || 0); });
+    const sum = document.getElementById('farmSummary');
+    if (sum) {
+      sum.innerHTML = '';
+      ['🌱 자라는 채소 ' + growing + '/' + FARM_PLOT_COUNT, '🧺 수확한 채소 ' + (f.harvested || 0) + '개', '🐾 동물 ' + ownedAnimals + '/' + FARM_ANIMALS.length, '📦 수확물 창고 ' + productTotal + '개'].forEach(function (t) {
+        const sp = document.createElement('span'); sp.textContent = t; sum.appendChild(sp);
+      });
+    }
+    const pc = document.getElementById('plotCount');
+    if (pc) pc.textContent = growing + '/' + FARM_PLOT_COUNT + '칸';
+
+    // 텃밭 8칸
+    const plotsEl = document.getElementById('farmPlots');
+    if (plotsEl) {
+      plotsEl.innerHTML = '';
+      for (let i = 0; i < FARM_PLOT_COUNT; i++) {
+        const pl = f.plots[i];
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'plotcard' + (!pl.crop ? ' empty' : '') + (pl.crop && pl.progress >= 100 ? ' ready' : '');
+        b.dataset.plot = String(i);
+        const em = document.createElement('span'); em.className = 'pemoji';
+        const nm = document.createElement('span'); nm.className = 'pname';
+        const act = document.createElement('span'); act.className = 'pact';
+        if (!pl.crop) {
+          em.textContent = '➕';
+          nm.textContent = '빈 밭';
+          act.textContent = farmSeedSel ? '여기 심기' : '씨앗 고르기';
+        } else {
+          const crop = FARM_CROP_BY_ID[pl.crop] || { name: '채소', emoji: '🥬' };
+          em.textContent = cropStageEmoji(pl, crop);
+          nm.textContent = crop.name;
+          act.textContent = pl.progress >= 100 ? '🧺 수확하기!' : (pl.waters >= 3 ? '📚 퀴즈/기다리기' : '💧 물주기');
+          const bar = document.createElement('span'); bar.className = 'pbar';
+          const fill = document.createElement('i'); fill.style.width = Math.max(0, Math.min(100, pl.progress)) + '%';
+          bar.appendChild(fill); b.appendChild(em); b.appendChild(nm); b.appendChild(bar); b.appendChild(act);
+          const wm = document.createElement('span'); wm.className = 'pwater'; wm.textContent = '💧' + pl.waters + '/3';
+          b.appendChild(wm);
+          plotsEl.appendChild(b);
+          continue;
+        }
+        b.appendChild(em); b.appendChild(nm); b.appendChild(act);
+        plotsEl.appendChild(b);
+      }
+    }
+
+    // 씨앗 고르기
+    const seedLabel = document.getElementById('seedSelLabel');
+    if (seedLabel) {
+      const sc = FARM_CROP_BY_ID[farmSeedSel];
+      seedLabel.textContent = sc ? sc.emoji + ' ' + sc.name + ' 선택됨' : '씨앗을 골라 주세요';
+    }
+    const seedsEl = document.getElementById('farmSeeds');
+    if (seedsEl) {
+      seedsEl.innerHTML = '';
+      FARM_CROPS.forEach(function (c) {
+        const count = f.seeds[c.id] || 0;
+        const cell = document.createElement('div');
+        cell.className = 'seedcell' + (farmSeedSel === c.id ? ' sel' : '');
+        const main = document.createElement('button');
+        main.type = 'button'; main.className = 'seedmain'; main.dataset.seedMain = c.id;
+        const em = document.createElement('span'); em.className = 'semoji'; em.textContent = c.emoji;
+        const nm = document.createElement('span'); nm.className = 'sname'; nm.textContent = c.name;
+        const ct = document.createElement('span'); ct.className = 'scount'; ct.textContent = 'x' + count;
+        main.appendChild(em); main.appendChild(nm); main.appendChild(ct);
+        const buy = document.createElement('button');
+        buy.type = 'button'; buy.className = 'seedbuy'; buy.dataset.seedBuy = c.id;
+        buy.textContent = '＋ 🪙' + c.seedPrice;
+        cell.appendChild(main); cell.appendChild(buy);
+        seedsEl.appendChild(cell);
+      });
+    }
+
+    // 퀴즈
+    if (!farmQuizState.q) farmQuizState.q = makeFarmQuiz();
+    const q = farmQuizState.q;
+    const fqPill = document.getElementById('fqPill');
+    const fqPrompt = document.getElementById('fqPrompt');
+    const fqChoices = document.getElementById('fqChoices');
+    const fqFeedback = document.getElementById('fqFeedback');
+    if (fqPill) fqPill.textContent = q.pill;
+    if (fqPrompt) fqPrompt.textContent = q.prompt;
+    if (fqFeedback) fqFeedback.textContent = farmQuizState.feedback || '';
+    if (fqChoices) {
+      fqChoices.innerHTML = '';
+      q.choices.forEach(function (c) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'fq-choice'; b.dataset.fqChoice = c; b.textContent = c;
+        if (farmQuizState.answered) {
+          b.disabled = true;
+          if (c === q.answer) b.classList.add('correct');
+        }
+        fqChoices.appendChild(b);
+      });
+    }
+
+    // 동물 친구들
+    const animalsEl = document.getElementById('farmAnimals');
+    if (animalsEl) {
+      animalsEl.innerHTML = '';
+      FARM_ANIMALS.forEach(function (a) {
+        const st = f.animals[a.id] || { owned: false, grow: 0, love: 0 };
+        const card = document.createElement('div');
+        card.className = 'acard ' + (st.owned ? 'owned' : 'locked');
+        card.dataset.animalCard = a.id;
+        const em = document.createElement('div'); em.className = 'aemoji'; em.textContent = a.emoji;
+        const nm = document.createElement('div'); nm.className = 'aname'; nm.textContent = a.name;
+        const ds = document.createElement('div'); ds.className = 'adesc'; ds.textContent = a.desc;
+        card.appendChild(em); card.appendChild(nm); card.appendChild(ds);
+        if (!st.owned) {
+          const info = document.createElement('div'); info.className = 'adesc'; info.textContent = '🪙 ' + a.price + '골드로 분양';
+          const row = document.createElement('div'); row.className = 'arow';
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'abtn2 adopt'; b.dataset.farmAct = 'adopt'; b.dataset.animal = a.id;
+          b.textContent = '🏡 분양받기 🪙' + a.price;
+          row.appendChild(b); card.appendChild(info); card.appendChild(row);
+        } else {
+          const growBar = document.createElement('div'); growBar.className = 'abar';
+          const gf = document.createElement('i'); gf.style.width = Math.min(100, st.grow) + '%'; growBar.appendChild(gf);
+          const loveBar = document.createElement('div'); loveBar.className = 'abar love';
+          const lf = document.createElement('i'); lf.style.width = Math.min(100, st.love) + '%'; loveBar.appendChild(lf);
+          const stat = document.createElement('div'); stat.className = 'astat';
+          const s1 = document.createElement('span'); s1.textContent = '🌱 성장 ' + st.grow + '%';
+          const s2 = document.createElement('span'); s2.textContent = '💖 사랑 ' + st.love + '%';
+          stat.appendChild(s1); stat.appendChild(s2);
+          const row = document.createElement('div'); row.className = 'arow';
+          const feed = document.createElement('button');
+          feed.type = 'button'; feed.className = 'abtn2'; feed.dataset.farmAct = 'feed'; feed.dataset.animal = a.id; feed.textContent = '🍎 밥 주기';
+          const pet = document.createElement('button');
+          pet.type = 'button'; pet.className = 'abtn2 pet'; pet.dataset.farmAct = 'pet'; pet.dataset.animal = a.id; pet.textContent = '🤗 쓰다듬기';
+          if (st.grow >= 100) { feed.disabled = true; pet.disabled = false; }
+          row.appendChild(feed); row.appendChild(pet);
+          card.appendChild(growBar); card.appendChild(loveBar); card.appendChild(stat); card.appendChild(row);
+          if (st.grow >= 100) {
+            const row2 = document.createElement('div'); row2.className = 'arow';
+            const col = document.createElement('button');
+            col.type = 'button'; col.className = 'abtn2 collect'; col.dataset.farmAct = 'collect'; col.dataset.animal = a.id;
+            col.textContent = farmAnimalCollectLabel(a);
+            row2.appendChild(col); card.appendChild(row2);
+          }
+        }
+        animalsEl.appendChild(card);
+      });
+    }
+
+    // 수확물 창고
+    const prodEl = document.getElementById('farmProducts');
+    if (prodEl) {
+      prodEl.innerHTML = '';
+      const keys = Object.keys(FARM_PRODUCTS).filter(function (k) { return (f.products[k] || 0) > 0; });
+      if (!keys.length) {
+        const d = document.createElement('div'); d.className = 'farm-empty';
+        d.textContent = '아직 수확물이 없어요. 동물에게 밥을 주고 쓰다듬어 수확해 보세요! 🥛🥚🧶';
+        prodEl.appendChild(d);
+      } else {
+        keys.forEach(function (pid) {
+          const prod = FARM_PRODUCTS[pid];
+          const row = document.createElement('div'); row.className = 'prow';
+          const em = document.createElement('span'); em.className = 'pemoji2'; em.textContent = prod.emoji;
+          const info = document.createElement('div'); info.className = 'pinfo';
+          info.textContent = prod.name + ' x' + f.products[pid];
+          const sm = document.createElement('small'); sm.textContent = '한 개에 ' + prod.sell + '🪙';
+          info.appendChild(sm);
+          const sell = document.createElement('button');
+          sell.type = 'button'; sell.className = 'psell'; sell.dataset.prodSell = pid; sell.textContent = '팔기 +' + prod.sell + '🪙';
+          row.appendChild(em); row.appendChild(info); row.appendChild(sell);
+          prodEl.appendChild(row);
+        });
+      }
+    }
+  }
+
+  /* =========================================================
      13. PROFILE / NAME
      ========================================================= */
 
@@ -15556,6 +16913,10 @@
     el.veilShop.classList.remove('open');
     el.veilQuest.classList.remove('open');
     if (el.veilCar) el.veilCar.classList.remove('open');
+    if (el.veilHouse) el.veilHouse.classList.remove('open');
+    if (el.veilFarm) el.veilFarm.classList.remove('open');
+    if (farmTimer) { clearInterval(farmTimer); farmTimer = null; }
+    if (farmQuizState.answered) { farmQuizState.q = makeFarmQuiz(); farmQuizState.answered = false; farmQuizState.feedback = ''; }
     carDrawingNow = false;
     el.veilName.classList.remove('open');
     pzAbort();
@@ -15606,6 +16967,79 @@
     el.openDress.addEventListener('click', openDress);
     el.openShop.addEventListener('click', openShop);
     el.openQuest.addEventListener('click', openQuest);
+    // v12: 시작 마을 집 2채 — 빠른 진입 버튼 + 집 꾸미기 / 농장 모달
+    const openHouseQuick = $('openHouseQuick');
+    if (openHouseQuick) openHouseQuick.addEventListener('click', openHouse);
+    const openFarmQuick = $('openFarmQuick');
+    if (openFarmQuick) openFarmQuick.addEventListener('click', openFarm);
+    const houseClose = $('houseClose');
+    if (houseClose) houseClose.addEventListener('click', closeHouse);
+    if (el.veilHouse) el.veilHouse.addEventListener('click', function (e) { if (e.target === el.veilHouse) closeHouse(); });
+    const houseTabs = $('houseTabs');
+    if (houseTabs) houseTabs.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.htab') : null;
+      if (!b || !b.dataset.tab) return;
+      houseTab = b.dataset.tab; houseSelItem = null; houseSelSlot = null; houseMoveFrom = null;
+      renderHouse();
+    });
+    const houseGrid = $('houseGrid');
+    if (houseGrid) houseGrid.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      if (b.dataset.houseItem) selectOrBuyHouseItem(b.dataset.houseItem);
+      else if (b.dataset.houseWall) applyHouseSurface('wall', b.dataset.houseWall);
+      else if (b.dataset.houseFloor) applyHouseSurface('floor', b.dataset.houseFloor);
+    });
+    const houseRoom = $('houseRoom');
+    if (houseRoom) houseRoom.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.hr-slot') : null;
+      if (!b || !b.dataset.houseSlot) return;
+      handleHouseSlotClick(b.dataset.houseSlot, parseInt(b.dataset.idx, 10) || 0);
+    });
+    const houseSelBar = $('houseSelBar');
+    if (houseSelBar) houseSelBar.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-house-act]') : null;
+      if (b && b.dataset.houseAct) handleHouseAction(b.dataset.houseAct);
+    });
+    const hrPoseBtn = $('hrPoseBtn');
+    if (hrPoseBtn) hrPoseBtn.addEventListener('click', function () {
+      const p = getProfile();
+      p.house.pose = p.house.pose === 'sit' ? 'stand' : 'sit';
+      save(); renderHouse();
+      toast(p.house.pose === 'sit' ? '🛋️ 폭신 방석에 앉아 쉬어요 💤' : '✨ 의젓하게 서 있어요!');
+    });
+    const farmClose = $('farmClose');
+    if (farmClose) farmClose.addEventListener('click', closeFarm);
+    if (el.veilFarm) el.veilFarm.addEventListener('click', function (e) { if (e.target === el.veilFarm) closeFarm(); });
+    const farmPlots = $('farmPlots');
+    if (farmPlots) farmPlots.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.plotcard') : null;
+      if (b && b.dataset.plot != null) farmPlotTap(parseInt(b.dataset.plot, 10) || 0);
+    });
+    const farmSeeds = $('farmSeeds');
+    if (farmSeeds) farmSeeds.addEventListener('click', function (e) {
+      const buy = e.target && e.target.closest ? e.target.closest('[data-seed-buy]') : null;
+      if (buy) { farmSeedBuy(buy.dataset.seedBuy, false); return; }
+      const main = e.target && e.target.closest ? e.target.closest('[data-seed-main]') : null;
+      if (main) farmSeedTap(main.dataset.seedMain);
+    });
+    const farmAnimals = $('farmAnimals');
+    if (farmAnimals) farmAnimals.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-farm-act]') : null;
+      if (b) farmAnimalAction(b.dataset.farmAct, b.dataset.animal);
+    });
+    const farmProducts = $('farmProducts');
+    if (farmProducts) farmProducts.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('[data-prod-sell]') : null;
+      if (b) farmSellProduct(b.dataset.prodSell);
+    });
+    const farmSellAll = $('farmSellAll');
+    if (farmSellAll) farmSellAll.addEventListener('click', farmSellAllProducts);
+    const fqChoices = $('fqChoices');
+    if (fqChoices) fqChoices.addEventListener('click', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.fq-choice') : null;
+      if (b && !b.disabled) farmQuizChoice(b, b.dataset.fqChoice);
+    });
     if (el.openCar) el.openCar.addEventListener('click', openCar);
     if (el.carClose) el.carClose.addEventListener('click', closeCar);
     if (el.veilCar) el.veilCar.addEventListener('click', (e) => { if (e.target === el.veilCar) closeCar(); });
@@ -15780,6 +17214,23 @@
     },
     mount: function (type) { setMount(type); return getProfile().mountType; },
     walkTo: function (x, y) { setTarget(x, y); return { x: field.hero.tx, y: field.hero.ty }; },
+    house: {
+      open: function () { openHouse(); return true; },
+      close: function () { closeHouse(); return true; },
+      state: function () { return JSON.parse(JSON.stringify(getProfile().house)); },
+      items: function () { return HOUSE_ITEMS.map(function (x) { return { id: x.id, name: x.name, emoji: x.emoji, price: x.price, place: x.place, cat: x.cat }; }); },
+      wallpapers: function () { return HOUSE_WALLPAPERS.map(function (x) { return { id: x.id, name: x.name, price: x.price }; }); },
+      floors: function () { return HOUSE_FLOORS.map(function (x) { return { id: x.id, name: x.name, price: x.price }; }); }
+    },
+    farm: {
+      open: function () { openFarm(); return true; },
+      close: function () { closeFarm(); return true; },
+      state: function () { return JSON.parse(JSON.stringify(getProfile().farm)); },
+      crops: function () { return FARM_CROPS.map(function (x) { return { id: x.id, name: x.name, emoji: x.emoji, seedPrice: x.seedPrice, sell: x.sell }; }); },
+      animals: function () { return FARM_ANIMALS.map(function (x) { return { id: x.id, name: x.name, emoji: x.emoji, price: x.price, product: x.product }; }); },
+      products: function () { return Object.keys(FARM_PRODUCTS).map(function (k) { return { id: k, name: FARM_PRODUCTS[k].name, emoji: FARM_PRODUCTS[k].emoji, sell: FARM_PRODUCTS[k].sell }; }); },
+      quiz: function () { return farmQuizState.q ? JSON.parse(JSON.stringify(farmQuizState.q)) : null; }
+    },
     petState: function () {
       const p = getProfile();
       const h = field.hero;
@@ -15803,7 +17254,9 @@
         inference: INFERENCE_Q.length, batchim: BATCHIM_Q.length, opposite: OPPOSITE_Q.length,
         hangulWords: HANGUL_WORDS.length, jamo: JAMO_ITEMS.length,
         elemMath: ELEM_MATH_Q.length, science: SCIENCE_Q.length, history: HISTORY_Q.length,
-        sixWords: SIX_WORDS.length, sixShapes: SIX_SHAPES.length
+        sixWords: SIX_WORDS.length, sixShapes: SIX_SHAPES.length,
+        houseItems: HOUSE_ITEMS.length, houseWallpapers: HOUSE_WALLPAPERS.length, houseFloors: HOUSE_FLOORS.length,
+        farmCrops: FARM_CROPS.length, farmAnimals: FARM_ANIMALS.length, farmProducts: Object.keys(FARM_PRODUCTS).length
       };
     },
     zones: function () {
